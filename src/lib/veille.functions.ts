@@ -56,10 +56,13 @@ export const refreshVeille = createServerFn({ method: "POST" })
     const plateformes = sources.filter((s) => s !== "BOAMP");
     const { lancerRobotDce } = await import("@/lib/veilleDce.server");
     const plateformesLancees = plateformes.length
-      ? await lancerRobotDce({
-          collecte: true,
-          parametres: { ...options, sources: plateformes },
-        }).catch(() => false)
+      ? await lancerRobotDce(
+          {
+            collecte: true,
+            parametres: { ...options, sources: plateformes },
+          },
+          context.supabase,
+        ).catch(() => false)
       : false;
     if (!sources.includes("BOAMP")) {
       return {
@@ -105,7 +108,7 @@ export const qualifierVeille = createServerFn({ method: "POST" })
     const res = await qualifierAnnonces(context.supabase, data);
     if (res.dceDemandes > 0) {
       const { lancerRobotDce } = await import("@/lib/veilleDce.server");
-      await lancerRobotDce();
+      await lancerRobotDce({}, context.supabase);
     }
     return res;
   });
@@ -123,7 +126,7 @@ export const rattraperVeilleFn = createServerFn({ method: "POST" })
     const res = await rattraperVeille(context.supabase, data);
     if (res.dceDemandes > 0) {
       const { lancerRobotDce } = await import("@/lib/veilleDce.server");
-      await lancerRobotDce();
+      await lancerRobotDce({}, context.supabase);
     }
     return res;
   });
@@ -157,7 +160,7 @@ export const demanderAnalyseDce = createServerFn({ method: "POST" })
     if (!maj || maj.length === 0) throw new Error("Annonce introuvable ou droits insuffisants");
 
     const { lancerRobotDce } = await import("@/lib/veilleDce.server");
-    const lance = await lancerRobotDce();
+    const lance = await lancerRobotDce({}, context.supabase);
     if (!lance) {
       await context.supabase
         .from("veille_annonces")
@@ -212,7 +215,7 @@ export const ajouterAnnonceParLienFn = createServerFn({ method: "POST" })
       qualifiee = q.ok && q.qualifiees > 0;
       if (q.dceDemandes > 0) {
         const { lancerRobotDce } = await import("@/lib/veilleDce.server");
-        await lancerRobotDce();
+        await lancerRobotDce({}, context.supabase);
       }
     } catch (e) {
       console.error("[veille] qualification de l'annonce ajoutée :", e);

@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ExecutionRobot } from "@/lib/veilleRobot";
 
 // Dépôt Lovable : c'est lui qui porte les secrets du robot.
@@ -6,8 +7,10 @@ const GITHUB_WORKFLOW = "veille-dce.yml";
 
 /**
  * Lance le robot DCE (workflow GitHub Actions). Le robot traite toutes les
- * annonces `analyse_statut = 'a_faire'`. Sans jeton GitHub, renvoie false :
- * les demandes sont alors reprises au passage planifié du matin.
+ * annonces `analyse_statut = 'a_faire'`. Le jeton GitHub est lu ici s'il est dans
+ * l'environnement du serveur, sinon c'est l'Edge Function `veille-lancer-robot`
+ * (secret Supabase GITHUB_DISPATCH_TOKEN) qui lance, au nom de l'utilisateur.
+ * Sans jeton nulle part, renvoie false : les demandes sont reprises au passage du matin.
  */
 export async function lancerRobotDce(
   options: {
@@ -15,9 +18,25 @@ export async function lancerRobotDce(
     /** Veille manuelle : sources et critères (JSON lu par scripts/dce/run.ts). */
     parametres?: Record<string, unknown>;
   } = {},
+  client?: SupabaseClient,
 ): Promise<boolean> {
   const jeton = process.env["GITHUB_DISPATCH_TOKEN"];
-  if (!jeton) return false;
+  if (!jeton) {
+    if (!client) return false;
+    try {
+      const { data, error } = await client.functions.invoke("veille-lancer-robot", {
+        body: { collecte: options.collecte === true, parametres: options.parametres },
+      });
+      if (error) {
+        console.error(`[veille-dce] veille-lancer-robot : ${error.message}`);
+        return false;
+      }
+      return (data as { lance?: boolean } | null)?.lance === true;
+    } catch (e) {
+      console.error(`[veille-dce] veille-lancer-robot injoignable : ${(e as Error).message}`);
+      return false;
+    }
+  }
   let res: Response;
   try {
     res = await fetch(
