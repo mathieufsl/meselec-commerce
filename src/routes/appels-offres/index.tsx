@@ -39,6 +39,11 @@ import {
 } from "@/lib/aoFilters";
 import { formatEuro } from "@/lib/bpuEngine";
 import { exportAoSuiviXlsx } from "@/lib/aoSuivi";
+import {
+  applyAoSuiviView,
+  type AoSuiviColumnFilters,
+  type AoSuiviSort,
+} from "@/lib/aoSuiviFilters";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { AppelOffre } from "@/lib/commerceTypes";
@@ -128,8 +133,11 @@ function AppelsOffresPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [detailAoId, setDetailAoId] = useState<string | null>(null);
   // Indicateurs repliés à la demande (et non plus au défilement), choix mémorisé.
-  const [kpisCollapsed, setKpisCollapsed] = useLocalState("ao-list:kpis-collapsed", false);
+  const [kpisCollapsed, setKpisCollapsed] = useLocalState("ao-list:kpis-replies", true);
   const [exporting, setExporting] = useState(false);
+  // Filtres et tri par colonne du tableau (flèches d'en-tête façon Excel).
+  const [colFilters, setColFilters] = useSessionState<AoSuiviColumnFilters>("colFilters", {});
+  const [colSort, setColSort] = useSessionState<AoSuiviSort>("colSort", null);
 
   function openAoDetail(ao: AppelOffre) {
     if (isMobile) {
@@ -193,6 +201,12 @@ function AppelsOffresPage() {
     const matchSecteur = matchesAoSecteurFilter(secteurCodes, secteurFilter);
     return matchSearch && matchTab && matchKpi && matchDate && matchSecteur;
   });
+
+  const tableRows = useMemo(
+    () => applyAoSuiviView(filtered, colFilters, colSort),
+    [filtered, colFilters, colSort],
+  );
+  const colFilterCount = Object.keys(colFilters).length + (colSort ? 1 : 0);
 
   const mobileGroups = useMemo(
     () =>
@@ -270,7 +284,7 @@ function AppelsOffresPage() {
               type="button"
               onClick={() => setKpisCollapsed(false)}
               title="Afficher les indicateurs"
-              className="mx-3 mt-1 flex shrink-0 items-center gap-3 rounded-lg border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/50 sm:mx-6"
+              className="mx-3 mt-1 flex shrink-0 items-center gap-3 rounded-lg border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/50 sm:mx-6 md:hidden"
             >
               <span>
                 <span className="font-semibold text-primary">{actifs.length} AO</span> actifs
@@ -417,29 +431,45 @@ function AppelsOffresPage() {
               />
               <div className="hidden h-6 w-px bg-border/80 lg:block" />
               <CommerceAoSecteurFilter selected={secteurFilter} onChange={setSecteurFilter} />
-              <Button
-                variant="ghost"
-                size="sm"
-                className="ml-auto h-8 gap-1 text-xs text-muted-foreground"
+            </div>
+            <div className="hidden items-center gap-3 md:flex">
+              <div className="min-w-0 flex-1">
+                {viewMode === "liste" ? (
+                  <CommerceStatusTabs
+                    active={statutTab}
+                    counts={statusCounts}
+                    onChange={setStatutTab}
+                  />
+                ) : null}
+              </div>
+              <button
+                type="button"
                 onClick={() => setKpisCollapsed(!kpisCollapsed)}
+                title={kpisCollapsed ? "Afficher les indicateurs" : "Masquer les indicateurs"}
+                className="mb-1 flex shrink-0 items-center gap-2 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted"
               >
                 {kpisCollapsed ? (
-                  <ChevronDown className="h-4 w-4" />
-                ) : (
-                  <ChevronUp className="h-4 w-4" />
-                )}
-                Indicateurs
-              </Button>
+                  <span className="hidden xl:inline">
+                    <span className="font-semibold text-primary">{actifs.length} AO</span> ·{" "}
+                    <span className="font-semibold text-[var(--color-accent)]">
+                      {formatEuro(montantPipeline, 0)}
+                    </span>{" "}
+                    ·{" "}
+                    <span className="font-semibold text-emerald-600">
+                      {formatEuro(montantGagne, 0)} gagnés
+                    </span>
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1 font-medium">
+                  Indicateurs
+                  {kpisCollapsed ? (
+                    <ChevronDown className="h-4 w-4" />
+                  ) : (
+                    <ChevronUp className="h-4 w-4" />
+                  )}
+                </span>
+              </button>
             </div>
-            {viewMode === "liste" ? (
-              <div className="hidden md:block">
-                <CommerceStatusTabs
-                  active={statutTab}
-                  counts={statusCounts}
-                  onChange={setStatutTab}
-                />
-              </div>
-            ) : null}
           </div>
 
           {viewMode === "kanban" ? (
@@ -503,21 +533,39 @@ function AppelsOffresPage() {
 
               <Card className="mx-4 mt-2 hidden min-h-0 flex-1 flex-col overflow-hidden shadow-sm sm:mx-6 md:flex">
                 <div className="flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-sm text-muted-foreground">
-                  <span>{filtered.length} appel(s) d&apos;offres</span>
+                  <span>
+                    {tableRows.length}
+                    {tableRows.length !== filtered.length ? ` / ${filtered.length}` : ""} appel(s)
+                    d&apos;offres
+                  </span>
+                  {colFilterCount > 0 ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 px-2 text-xs text-primary"
+                      onClick={() => {
+                        setColFilters({});
+                        setColSort(null);
+                      }}
+                    >
+                      Effacer filtres et tri des colonnes
+                    </Button>
+                  ) : null}
                   {canEdit ? (
                     <span className="hidden text-xs lg:inline">
-                      · clic sur une cellule pour la modifier, Entrée pour valider
+                      · clic sur une cellule pour la modifier · flèches des en-têtes pour filtrer et
+                      trier
                     </span>
                   ) : null}
                   <Button
                     variant="outline"
                     size="sm"
                     className="ml-auto h-7 gap-1.5 text-xs"
-                    disabled={exporting || filtered.length === 0}
+                    disabled={exporting || tableRows.length === 0}
                     onClick={async () => {
                       setExporting(true);
                       try {
-                        await exportAoSuiviXlsx(filtered);
+                        await exportAoSuiviXlsx(tableRows);
                       } finally {
                         setExporting(false);
                       }
@@ -536,7 +584,12 @@ function AppelsOffresPage() {
                     </p>
                   ) : (
                     <AoSuiviTable
-                      aos={filtered}
+                      aos={tableRows}
+                      allAos={filtered}
+                      filters={colFilters}
+                      sort={colSort}
+                      onFiltersChange={setColFilters}
+                      onSortChange={setColSort}
                       docCounts={docCounts}
                       canEdit={canEdit}
                       showStatut={statutTab === "all"}

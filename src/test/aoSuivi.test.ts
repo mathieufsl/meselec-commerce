@@ -41,3 +41,55 @@ describe("aoSuivi", () => {
     expect(chiffreurAAttribuer({ chiffreur: null, statut: "perdu" })).toBe(false);
   });
 });
+
+import { applyAoSuiviView, aoSuiviOptions } from "@/lib/aoSuiviFilters";
+import type { AppelOffre } from "@/lib/commerceTypes";
+
+function ao(p: Partial<AppelOffre>): AppelOffre {
+  return {
+    id: p.reference ?? "x",
+    reference: "R",
+    titre: "T",
+    statut: "en_cours",
+    date_limite_depot: null,
+    montant_estime: null,
+    ...p,
+  } as AppelOffre;
+}
+
+describe("aoSuiviFilters", () => {
+  const rows = [
+    ao({
+      reference: "A",
+      chiffreur: "Mokhtari",
+      date_limite_depot: "2026-12-17",
+      visite_statut: "obligatoire",
+    }),
+    ao({ reference: "B", chiffreur: "Mariem", date_limite_depot: "2026-12-14" }),
+    ao({ reference: "C", chiffreur: null, date_limite_depot: null }),
+  ];
+
+  it("filtre sur les valeurs cochées d'une colonne", () => {
+    expect(
+      applyAoSuiviView(rows, { chiffreur: ["Mokhtari"] }, null).map((r) => r.reference),
+    ).toEqual(["A"]);
+    expect(
+      applyAoSuiviView(rows, { visite: ["Obligatoire"] }, null).map((r) => r.reference),
+    ).toEqual(["A"]);
+  });
+
+  it("trie, les cellules vides toujours en bas", () => {
+    expect(applyAoSuiviView(rows, {}, { key: "date", dir: "asc" }).map((r) => r.reference)).toEqual(
+      ["B", "A", "C"],
+    );
+    expect(
+      applyAoSuiviView(rows, {}, { key: "date", dir: "desc" }).map((r) => r.reference),
+    ).toEqual(["A", "B", "C"]);
+  });
+
+  it("propose les valeurs avec leur nombre, selon les filtres des autres colonnes", () => {
+    const opts = aoSuiviOptions(rows, { visite: ["Obligatoire"] }, "chiffreur");
+    expect(opts).toEqual([{ value: "Mokhtari", count: 1 }]);
+    expect(aoSuiviOptions(rows, {}, "chiffreur").map((o) => o.value)).toContain("(À attribuer)");
+  });
+});

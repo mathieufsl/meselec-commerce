@@ -1,10 +1,19 @@
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { AlertTriangle, ExternalLink, FolderOpen, Paperclip } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDownAZ,
+  ArrowUpAZ,
+  ExternalLink,
+  Filter,
+  FolderOpen,
+  Paperclip,
+} from "lucide-react";
 import { StatusBadge } from "@/components/commerce/AppShell";
 import { AoSecteurBadges } from "@/components/commerce/CommerceSecteurKpiBar";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,6 +34,12 @@ import {
   type AppelOffre,
 } from "@/lib/commerceTypes";
 import { cleanDisplaySeparators } from "@/lib/displayText";
+import {
+  aoSuiviOptions,
+  type AoSuiviColKey,
+  type AoSuiviColumnFilters,
+  type AoSuiviSort,
+} from "@/lib/aoSuiviFilters";
 import { cn } from "@/lib/utils";
 
 export type AoSuiviPatch = Partial<
@@ -41,21 +56,11 @@ export type AoSuiviPatch = Partial<
   >
 >;
 
-type ColKey =
-  | "date"
-  | "dossier"
-  | "statut"
-  | "titre"
-  | "acheteur"
-  | "lots"
-  | "chiffreur"
-  | "visite"
-  | "certifs"
-  | "montant";
+type ColKey = AoSuiviColKey;
 
 const COLUMNS: Array<{ key: ColKey; label: string; width: number; align?: "right" }> = [
-  { key: "date", label: "Date limite", width: 130 },
-  { key: "dossier", label: "Dossier SharePoint", width: 170 },
+  { key: "date", label: "Date limite", width: 145 },
+  { key: "dossier", label: "Dossier SharePoint", width: 165 },
   { key: "statut", label: "Statut", width: 115 },
   { key: "titre", label: "Titre de l'AO", width: 330 },
   { key: "acheteur", label: "Acheteur / lieu", width: 190 },
@@ -74,7 +79,7 @@ const DEFAULT_WIDTHS = Object.fromEntries(COLUMNS.map((c) => [c.key, c.width])) 
 const STICKY_FIRST_COL =
   "sticky left-0 z-[5] bg-card after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border";
 
-const CELL = "border-r border-border/60 px-2.5 py-2 align-top";
+const CELL = "border-r border-border/60 px-2 py-1.5 align-top";
 const EDITABLE = "cursor-text hover:ring-1 hover:ring-inset hover:ring-primary/40";
 
 const VISITE_CELL_CLASS: Record<AoVisiteStatut, string> = {
@@ -88,12 +93,24 @@ const ALERT_CELL = "bg-red-500/20 font-medium text-red-800 dark:text-red-200";
 
 export function AoSuiviTable({
   aos,
+  allAos,
+  filters,
+  sort,
+  onFiltersChange,
+  onSortChange,
   docCounts,
   canEdit,
   showStatut,
   onSave,
 }: {
+  /** Lignes affichées (filtres de colonnes et tri déjà appliqués). */
   aos: AppelOffre[];
+  /** Lignes avant filtres de colonnes, pour proposer les valeurs de chaque filtre. */
+  allAos: AppelOffre[];
+  filters: AoSuiviColumnFilters;
+  sort: AoSuiviSort;
+  onFiltersChange: (filters: AoSuiviColumnFilters) => void;
+  onSortChange: (sort: AoSuiviSort) => void;
   docCounts: Record<string, number>;
   canEdit: boolean;
   showStatut: boolean;
@@ -108,12 +125,12 @@ export function AoSuiviTable({
 
   const chiffreurSuggestions = useMemo(() => {
     const set = new Set<string>();
-    for (const ao of aos) {
+    for (const ao of allAos) {
       const c = ao.chiffreur?.trim();
       if (c && !c.includes("?")) set.add(c);
     }
     return [...set].sort((a, b) => a.localeCompare(b, "fr"));
-  }, [aos]);
+  }, [allAos]);
 
   async function save(aoId: string, patch: AoSuiviPatch) {
     try {
@@ -127,7 +144,7 @@ export function AoSuiviTable({
 
   return (
     <table
-      className="table-fixed border-collapse text-sm"
+      className="table-fixed border-collapse text-[13px]"
       style={{ width: totalWidth, minWidth: "100%" }}
     >
       <colgroup>
@@ -142,12 +159,18 @@ export function AoSuiviTable({
             <th
               key={col.key}
               className={cn(
-                "relative truncate border-r border-border/60 px-2.5 py-2 font-semibold",
-                col.align === "right" ? "text-right" : "text-left",
+                "relative border-r border-border/60 px-2 py-1.5 font-semibold",
                 i === 0 && STICKY_FIRST_COL,
               )}
             >
-              {col.label}
+              <ColumnHeader
+                col={col}
+                allAos={allAos}
+                filters={filters}
+                sort={sort}
+                onFiltersChange={onFiltersChange}
+                onSortChange={onSortChange}
+              />
               <span
                 role="separator"
                 aria-orientation="vertical"
@@ -207,17 +230,19 @@ function AoSuiviRow({
       <DateCell ao={ao} canEdit={canEdit} urgent={urgent} save={save} />
 
       {/* Dossier SharePoint */}
-      <td className={cn(CELL, "break-words")}>
+      <td className={cn(CELL, "overflow-hidden")}>
         {ao.sharepoint_url ? (
           <a
             href={ao.sharepoint_url}
             target="_blank"
             rel="noreferrer"
             title="Ouvrir le dossier SharePoint"
-            className="inline-flex max-w-full items-start gap-1 font-medium text-primary hover:underline"
+            className="flex max-w-full items-center gap-1 font-medium text-primary hover:underline"
           >
-            <FolderOpen className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span className="break-all">{folder ?? "Dossier"}</span>
+            <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate" title={folder ?? undefined}>
+              {folder ?? "Dossier"}
+            </span>
           </a>
         ) : (
           <span className="text-muted-foreground">—</span>
@@ -241,11 +266,12 @@ function AoSuiviRow({
         <Link
           to="/appels-offres/$aoId"
           params={{ aoId: ao.id }}
-          className="font-medium leading-snug hover:text-primary hover:underline"
+          title={titre}
+          className="line-clamp-3 font-medium leading-snug hover:text-primary hover:underline"
         >
           {titre}
         </Link>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
           {annonceUrl ? (
             <a
               href={annonceUrl}
@@ -444,7 +470,9 @@ function DateCell({
 
   const content = (
     <div className={cn("leading-snug tabular-nums", urgent && "text-[var(--color-accent)]")}>
-      <p className="font-semibold">{formatDateLimite(ao.date_limite_depot) || "Sans date"}</p>
+      <p className="whitespace-nowrap font-semibold">
+        {formatDateLimite(ao.date_limite_depot) || "Sans date"}
+      </p>
       {ao.heure_limite_depot ? (
         <p className="text-xs font-medium">{formatHeureLimite(ao.heure_limite_depot)}</p>
       ) : null}
@@ -595,6 +623,158 @@ function VisiteCell({
             }}
           >
             Enregistrer
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** En-tête de colonne avec flèche de filtre et de tri, comme dans un tableur. */
+function ColumnHeader({
+  col,
+  allAos,
+  filters,
+  sort,
+  onFiltersChange,
+  onSortChange,
+}: {
+  col: { key: ColKey; label: string; align?: "right" };
+  allAos: AppelOffre[];
+  filters: AoSuiviColumnFilters;
+  sort: AoSuiviSort;
+  onFiltersChange: (filters: AoSuiviColumnFilters) => void;
+  onSortChange: (sort: AoSuiviSort) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const selected = filters[col.key];
+  const sorted = sort?.key === col.key ? sort.dir : null;
+  const active = selected !== undefined || sorted !== null;
+  const options = useMemo(
+    () => (open ? aoSuiviOptions(allAos, filters, col.key) : []),
+    [open, allAos, filters, col.key],
+  );
+  const q = search.trim().toLocaleLowerCase("fr");
+  const shown = q ? options.filter((o) => o.value.toLocaleLowerCase("fr").includes(q)) : options;
+  const isChecked = (v: string) => selected === undefined || selected.includes(v);
+  const allShownChecked = shown.every((o) => isChecked(o.value));
+
+  function setSelected(next: string[] | undefined) {
+    const copy = { ...filters };
+    if (next === undefined || next.length === options.length) delete copy[col.key];
+    else copy[col.key] = next;
+    onFiltersChange(copy);
+  }
+
+  function toggle(v: string) {
+    const current = selected ?? options.map((o) => o.value);
+    setSelected(current.includes(v) ? current.filter((x) => x !== v) : [...current, v]);
+  }
+
+  function toggleShown() {
+    const current = new Set(selected ?? options.map((o) => o.value));
+    for (const o of shown) {
+      if (allShownChecked) current.delete(o.value);
+      else current.add(o.value);
+    }
+    setSelected([...current]);
+  }
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) setSearch("");
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "flex w-full items-center gap-1 pr-1.5 text-left hover:text-foreground",
+            col.align === "right" && "justify-end",
+            active && "text-primary",
+          )}
+        >
+          <span className="truncate">{col.label}</span>
+          {sorted === "asc" ? (
+            <ArrowDownAZ className="h-3.5 w-3.5 shrink-0" />
+          ) : sorted === "desc" ? (
+            <ArrowUpAZ className="h-3.5 w-3.5 shrink-0" />
+          ) : null}
+          <Filter
+            className={cn(
+              "h-3 w-3 shrink-0",
+              selected !== undefined ? "fill-current" : "opacity-40",
+            )}
+          />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 p-2 text-sm">
+        <div className="flex gap-1">
+          <Button
+            size="sm"
+            variant={sorted === "asc" ? "default" : "ghost"}
+            className="h-7 flex-1 justify-start gap-1.5 px-2 text-xs"
+            onClick={() => onSortChange(sorted === "asc" ? null : { key: col.key, dir: "asc" })}
+          >
+            <ArrowDownAZ className="h-3.5 w-3.5" />
+            Croissant
+          </Button>
+          <Button
+            size="sm"
+            variant={sorted === "desc" ? "default" : "ghost"}
+            className="h-7 flex-1 justify-start gap-1.5 px-2 text-xs"
+            onClick={() => onSortChange(sorted === "desc" ? null : { key: col.key, dir: "desc" })}
+          >
+            <ArrowUpAZ className="h-3.5 w-3.5" />
+            Décroissant
+          </Button>
+        </div>
+        <Input
+          autoFocus
+          placeholder="Rechercher…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="mt-2 h-8 text-sm"
+        />
+        <div className="mt-2 max-h-64 overflow-y-auto rounded border">
+          <label className="flex cursor-pointer items-center gap-2 border-b px-2 py-1.5 font-medium hover:bg-muted/50">
+            <Checkbox checked={allShownChecked} onCheckedChange={toggleShown} />
+            {q ? "(Sélectionner les résultats)" : "(Tout sélectionner)"}
+          </label>
+          {shown.map((o) => (
+            <label
+              key={o.value}
+              className="flex cursor-pointer items-start gap-2 px-2 py-1 hover:bg-muted/50"
+            >
+              <Checkbox
+                className="mt-0.5"
+                checked={isChecked(o.value)}
+                onCheckedChange={() => toggle(o.value)}
+              />
+              <span className="line-clamp-2 min-w-0 flex-1">{o.value}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{o.count}</span>
+            </label>
+          ))}
+          {shown.length === 0 ? (
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">Aucune valeur</p>
+          ) : null}
+        </div>
+        <div className="mt-2 flex justify-between">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 text-xs"
+            disabled={selected === undefined}
+            onClick={() => setSelected(undefined)}
+          >
+            Effacer le filtre
+          </Button>
+          <Button size="sm" className="h-7 text-xs" onClick={() => setOpen(false)}>
+            OK
           </Button>
         </div>
       </PopoverContent>
