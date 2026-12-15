@@ -14,12 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MeselecAppLogoSwitcher } from "@/components/MeselecAppLogoSwitcher";
 import { ThemeSegmentToggle } from "@/components/ThemeSegmentToggle";
@@ -55,7 +50,6 @@ const MOBILE_LABELS: Record<string, string> = {
   "/prospection": "Prospect",
   "/admin": "Admin",
 };
-
 
 function sidebarItemClass(active: boolean) {
   return cn(
@@ -118,17 +112,12 @@ export function AppShell({
               <ScrollArea className="flex-1 px-1.5 py-3">
                 <nav className="flex flex-col items-center space-y-2.5">
                   {visibleNav.map((item) => {
-                    const active = item.exact
-                      ? pathname === item.to
-                      : pathname.startsWith(item.to);
+                    const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
                     const Icon = item.icon;
                     return (
                       <Tooltip key={item.to}>
                         <TooltipTrigger asChild>
-                          <Link
-                            to={item.to}
-                            className={sidebarItemClass(active)}
-                          >
+                          <Link to={item.to} className={sidebarItemClass(active)}>
                             <Icon className="h-4 w-4 shrink-0" strokeWidth={2.6} />
                           </Link>
                         </TooltipTrigger>
@@ -170,7 +159,7 @@ export function AppShell({
           </aside>
 
           <main className="ml-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:ml-14">
-            <header className="z-10 shrink-0 border-b border-border/80 bg-background/95 px-3 pb-2 pt-[max(0.375rem,env(safe-area-inset-top))] backdrop-blur-md supports-[backdrop-filter]:bg-background/90 sm:px-6 lg:py-3">
+            <header className="z-10 shrink-0 border-b border-border/80 bg-background px-3 pb-2 pt-[max(0.375rem,env(safe-area-inset-top))] sm:px-6 lg:py-3">
               <div className="mx-auto w-full max-w-[1920px]">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-nowrap sm:justify-between sm:gap-3">
                   <div className="flex min-w-0 items-center gap-2 sm:flex-1 sm:gap-3">
@@ -200,7 +189,10 @@ export function AppShell({
                     ) : null}
                     <div className="flex min-w-0 items-center gap-2.5">
                       {TitleIcon ? (
-                        <TitleIcon className="hidden h-5 w-5 shrink-0 text-primary sm:block" strokeWidth={2.2} />
+                        <TitleIcon
+                          className="hidden h-5 w-5 shrink-0 text-primary sm:block"
+                          strokeWidth={2.2}
+                        />
                       ) : null}
                       <div className="min-w-0">
                         <h1 className="truncate text-[17px] font-semibold leading-tight tracking-tight lg:text-xl lg:font-bold">
@@ -222,7 +214,9 @@ export function AppShell({
                         )}
                       </div>
                     </div>
-                    {titleExtra ? <div className="hidden shrink-0 sm:block">{titleExtra}</div> : null}
+                    {titleExtra ? (
+                      <div className="hidden shrink-0 sm:block">{titleExtra}</div>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 items-center justify-end gap-1.5 sm:min-w-0 sm:shrink sm:gap-2">
                     {headerExtra ? (
@@ -282,8 +276,10 @@ export function AppShell({
         </div>
 
         <nav
-          className="grid shrink-0 gap-0 border-t border-border/60 bg-card/95 px-0.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur lg:hidden"
-          style={{ gridTemplateColumns: `repeat(${Math.max(visibleNav.length, 1)}, minmax(0, 1fr))` }}
+          className="grid shrink-0 gap-0 border-t border-border/60 bg-card px-0.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 lg:hidden"
+          style={{
+            gridTemplateColumns: `repeat(${Math.max(visibleNav.length, 1)}, minmax(0, 1fr))`,
+          }}
         >
           {visibleNav.map((item) => {
             const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
@@ -312,7 +308,6 @@ export function AppShell({
             );
           })}
         </nav>
-
       </div>
     </TooltipProvider>
   );

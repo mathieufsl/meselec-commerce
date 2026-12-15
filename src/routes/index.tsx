@@ -4,15 +4,11 @@ import { CommerceKpiBrick } from "@/components/commerce/CommerceKpiBrick";
 import { CommerceQuickAction } from "@/components/commerce/CommerceQuickAction";
 import { useAppelsOffres } from "@/hooks/useCommerceData";
 import { daysUntil, formatEuro } from "@/lib/bpuEngine";
+import { formatHeureLimite } from "@/lib/aoSuivi";
 import { cleanDisplaySeparators } from "@/lib/displayText";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  addDays,
-  format,
-  parseISO,
-  startOfWeek,
-} from "date-fns";
+import { addDays, format, parseISO, startOfWeek } from "date-fns";
 import { fr } from "date-fns/locale";
 import {
   Briefcase,
@@ -25,6 +21,14 @@ import {
   TrendingUp,
   AlertTriangle,
 } from "lucide-react";
+
+/** « 2,18 M€ », « 350 k€ » : montant lisible dans une petite tuile. */
+function formatEuroCompact(n: number): string {
+  if (Math.abs(n) >= 1_000_000)
+    return `${(n / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} M€`;
+  if (Math.abs(n) >= 1_000) return `${Math.round(n / 1_000).toLocaleString("fr-FR")} k€`;
+  return `${n.toLocaleString("fr-FR")} €`;
+}
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -55,9 +59,7 @@ function HomePage() {
   ].filter(Boolean) as Array<{ label: string; value: number; href: string }>;
 
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const planningDates = [0, 1, 2].map((offset) =>
-    format(addDays(weekStart, offset), "yyyy-MM-dd"),
-  );
+  const planningDates = [0, 1, 2].map((offset) => format(addDays(weekStart, offset), "yyyy-MM-dd"));
 
   const echeancesByDate = planningDates.reduce<Record<string, typeof urgents>>((acc, dateKey) => {
     acc[dateKey] = urgents.filter((ao) => {
@@ -92,7 +94,7 @@ function HomePage() {
           >
             <TrendingUp className="h-4 w-4 text-primary" />
             <p className="mt-2 truncate text-xl font-bold leading-none tabular-nums">
-              {formatEuro(montantPipeline, 0)}
+              {formatEuroCompact(montantPipeline)}
             </p>
             <p className="mt-1 text-[11px] leading-tight text-muted-foreground">Montant HT</p>
           </Link>
@@ -102,17 +104,36 @@ function HomePage() {
           >
             <AlertTriangle className="h-4 w-4 text-destructive" />
             <p className="mt-2 text-xl font-bold leading-none tabular-nums">{urgents.length}</p>
-            <p className="mt-1 text-[11px] leading-tight text-muted-foreground">Échéance &lt; 14j</p>
+            <p className="mt-1 text-[11px] leading-tight text-muted-foreground">
+              Échéance &lt; 14j
+            </p>
           </Link>
         </div>
 
         {/* Accès rapides mobile : rangée scrollable */}
         <div className="lg:hidden">
-          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <CommerceQuickAction to="/appels-offres" label="Nouvel AO" icon={Briefcase} />
-            <CommerceQuickAction to="/catalogues" label="Catalogues" icon={BookOpen} />
-            <CommerceQuickAction to="/prospection" label="Prospection" icon={MapPin} />
-            <CommerceQuickAction to="/profil" label="Mon profil" icon={Settings} dashed />
+          <div className="grid grid-cols-4 gap-2">
+            {(
+              [
+                { to: "/appels-offres", label: "AO", icon: Briefcase },
+                { to: "/catalogues", label: "Catalogues", icon: BookOpen },
+                { to: "/prospection", label: "Prospection", icon: MapPin },
+                { to: "/profil", label: "Profil", icon: Settings },
+              ] as const
+            ).map(({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className="flex flex-col items-center gap-1.5 rounded-2xl border bg-card px-1 py-2.5 text-center shadow-sm active:scale-[0.97] active:bg-muted/50 motion-safe:transition-transform"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="w-full truncate text-[11px] font-medium leading-none">
+                  {label}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
 
@@ -249,12 +270,15 @@ function HomePage() {
             {echeancesSemaine.length === 0 ? (
               <p className="text-sm text-muted-foreground">Aucune échéance proche.</p>
             ) : (
-              <div className="grid gap-3 lg:grid-cols-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
                 {planningDates.map((dateKey) => {
                   const jour = echeancesByDate[dateKey] ?? [];
                   if (jour.length === 0) {
                     return (
-                      <div key={dateKey} className="hidden space-y-2 rounded-xl border bg-background/70 p-2.5 lg:block">
+                      <div
+                        key={dateKey}
+                        className="hidden space-y-2 rounded-xl border bg-background/70 p-2.5 lg:block"
+                      >
                         <p className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           {format(parseISO(dateKey), "EEE d MMM", { locale: fr })}
                         </p>
@@ -267,7 +291,7 @@ function HomePage() {
                   return (
                     <div
                       key={dateKey}
-                      className="space-y-2 rounded-xl border bg-background/70 p-2.5"
+                      className="min-w-0 space-y-2 rounded-xl border bg-background/70 p-2.5"
                     >
                       <p className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {format(parseISO(dateKey), "EEE d MMM", { locale: fr })}
@@ -281,11 +305,18 @@ function HomePage() {
                             className="flex min-h-[52px] items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 transition-colors active:bg-muted/50 hover:bg-muted/40"
                           >
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-medium">
-                                {ao.clients?.nom_entreprise ?? ao.reference}
+                              <p className="truncate text-sm font-semibold">
+                                {ao.donneur_ordre_libre ??
+                                  ao.clients?.nom_entreprise ??
+                                  ao.reference}
+                                {ao.heure_limite_depot ? (
+                                  <span className="ml-1.5 text-xs font-medium text-muted-foreground">
+                                    {formatHeureLimite(ao.heure_limite_depot)}
+                                  </span>
+                                ) : null}
                               </p>
-                              <p className="truncate text-xs text-muted-foreground">
-                                {[ao.reference, cleanDisplaySeparators(ao.titre)].filter(Boolean).join(" · ")}
+                              <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                                {cleanDisplaySeparators(ao.titre)}
                               </p>
                             </div>
                             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -303,4 +334,3 @@ function HomePage() {
     </AppShell>
   );
 }
-

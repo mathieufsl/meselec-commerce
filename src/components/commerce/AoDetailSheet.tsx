@@ -235,8 +235,8 @@ export function AoDetailSheet({
     <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
       <SheetContent
         side="bottom"
-        overlayClassName="bg-background"
-        className="flex h-[min(92dvh,820px)] max-h-[92dvh] flex-col gap-0 rounded-t-2xl border-0 bg-muted p-0 [&>button.absolute]:hidden"
+        overlayClassName="bg-black/40"
+        className="flex h-[calc(100dvh-max(env(safe-area-inset-top),0.75rem)-0.5rem)] flex-col gap-0 rounded-t-[14px] border-0 bg-muted p-0 pb-[env(safe-area-inset-bottom)] shadow-2xl [&>button.absolute]:hidden"
       >
         <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border/80" />
 
