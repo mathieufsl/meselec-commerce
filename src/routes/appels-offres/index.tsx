@@ -4,7 +4,7 @@ import { AppShell } from "@/components/commerce/AppShell";
 import { AoSuiviTable } from "@/components/commerce/AoSuiviTable";
 import { AoCreateWizard } from "@/components/commerce/AoCreateWizard";
 import { AoDetailSheet } from "@/components/commerce/AoDetailSheet";
-import { CommerceAoCard } from "@/components/commerce/CommerceAoCard";
+import { AoMobileCard } from "@/components/commerce/AoMobileCard";
 import { CommerceAoDateFilters } from "@/components/commerce/CommerceAoDateFilters";
 import { CommerceAoKanban } from "@/components/commerce/CommerceAoKanban";
 import { CommerceAoSecteurFilter } from "@/components/commerce/CommerceAoSecteurFilter";
@@ -38,7 +38,8 @@ import {
   type AoDateFilterPreset,
 } from "@/lib/aoFilters";
 import { formatEuro } from "@/lib/bpuEngine";
-import { exportAoSuiviXlsx } from "@/lib/aoSuivi";
+import { chiffreurAAttribuer, exportAoSuiviXlsx } from "@/lib/aoSuivi";
+import { daysUntil } from "@/lib/bpuEngine";
 import {
   applyAoSuiviView,
   type AoSuiviColumnFilters,
@@ -60,6 +61,40 @@ import {
 } from "lucide-react";
 
 type AoViewMode = "liste" | "kanban";
+
+type MobileQuickFilter = "semaine" | "attribuer" | "visite" | "certif";
+
+const TERMINES = ["depose", "gagne", "perdu", "abandonne"];
+
+/** Filtres rapides du téléphone : les questions qu'on se pose sur le terrain. */
+const MOBILE_QUICK: Record<
+  MobileQuickFilter,
+  { label: string; on: string; test: (ao: AppelOffre) => boolean }
+> = {
+  semaine: {
+    label: "À rendre sous 7 j",
+    on: "border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300",
+    test: (ao) => {
+      const d = daysUntil(ao.date_limite_depot);
+      return d != null && d >= 0 && d <= 7 && !TERMINES.includes(ao.statut);
+    },
+  },
+  attribuer: {
+    label: "Chiffreur à attribuer",
+    on: "border-red-500/40 bg-red-500/15 text-red-700 dark:text-red-300",
+    test: (ao) => chiffreurAAttribuer(ao),
+  },
+  visite: {
+    label: "Visite obligatoire",
+    on: "border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300",
+    test: (ao) => ao.visite_statut === "obligatoire",
+  },
+  certif: {
+    label: "Certif manquante",
+    on: "border-red-500/40 bg-red-500/15 text-red-700 dark:text-red-300",
+    test: (ao) => Boolean(ao.certifs_alerte),
+  },
+};
 
 /** État de vue conservé pendant la session (retour depuis le détail d'un AO). */
 function useSessionState<T>(key: string, initial: T) {
@@ -138,6 +173,8 @@ function AppelsOffresPage() {
   // Filtres et tri par colonne du tableau (flèches d'en-tête façon Excel).
   const [colFilters, setColFilters] = useSessionState<AoSuiviColumnFilters>("colFilters", {});
   const [colSort, setColSort] = useSessionState<AoSuiviSort>("colSort", null);
+  // Filtres rapides du téléphone (cumulables).
+  const [quick, setQuick] = useSessionState<MobileQuickFilter[]>("quick", []);
 
   function openAoDetail(ao: AppelOffre) {
     if (isMobile) {
@@ -150,8 +187,7 @@ function AppelsOffresPage() {
   const activeFilterCount =
     (datePreset || dateMax ? 1 : 0) +
     (secteurFilter.length > 0 ? 1 : 0) +
-    (viewMode === "kanban" ? 1 : 0) +
-    (statutTab !== "all" ? 1 : 0);
+    (viewMode === "kanban" ? 1 : 0);
 
   const defaultSocieteId =
     selectedSocieteId !== "all" ? selectedSocieteId : (societes[0]?.id ?? "");
@@ -215,14 +251,11 @@ function AppelsOffresPage() {
   );
   const colFilterCount = Object.keys(colFilters).length + (colSort ? 1 : 0);
 
-  const mobileGroups = useMemo(
-    () =>
-      AO_STATUTS.map((statut) => ({
-        statut,
-        items: filtered.filter((ao) => ao.statut === statut),
-      })).filter((g) => g.items.length > 0),
-    [filtered],
-  );
+  const mobileRows = filtered.filter((ao) => quick.every((q) => MOBILE_QUICK[q].test(ao)));
+  const mobileGroups = AO_STATUTS.map((statut) => ({
+    statut,
+    items: mobileRows.filter((ao) => ao.statut === statut),
+  })).filter((g) => g.items.length > 0);
 
   const syncLabel = settings?.last_erp_sync_at
     ? new Date(settings.last_erp_sync_at).toLocaleString("fr-FR", {
@@ -286,31 +319,7 @@ function AppelsOffresPage() {
         contentClassName="flex min-h-0 flex-col overflow-hidden"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {kpisCollapsed ? (
-            <button
-              type="button"
-              onClick={() => setKpisCollapsed(false)}
-              title="Afficher les indicateurs"
-              className="mx-3 mt-1 flex shrink-0 items-center gap-3 rounded-lg border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/50 sm:mx-6 md:hidden"
-            >
-              <span>
-                <span className="font-semibold text-primary">{actifs.length} AO</span> actifs
-              </span>
-              <span className="hidden sm:inline">
-                <span className="font-semibold text-[var(--color-accent)]">
-                  {formatEuro(montantPipeline, 0)} HT
-                </span>{" "}
-                en pipeline
-              </span>
-              <span className="hidden sm:inline">
-                <span className="font-semibold text-emerald-600">
-                  {formatEuro(montantGagne, 0)} HT
-                </span>{" "}
-                gagnés
-              </span>
-              <ChevronDown className="ml-auto h-4 w-4" />
-            </button>
-          ) : (
+          {kpisCollapsed ? null : (
             <div className="relative shrink-0 px-3 pb-1 pt-1 sm:px-6">
               <CommerceKpiBar
                 pipelineCount={actifs.length}
@@ -380,15 +389,6 @@ function AppelsOffresPage() {
                       {viewToggle}
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">Statut</p>
-                      <CommerceStatusTabs
-                        variant="chips"
-                        active={statutTab}
-                        counts={statusCounts}
-                        onChange={setStatutTab}
-                      />
-                    </div>
-                    <div className="space-y-2">
                       <p className="text-xs font-medium text-muted-foreground">Échéance</p>
                       <CommerceAoDateFilters
                         dateMax={dateMax}
@@ -414,6 +414,71 @@ function AppelsOffresPage() {
                   </div>
                 </SheetContent>
               </Sheet>
+            </div>
+            <div className="-mx-3 mb-2 space-y-1.5 md:hidden">
+              <div className="flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {(
+                  [
+                    "all",
+                    "en_cours",
+                    "analyse",
+                    "non_traite",
+                    "depose",
+                    "gagne",
+                    "perdu",
+                    "abandonne",
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setStatutTab(tab)}
+                    className={cn(
+                      "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium",
+                      statutTab === tab
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground",
+                    )}
+                  >
+                    {tab !== "all" ? (
+                      <span
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          statutTab === tab ? "bg-primary-foreground" : AO_STATUT_STYLES[tab].dot,
+                        )}
+                      />
+                    ) : null}
+                    {tab === "all" ? "Tous" : AO_STATUT_LABELS[tab]}
+                    <span className="tabular-nums opacity-70">{statusCounts[tab]}</span>
+                  </button>
+                ))}
+              </div>
+              {viewMode === "liste" ? (
+                <div className="flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {(Object.keys(MOBILE_QUICK) as MobileQuickFilter[]).map((key) => {
+                    const on = quick.includes(key);
+                    const count = filtered.filter((ao) => MOBILE_QUICK[key].test(ao)).length;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() =>
+                          setQuick(on ? quick.filter((k) => k !== key) : [...quick, key])
+                        }
+                        className={cn(
+                          "inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2.5 text-xs font-medium",
+                          on
+                            ? MOBILE_QUICK[key].on
+                            : "border-dashed border-border text-muted-foreground",
+                        )}
+                      >
+                        {MOBILE_QUICK[key].label}
+                        <span className="tabular-nums opacity-70">{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
             <div className="mb-2 hidden flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2 md:flex">
@@ -487,17 +552,22 @@ function AppelsOffresPage() {
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-2 md:hidden">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-muted/30 px-3 pb-6 pt-3 md:hidden">
                 {isLoading ? (
                   <p className="text-sm text-muted-foreground">Chargement…</p>
-                ) : filtered.length === 0 ? (
+                ) : mobileRows.length === 0 ? (
                   <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                     Aucun appel d&apos;offres pour ce filtre.
                   </div>
                 ) : (
                   mobileGroups.map((group) => (
                     <section key={group.statut} className="space-y-2">
-                      <div className="flex items-center gap-2">
+                      <div
+                        className={cn(
+                          "flex items-center gap-2 px-1",
+                          mobileGroups.length === 1 && "hidden",
+                        )}
+                      >
                         <span
                           className={cn("h-2 w-2 rounded-full", AO_STATUT_STYLES[group.statut].dot)}
                         />
@@ -510,14 +580,12 @@ function AppelsOffresPage() {
                       </div>
                       <div className="space-y-2">
                         {group.items.map((ao) => (
-                          <CommerceAoCard
+                          <AoMobileCard
                             key={ao.id}
                             ao={ao}
-                            statut={group.statut}
+                            docCount={docCounts[ao.id]}
+                            showStatut={false}
                             onSelect={openAoDetail}
-                            {...(docCounts[ao.id] !== undefined
-                              ? { docCount: docCounts[ao.id] }
-                              : {})}
                           />
                         ))}
                       </div>

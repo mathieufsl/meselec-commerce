@@ -93,3 +93,24 @@ describe("aoSuiviFilters", () => {
     expect(aoSuiviOptions(rows, {}, "chiffreur").map((o) => o.value)).toContain("(À attribuer)");
   });
 });
+
+import { aoEcheance, extractContacts } from "@/lib/aoSuivi";
+
+describe("fiche mobile", () => {
+  it("repère téléphones et e-mails dans la note de visite", () => {
+    expect(
+      extractContacts("OBLIGATOIRE – RDV Voirie 01 46 92 92 49 / voirie@mairie-puteaux.fr,"),
+    ).toEqual({ phones: ["01 46 92 92 49"], emails: ["voirie@mairie-puteaux.fr"] });
+    expect(extractContacts(null)).toEqual({ phones: [], emails: [] });
+  });
+
+  it("donne l'échéance avec l'heure", () => {
+    const e = aoEcheance({
+      date_limite_depot: "2026-12-17",
+      heure_limite_depot: "12:00:00",
+      statut: "depose",
+    });
+    expect(e.label).toBe("jeu. 17/12 · 12h00");
+    expect(e.countdown).toBeNull();
+  });
+});

@@ -1,5 +1,6 @@
 import type { AppelOffre, AoStatut, AoVisiteStatut } from "@/lib/commerceTypes";
 import { AO_STATUT_LABELS, AO_VISITE_LABELS } from "@/lib/commerceTypes";
+import { daysUntil } from "@/lib/bpuEngine";
 import { cleanDisplaySeparators } from "@/lib/displayText";
 
 const JOURS = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
@@ -110,4 +111,55 @@ export async function exportAoSuiviXlsx(aos: AppelOffre[]): Promise<void> {
   const today = new Date();
   const stamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   XLSX.writeFile(book, `Recap_AO_${stamp}.xlsx`);
+}
+
+const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+
+/** « J-2 · jeu. 17/12 · 12h00 », avec le ton d'urgence. */
+export function aoEcheance(
+  ao: Pick<AppelOffre, "date_limite_depot" | "heure_limite_depot" | "statut">,
+) {
+  if (!ao.date_limite_depot) return { label: "Sans date", countdown: null, tone: "muted" as const };
+  const [y, m, d] = ao.date_limite_depot.slice(0, 10).split("-").map(Number);
+  const date = new Date(y!, m! - 1, d!);
+  const days = daysUntil(ao.date_limite_depot);
+  const heure = formatHeureLimite(ao.heure_limite_depot);
+  const label = `${JOURS_COURTS[date.getDay()]} ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}${heure ? ` · ${heure}` : ""}`;
+  const termine = ["depose", "gagne", "perdu", "abandonne"].includes(ao.statut);
+  let countdown: string | null = null;
+  if (days != null && !termine) {
+    if (days < 0) countdown = "Dépassée";
+    else if (days === 0) countdown = "Aujourd'hui";
+    else if (days === 1) countdown = "Demain";
+    else countdown = `J-${days}`;
+  }
+  const tone =
+    termine || days == null
+      ? ("muted" as const)
+      : days < 0
+        ? ("muted" as const)
+        : days <= 2
+          ? ("red" as const)
+          : days <= 7
+            ? ("orange" as const)
+            : ("normal" as const);
+  return { label, countdown, tone };
+}
+
+export const ECHEANCE_TONE: Record<"muted" | "red" | "orange" | "normal", string> = {
+  muted: "bg-muted text-muted-foreground",
+  red: "bg-red-500/15 text-red-700 dark:text-red-300",
+  orange: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
+  normal: "bg-primary/10 text-primary",
+};
+
+const PHONE_RE = /(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}/g;
+const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+/** Numéros et e-mails trouvés dans un texte libre (note de visite, certifs…). */
+export function extractContacts(text: string | null | undefined) {
+  if (!text) return { phones: [] as string[], emails: [] as string[] };
+  const phones = [...new Set(text.match(PHONE_RE) ?? [])];
+  const emails = [...new Set((text.match(EMAIL_RE) ?? []).map((e) => e.replace(/[.,;]+$/, "")))];
+  return { phones, emails };
 }
