@@ -656,7 +656,6 @@ function AppelsOffresPage() {
                       docCounts={docCounts}
                       canEdit={canEdit}
                       showStatut={statutTab === "all"}
-                      onSave={(id, patch) => upsert.mutateAsync({ id, ...patch })}
                     />
                   )}
                 </CardContent>

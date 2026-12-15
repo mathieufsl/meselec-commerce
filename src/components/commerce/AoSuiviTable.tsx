@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { useResizableColumns } from "@/hooks/useResizableColumns";
+import { useSaveAoSuivi, type AoSuiviPatch } from "@/hooks/useSaveAoSuivi";
 import { aoAnnonceUrl } from "@/lib/aoAnnonceUrl";
 import {
   chiffreurAAttribuer,
@@ -42,19 +43,7 @@ import {
 } from "@/lib/aoSuiviFilters";
 import { cn } from "@/lib/utils";
 
-export type AoSuiviPatch = Partial<
-  Pick<
-    AppelOffre,
-    | "date_limite_depot"
-    | "heure_limite_depot"
-    | "chiffreur"
-    | "lots_pour_nous"
-    | "visite_statut"
-    | "visite_note"
-    | "certifs_exigees"
-    | "certifs_alerte"
-  >
->;
+export type { AoSuiviPatch };
 
 type ColKey = AoSuiviColKey;
 
@@ -101,7 +90,6 @@ export function AoSuiviTable({
   docCounts,
   canEdit,
   showStatut,
-  onSave,
 }: {
   /** Lignes affichées (filtres de colonnes et tri déjà appliqués). */
   aos: AppelOffre[];
@@ -114,7 +102,6 @@ export function AoSuiviTable({
   docCounts: Record<string, number>;
   canEdit: boolean;
   showStatut: boolean;
-  onSave: (aoId: string, patch: AoSuiviPatch) => Promise<unknown>;
 }) {
   const { widths, startResize, resetColumn } = useResizableColumns(
     "ao-suivi:col-widths",
@@ -132,15 +119,8 @@ export function AoSuiviTable({
     return [...set].sort((a, b) => a.localeCompare(b, "fr"));
   }, [allAos]);
 
-  async function save(aoId: string, patch: AoSuiviPatch) {
-    try {
-      await onSave(aoId, patch);
-    } catch (e) {
-      toast.error("Modification non enregistrée", {
-        description: e instanceof Error ? e.message : String(e),
-      });
-    }
-  }
+  // Enregistrement vérifié : n'écrase pas une valeur modifiée entre-temps par un autre.
+  const save = useSaveAoSuivi();
 
   return (
     <table
@@ -193,7 +173,7 @@ export function AoSuiviTable({
             canEdit={canEdit}
             showStatut={showStatut}
             chiffreurSuggestions={chiffreurSuggestions}
-            save={(patch) => save(ao.id, patch)}
+            save={(patch) => save(ao, patch)}
           />
         ))}
       </tbody>

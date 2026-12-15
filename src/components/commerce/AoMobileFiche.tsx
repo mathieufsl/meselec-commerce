@@ -34,6 +34,7 @@ import {
 } from "@/lib/commerceTypes";
 import { cleanDisplaySeparators } from "@/lib/displayText";
 import { useAppelsOffres, useUpsertAppelOffre } from "@/hooks/useCommerceData";
+import { useSaveAoSuivi } from "@/hooks/useSaveAoSuivi";
 import { cn } from "@/lib/utils";
 
 type Patch = Partial<AppelOffre>;
@@ -72,14 +73,22 @@ export function AoMobileFiche({
     return [...set].sort((a, b) => a.localeCompare(b, "fr"));
   }, [allAos]);
 
+  const saveSuivi = useSaveAoSuivi();
+
   async function save(patch: Patch) {
-    try {
-      await upsert.mutateAsync({ id: ao.id, ...patch });
-    } catch (e) {
-      toast.error("Modification non enregistrée", {
-        description: e instanceof Error ? e.message : String(e),
-      });
+    // Le statut passe par l'enregistrement habituel (synchro du dossier SharePoint) ;
+    // les champs de suivi par l'enregistrement vérifié (pas d'écrasement silencieux).
+    if (patch.statut) {
+      try {
+        await upsert.mutateAsync({ id: ao.id, statut: patch.statut });
+      } catch (e) {
+        toast.error("Modification non enregistrée", {
+          description: e instanceof Error ? e.message : String(e),
+        });
+      }
+      return;
     }
+    await saveSuivi(ao, patch);
   }
 
   const visiteContacts = extractContacts(ao.visite_note);
