@@ -166,31 +166,23 @@ function AppelsOffresPage() {
   const gagnes = scopedAos.filter((a) => a.statut === "gagne");
   const montantGagne = gagnes.reduce((s, a) => s + (a.montant_estime ?? 0), 0);
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<AoStatutTab, number> = {
-      all: scopedAos.length,
-      non_traite: 0,
-      analyse: 0,
-      en_cours: 0,
-      depose: 0,
-      gagne: 0,
-      perdu: 0,
-      abandonne: 0,
-      supprime: 0,
-    };
-    for (const ao of scopedAos) counts[ao.statut as AoStatut]++;
-    return counts;
-  }, [scopedAos]);
-
-  const filtered = scopedAos.filter((ao) => {
-    const q = filter.toLowerCase();
+  // Recherche, échéance, secteur et KPI : tout sauf l'onglet de statut, pour que les
+  // compteurs des onglets suivent la recherche.
+  const searched = scopedAos.filter((ao) => {
+    const q = filter.trim().toLowerCase();
     const donneur = ao.donneur_ordre_libre ?? ao.clients?.nom_entreprise ?? "";
     const matchSearch =
       !q ||
-      ao.reference.toLowerCase().includes(q) ||
-      ao.titre.toLowerCase().includes(q) ||
-      donneur.toLowerCase().includes(q);
-    const matchTab = statutTab === "all" || ao.statut === statutTab;
+      [
+        ao.reference,
+        ao.titre,
+        donneur,
+        ao.lieu,
+        ao.chiffreur,
+        ao.lots_pour_nous,
+        ao.certifs_exigees,
+        ao.visite_note,
+      ].some((v) => v?.toLowerCase().includes(q));
     const matchKpi =
       !kpiFilter ||
       (kpiFilter === "pipeline" && !["gagne", "perdu", "abandonne"].includes(ao.statut)) ||
@@ -199,8 +191,23 @@ function AppelsOffresPage() {
     const matchDate = matchesAoDateFilter(ao.date_limite_depot, dateMax, datePreset);
     const secteurCodes = (ao.ao_secteurs ?? []).map((s) => s.secteur);
     const matchSecteur = matchesAoSecteurFilter(secteurCodes, secteurFilter);
-    return matchSearch && matchTab && matchKpi && matchDate && matchSecteur;
+    return matchSearch && matchKpi && matchDate && matchSecteur;
   });
+
+  const statusCounts: Record<AoStatutTab, number> = {
+    all: searched.length,
+    non_traite: 0,
+    analyse: 0,
+    en_cours: 0,
+    depose: 0,
+    gagne: 0,
+    perdu: 0,
+    abandonne: 0,
+    supprime: 0,
+  };
+  for (const ao of searched) statusCounts[ao.statut as AoStatut]++;
+
+  const filtered = searched.filter((ao) => statutTab === "all" || ao.statut === statutTab);
 
   const tableRows = useMemo(
     () => applyAoSuiviView(filtered, colFilters, colSort),
@@ -413,7 +420,7 @@ function AppelsOffresPage() {
               <div className="relative w-full sm:w-[280px] lg:w-[320px] xl:w-[360px]">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Rechercher référence, titre, client…"
+                  placeholder="Rechercher titre, client, chiffreur, lieu…"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                   className="h-9 bg-background pl-9"
@@ -448,18 +455,6 @@ function AppelsOffresPage() {
                 title={kpisCollapsed ? "Afficher les indicateurs" : "Masquer les indicateurs"}
                 className="mb-1 flex shrink-0 items-center gap-2 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted"
               >
-                {kpisCollapsed ? (
-                  <span className="hidden xl:inline">
-                    <span className="font-semibold text-primary">{actifs.length} AO</span> ·{" "}
-                    <span className="font-semibold text-[var(--color-accent)]">
-                      {formatEuro(montantPipeline, 0)}
-                    </span>{" "}
-                    ·{" "}
-                    <span className="font-semibold text-emerald-600">
-                      {formatEuro(montantGagne, 0)} gagnés
-                    </span>
-                  </span>
-                ) : null}
                 <span className="inline-flex items-center gap-1 font-medium">
                   Indicateurs
                   {kpisCollapsed ? (

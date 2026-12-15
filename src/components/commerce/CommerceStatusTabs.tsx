@@ -41,7 +41,7 @@ export function CommerceStatusTabs({
   }
 
   return (
-    <div className="-mx-1 flex flex-wrap gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="-mx-1 flex flex-nowrap gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <TabButton
         selected={active === "all"}
         label="Tous"
@@ -102,7 +102,9 @@ function ChipButton({
       <span
         className={cn(
           "rounded px-1 py-px text-[10px] font-semibold tabular-nums",
-          selected ? "bg-primary-foreground/20 text-primary-foreground" : badgeClass ?? "bg-muted text-muted-foreground",
+          selected
+            ? "bg-primary-foreground/20 text-primary-foreground"
+            : (badgeClass ?? "bg-muted text-muted-foreground"),
         )}
       >
         {count}
@@ -139,7 +141,9 @@ function TabButton({
       )}
     >
       {dotClass ? (
-        <span className={cn("h-1.5 w-1.5 rounded-full", selected ? "bg-primary-foreground" : dotClass)} />
+        <span
+          className={cn("h-1.5 w-1.5 rounded-full", selected ? "bg-primary-foreground" : dotClass)}
+        />
       ) : null}
       {label}
       <Badge

@@ -248,7 +248,7 @@ function AoSuiviRow({
           <span className="text-muted-foreground">—</span>
         )}
         {docCount ? (
-          <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
             <Paperclip className="h-3 w-3" />
             {docCount} doc{docCount > 1 ? "s" : ""}
           </p>
