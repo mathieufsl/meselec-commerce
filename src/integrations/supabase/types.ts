@@ -329,7 +329,10 @@ export type Database = {
       appels_offres: {
         Row: {
           annonce_url: string | null
+          certifs_alerte: boolean
+          certifs_exigees: string | null
           chantier_erp_id: string | null
+          chiffreur: string | null
           created_at: string
           created_by: string | null
           date_limite_depot: string | null
@@ -337,8 +340,10 @@ export type Database = {
           donneur_ordre_id: string | null
           donneur_ordre_libre: string | null
           handoff_at: string | null
+          heure_limite_depot: string | null
           id: string
           lieu: string | null
+          lots_pour_nous: string | null
           marche_pluriannuel: boolean
           montant_estime: number | null
           notes: string | null
@@ -349,10 +354,15 @@ export type Database = {
           titre: string
           type_marche: string | null
           updated_at: string
+          visite_note: string | null
+          visite_statut: string | null
         }
         Insert: {
           annonce_url?: string | null
+          certifs_alerte?: boolean
+          certifs_exigees?: string | null
           chantier_erp_id?: string | null
+          chiffreur?: string | null
           created_at?: string
           created_by?: string | null
           date_limite_depot?: string | null
@@ -360,8 +370,10 @@ export type Database = {
           donneur_ordre_id?: string | null
           donneur_ordre_libre?: string | null
           handoff_at?: string | null
+          heure_limite_depot?: string | null
           id?: string
           lieu?: string | null
+          lots_pour_nous?: string | null
           marche_pluriannuel?: boolean
           montant_estime?: number | null
           notes?: string | null
@@ -372,10 +384,15 @@ export type Database = {
           titre: string
           type_marche?: string | null
           updated_at?: string
+          visite_note?: string | null
+          visite_statut?: string | null
         }
         Update: {
           annonce_url?: string | null
+          certifs_alerte?: boolean
+          certifs_exigees?: string | null
           chantier_erp_id?: string | null
+          chiffreur?: string | null
           created_at?: string
           created_by?: string | null
           date_limite_depot?: string | null
@@ -383,8 +400,10 @@ export type Database = {
           donneur_ordre_id?: string | null
           donneur_ordre_libre?: string | null
           handoff_at?: string | null
+          heure_limite_depot?: string | null
           id?: string
           lieu?: string | null
+          lots_pour_nous?: string | null
           marche_pluriannuel?: boolean
           montant_estime?: number | null
           notes?: string | null
@@ -395,6 +414,8 @@ export type Database = {
           titre?: string
           type_marche?: string | null
           updated_at?: string
+          visite_note?: string | null
+          visite_statut?: string | null
         }
         Relationships: [
           {

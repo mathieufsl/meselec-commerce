@@ -133,6 +133,15 @@ export interface AoSecteur {
   updated_at?: string;
 }
 
+export type AoVisiteStatut = "aucune" | "libre" | "obligatoire" | "faite";
+
+export const AO_VISITE_LABELS: Record<AoVisiteStatut, string> = {
+  aucune: "Aucune",
+  libre: "Libre",
+  obligatoire: "Obligatoire",
+  faite: "Faite",
+};
+
 export interface AppelOffre {
   id: string;
   reference: string;
@@ -152,6 +161,15 @@ export interface AppelOffre {
   chantier_erp_id: string | null;
   handoff_at: string | null;
   notes: string | null;
+  /** Heure limite de remise (HH:MM:SS), en complément de date_limite_depot. */
+  heure_limite_depot?: string | null;
+  /** Suivi interne (colonnes de la vue liste façon tableur). */
+  chiffreur?: string | null;
+  lots_pour_nous?: string | null;
+  visite_statut?: AoVisiteStatut | null;
+  visite_note?: string | null;
+  certifs_exigees?: string | null;
+  certifs_alerte?: boolean;
   created_at: string;
   updated_at: string;
   clients?: Client | null;

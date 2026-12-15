@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type UIEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AppShell, StatusBadge } from "@/components/commerce/AppShell";
+import { AppShell } from "@/components/commerce/AppShell";
+import { AoSuiviTable } from "@/components/commerce/AoSuiviTable";
 import { AoCreateWizard } from "@/components/commerce/AoCreateWizard";
 import { AoDetailSheet } from "@/components/commerce/AoDetailSheet";
 import { CommerceAoCard } from "@/components/commerce/CommerceAoCard";
@@ -8,20 +9,11 @@ import { CommerceAoDateFilters } from "@/components/commerce/CommerceAoDateFilte
 import { CommerceAoKanban } from "@/components/commerce/CommerceAoKanban";
 import { CommerceAoSecteurFilter } from "@/components/commerce/CommerceAoSecteurFilter";
 import { CommerceKpiBar, type CommerceKpiKey } from "@/components/commerce/CommerceKpiBar";
-import {
-  AoSecteurBadges,
-  CommerceSecteurKpiBar,
-} from "@/components/commerce/CommerceSecteurKpiBar";
+import { CommerceSecteurKpiBar } from "@/components/commerce/CommerceSecteurKpiBar";
 import { CommerceStatusTabs, type AoStatutTab } from "@/components/commerce/CommerceStatusTabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Card, CardContent } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
@@ -33,62 +25,36 @@ import {
 } from "@/hooks/useCommerceData";
 import { matchesAoSocieteFilter, useAoSocieteFilter } from "@/hooks/useAoSocieteFilter";
 import { useCommerceAuth } from "@/hooks/useCommerceAuth";
-import { AO_STATUT_LABELS, AO_STATUTS, type AoSecteurCode, type AoStatut } from "@/lib/commerceTypes";
+import {
+  AO_STATUT_LABELS,
+  AO_STATUTS,
+  type AoSecteurCode,
+  type AoStatut,
+} from "@/lib/commerceTypes";
 import { AO_STATUT_STYLES } from "@/lib/aoStatusStyles";
-import { matchesAoDateFilter, matchesAoSecteurFilter, type AoDateFilterPreset } from "@/lib/aoFilters";
-import { daysUntil, formatEuro } from "@/lib/bpuEngine";
-import { cleanDisplaySeparators } from "@/lib/displayText";
+import {
+  matchesAoDateFilter,
+  matchesAoSecteurFilter,
+  type AoDateFilterPreset,
+} from "@/lib/aoFilters";
+import { formatEuro } from "@/lib/bpuEngine";
+import { exportAoSuiviXlsx } from "@/lib/aoSuivi";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { AppelOffre } from "@/lib/commerceTypes";
-import { aoAnnonceUrl } from "@/lib/aoAnnonceUrl";
-import { useResizableColumns } from "@/hooks/useResizableColumns";
 import {
   Briefcase,
+  ChevronDown,
+  ChevronUp,
   Columns3,
-  ExternalLink,
+  Download,
   LayoutList,
-  Paperclip,
   Radar,
   Search,
   SlidersHorizontal,
 } from "lucide-react";
 
 type AoViewMode = "liste" | "kanban";
-
-type AoColumnKey =
-  | "client"
-  | "secteurs"
-  | "reference"
-  | "objet"
-  | "statut"
-  | "docs"
-  | "date"
-  | "montant";
-
-const AO_TABLE_COLUMNS: Array<{
-  key: AoColumnKey;
-  label: string;
-  width: number;
-  align?: "center" | "right";
-}> = [
-  { key: "client", label: "Client", width: 260 },
-  { key: "secteurs", label: "Secteur(s)", width: 130 },
-  { key: "reference", label: "Réf.", width: 170 },
-  { key: "objet", label: "Lieu / Objet", width: 320 },
-  { key: "statut", label: "Statut", width: 120 },
-  { key: "docs", label: "Docs", width: 70, align: "center" },
-  { key: "date", label: "Date limite", width: 130 },
-  { key: "montant", label: "Montant", width: 130, align: "right" },
-];
-
-const AO_COLUMN_DEFAULT_WIDTHS = Object.fromEntries(
-  AO_TABLE_COLUMNS.map((c) => [c.key, c.width]),
-) as Record<AoColumnKey, number>;
-
-/** Première colonne figée lors du défilement horizontal. */
-const STICKY_FIRST_COL =
-  "sticky left-0 z-[5] bg-card after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border";
 
 /** État de vue conservé pendant la session (retour depuis le détail d'un AO). */
 function useSessionState<T>(key: string, initial: T) {
@@ -111,6 +77,28 @@ function useSessionState<T>(key: string, initial: T) {
   return [value, setValue] as const;
 }
 
+/** Préférence d'affichage conservée d'une visite à l'autre. */
+function useLocalState<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(initial);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw !== null) setValue(JSON.parse(raw) as T);
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [key]);
+  const update = (next: T) => {
+    setValue(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      /* stockage indisponible */
+    }
+  };
+  return [value, update] as const;
+}
+
 export const Route = createFileRoute("/appels-offres/")({
   component: AppelsOffresPage,
 });
@@ -131,40 +119,17 @@ function AppelsOffresPage() {
   const [kpiFilter, setKpiFilter] = useSessionState<CommerceKpiKey | null>("kpiFilter", null);
   const [viewMode, setViewMode] = useSessionState<AoViewMode>("viewMode", "liste");
   const [dateMax, setDateMax] = useSessionState("dateMax", "");
-  const [datePreset, setDatePreset] = useSessionState<AoDateFilterPreset | null>("datePreset", null);
+  const [datePreset, setDatePreset] = useSessionState<AoDateFilterPreset | null>(
+    "datePreset",
+    null,
+  );
   const [secteurFilter, setSecteurFilter] = useSessionState<AoSecteurCode[]>("secteurFilter", []);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [detailAoId, setDetailAoId] = useState<string | null>(null);
-  const {
-    widths: colWidths,
-    totalWidth: totalColWidth,
-    startResize: startColResize,
-    resetColumn: resetColWidth,
-  } = useResizableColumns("ao-list:col-widths", AO_COLUMN_DEFAULT_WIDTHS);
-  // Les KPI se replient dès qu'on fait défiler la liste, pour laisser la place aux lignes.
-  const [kpisCollapsed, setKpisCollapsed] = useState(false);
-  // Marge ajoutée en bas de liste une fois les KPI repliés : sans elle, une liste courte
-  // ne défilerait plus, reviendrait en haut et rouvrirait aussitôt les KPI.
-  const [collapseSpacer, setCollapseSpacer] = useState(0);
-  const kpiRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setKpisCollapsed(false);
-    setCollapseSpacer(0);
-  }, [viewMode]);
-
-  function handleListScroll(e: UIEvent<HTMLElement>) {
-    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-    if (!kpisCollapsed && scrollTop > 24) {
-      const kpiHeight = kpiRef.current?.offsetHeight ?? 0;
-      setCollapseSpacer(Math.max(0, clientHeight + kpiHeight + scrollTop - scrollHeight));
-      setKpisCollapsed(true);
-    } else if (kpisCollapsed && scrollTop < 4) {
-      setKpisCollapsed(false);
-      setCollapseSpacer(0);
-    }
-  }
+  // Indicateurs repliés à la demande (et non plus au défilement), choix mémorisé.
+  const [kpisCollapsed, setKpisCollapsed] = useLocalState("ao-list:kpis-collapsed", false);
+  const [exporting, setExporting] = useState(false);
 
   function openAoDetail(ao: AppelOffre) {
     if (isMobile) {
@@ -300,35 +265,49 @@ function AppelsOffresPage() {
         contentClassName="flex min-h-0 flex-col overflow-hidden"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div
-            className={cn(
-              "grid shrink-0 transition-[grid-template-rows,opacity] duration-200 ease-out",
-              kpisCollapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
-            )}
-            aria-hidden={kpisCollapsed}
-          >
-          <div className="min-h-0 overflow-hidden">
-          <div ref={kpiRef} className="px-3 pb-1 pt-1 sm:px-6">
-            <CommerceKpiBar
-              pipelineCount={actifs.length}
-              montantPipeline={montantPipeline}
-              gagnesCount={gagnes.length}
-              montantGagne={montantGagne}
-              active={kpiFilter}
-              onToggle={(k) => setKpiFilter((prev) => (prev === k ? null : k))}
-            />
-            <CommerceSecteurKpiBar
-              aos={scopedAos}
-              activeSecteur={secteurFilter.length === 1 ? secteurFilter[0]! : null}
-              onToggleSecteur={(code) =>
-                setSecteurFilter((prev) =>
-                  prev.length === 1 && prev[0] === code ? [] : [code],
-                )
-              }
-            />
-          </div>
-          </div>
-          </div>
+          {kpisCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setKpisCollapsed(false)}
+              title="Afficher les indicateurs"
+              className="mx-3 mt-1 flex shrink-0 items-center gap-3 rounded-lg border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/50 sm:mx-6"
+            >
+              <span>
+                <span className="font-semibold text-primary">{actifs.length} AO</span> actifs
+              </span>
+              <span className="hidden sm:inline">
+                <span className="font-semibold text-[var(--color-accent)]">
+                  {formatEuro(montantPipeline, 0)} HT
+                </span>{" "}
+                en pipeline
+              </span>
+              <span className="hidden sm:inline">
+                <span className="font-semibold text-emerald-600">
+                  {formatEuro(montantGagne, 0)} HT
+                </span>{" "}
+                gagnés
+              </span>
+              <ChevronDown className="ml-auto h-4 w-4" />
+            </button>
+          ) : (
+            <div className="relative shrink-0 px-3 pb-1 pt-1 sm:px-6">
+              <CommerceKpiBar
+                pipelineCount={actifs.length}
+                montantPipeline={montantPipeline}
+                gagnesCount={gagnes.length}
+                montantGagne={montantGagne}
+                active={kpiFilter}
+                onToggle={(k) => setKpiFilter((prev) => (prev === k ? null : k))}
+              />
+              <CommerceSecteurKpiBar
+                aos={scopedAos}
+                activeSecteur={secteurFilter.length === 1 ? secteurFilter[0]! : null}
+                onToggleSecteur={(code) =>
+                  setSecteurFilter((prev) => (prev.length === 1 && prev[0] === code ? [] : [code]))
+                }
+              />
+            </div>
+          )}
 
           <div className="sticky top-0 z-10 shrink-0 border-b border-border/70 bg-background px-3 pb-0 pt-1 shadow-[0_1px_0_0_hsl(var(--border))] sm:px-6">
             <div className="mb-2 flex items-center gap-2 md:hidden">
@@ -341,9 +320,26 @@ function AppelsOffresPage() {
                   className="h-9 bg-background pl-8 text-sm"
                 />
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 shrink-0 px-2"
+                aria-label={kpisCollapsed ? "Afficher les indicateurs" : "Masquer les indicateurs"}
+                onClick={() => setKpisCollapsed(!kpisCollapsed)}
+              >
+                {kpisCollapsed ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronUp className="h-4 w-4" />
+                )}
+              </Button>
               <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="relative h-9 shrink-0 gap-1.5 px-2.5 md:hidden">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="relative h-9 shrink-0 gap-1.5 px-2.5 md:hidden"
+                  >
                     <SlidersHorizontal className="h-4 w-4" />
                     Filtres
                     {activeFilterCount > 0 ? (
@@ -386,7 +382,10 @@ function AppelsOffresPage() {
                     </div>
                     <div className="space-y-2">
                       <p className="text-xs font-medium text-muted-foreground">Secteurs</p>
-                      <CommerceAoSecteurFilter selected={secteurFilter} onChange={setSecteurFilter} />
+                      <CommerceAoSecteurFilter
+                        selected={secteurFilter}
+                        onChange={setSecteurFilter}
+                      />
                     </div>
                     <Button className="w-full" onClick={() => setFiltersOpen(false)}>
                       Appliquer
@@ -418,10 +417,27 @@ function AppelsOffresPage() {
               />
               <div className="hidden h-6 w-px bg-border/80 lg:block" />
               <CommerceAoSecteurFilter selected={secteurFilter} onChange={setSecteurFilter} />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-8 gap-1 text-xs text-muted-foreground"
+                onClick={() => setKpisCollapsed(!kpisCollapsed)}
+              >
+                {kpisCollapsed ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronUp className="h-4 w-4" />
+                )}
+                Indicateurs
+              </Button>
             </div>
             {viewMode === "liste" ? (
               <div className="hidden md:block">
-                <CommerceStatusTabs active={statutTab} counts={statusCounts} onChange={setStatutTab} />
+                <CommerceStatusTabs
+                  active={statutTab}
+                  counts={statusCounts}
+                  onChange={setStatutTab}
+                />
               </div>
             ) : null}
           </div>
@@ -446,10 +462,7 @@ function AppelsOffresPage() {
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div
-                className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-2 md:hidden"
-                onScroll={handleListScroll}
-              >
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 pt-2 md:hidden">
                 {isLoading ? (
                   <p className="text-sm text-muted-foreground">Chargement…</p>
                 ) : filtered.length === 0 ? (
@@ -477,166 +490,59 @@ function AppelsOffresPage() {
                             ao={ao}
                             statut={group.statut}
                             onSelect={openAoDetail}
-                            {...(docCounts[ao.id] !== undefined ? { docCount: docCounts[ao.id] } : {})}
+                            {...(docCounts[ao.id] !== undefined
+                              ? { docCount: docCounts[ao.id] }
+                              : {})}
                           />
                         ))}
                       </div>
                     </section>
                   ))
                 )}
-                {collapseSpacer > 0 ? <div aria-hidden style={{ height: collapseSpacer }} /> : null}
               </div>
 
-              <Card className="mx-4 mt-2 hidden min-h-0 flex-1 flex-col shadow-sm sm:mx-6 md:flex">
-                <div className="shrink-0 border-b px-3 py-2 text-sm text-muted-foreground">
-                  {filtered.length} appel(s) d&apos;offres
-                </div>
-                <CardContent className="min-h-0 flex-1 overflow-y-auto p-0" onScroll={handleListScroll}>
-                {isLoading ? (
-                  <p className="p-4 text-sm text-muted-foreground">Chargement…</p>
-                ) : filtered.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-muted-foreground">
-                    Aucun appel d&apos;offres pour ce filtre.
-                  </p>
-                ) : (
-                  <table
-                    className="table-fixed text-sm"
-                    style={{ width: totalColWidth, minWidth: "100%" }}
+              <Card className="mx-4 mt-2 hidden min-h-0 flex-1 flex-col overflow-hidden shadow-sm sm:mx-6 md:flex">
+                <div className="flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-sm text-muted-foreground">
+                  <span>{filtered.length} appel(s) d&apos;offres</span>
+                  {canEdit ? (
+                    <span className="hidden text-xs lg:inline">
+                      · clic sur une cellule pour la modifier, Entrée pour valider
+                    </span>
+                  ) : null}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="ml-auto h-7 gap-1.5 text-xs"
+                    disabled={exporting || filtered.length === 0}
+                    onClick={async () => {
+                      setExporting(true);
+                      try {
+                        await exportAoSuiviXlsx(filtered);
+                      } finally {
+                        setExporting(false);
+                      }
+                    }}
                   >
-                    <colgroup>
-                      {AO_TABLE_COLUMNS.map((col) => (
-                        <col key={col.key} style={{ width: colWidths[col.key] }} />
-                      ))}
-                      <col />
-                    </colgroup>
-                    <thead className="sticky top-0 z-10 border-b bg-card">
-                      <tr className="text-xs text-muted-foreground">
-                        {AO_TABLE_COLUMNS.map((col, i) => (
-                          <th
-                            key={col.key}
-                            className={cn(
-                              "relative truncate px-3 py-2 font-semibold",
-                              col.align === "center"
-                                ? "text-center"
-                                : col.align === "right"
-                                  ? "text-right"
-                                  : "text-left",
-                              i === 0 && STICKY_FIRST_COL,
-                            )}
-                          >
-                            {col.label}
-                            <span
-                              role="separator"
-                              aria-orientation="vertical"
-                              title="Glisser pour redimensionner · double-clic pour réinitialiser"
-                              className="absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none select-none hover:bg-primary/30"
-                              onPointerDown={(e) => startColResize(col.key, e)}
-                              onDoubleClick={() => resetColWidth(col.key)}
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                          </th>
-                        ))}
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filtered.map((ao) => {
-                        const days = daysUntil(ao.date_limite_depot);
-                        const donneur = ao.donneur_ordre_libre ?? ao.clients?.nom_entreprise;
-                        const secteurCodes = (ao.ao_secteurs ?? []).map((s) => s.secteur);
-                        const annonceUrl = aoAnnonceUrl(ao);
-                        return (
-                          <tr
-                            key={ao.id}
-                            className="group cursor-pointer border-b transition-colors hover:bg-muted/50"
-                            onClick={() =>
-                              navigate({ to: "/appels-offres/$aoId", params: { aoId: ao.id } })
-                            }
-                          >
-                            <td
-                              className={cn(
-                                "truncate px-3 py-2 font-medium",
-                                STICKY_FIRST_COL,
-                                "transition-colors group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]",
-                              )}
-                              title={donneur ?? undefined}
-                            >
-                              {donneur ?? ""}
-                            </td>
-                            <td className="overflow-hidden px-3 py-2">
-                              <AoSecteurBadges secteurs={secteurCodes} />
-                            </td>
-                            <td className="truncate px-3 py-2">
-                              {annonceUrl ? (
-                                <a
-                                  href={annonceUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  title="Ouvrir l'annonce du marché"
-                                  className="inline-flex max-w-full items-center gap-1 font-medium text-primary hover:underline"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <span className="truncate">{ao.reference}</span>
-                                  <ExternalLink className="h-3 w-3 shrink-0" />
-                                </a>
-                              ) : (
-                                <Link
-                                  to="/appels-offres/$aoId"
-                                  params={{ aoId: ao.id }}
-                                  className="font-medium text-primary hover:underline"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  {ao.reference}
-                                </Link>
-                              )}
-                            </td>
-                            <td className="px-3 py-2" title={cleanDisplaySeparators(ao.titre)}>
-                              <p className="truncate font-medium">{cleanDisplaySeparators(ao.titre)}</p>
-                              {ao.lieu ? (
-                                <p className="truncate text-xs text-muted-foreground">{ao.lieu}</p>
-                              ) : null}
-                            </td>
-                            <td className="truncate px-3 py-2">
-                              <StatusBadge statut={ao.statut} labels={AO_STATUT_LABELS} />
-                            </td>
-                            <td className="truncate px-3 py-2 text-center">
-                              {docCounts[ao.id] ? (
-                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                                  <Paperclip className="h-3.5 w-3.5" />
-                                  {docCounts[ao.id]}
-                                </span>
-                              ) : (
-                                ""
-                              )}
-                            </td>
-                            <td
-                              className={cn(
-                                "truncate px-3 py-2 tabular-nums",
-                                days != null &&
-                                  days <= 7 &&
-                                  ao.statut !== "gagne" &&
-                                  "font-medium text-[var(--color-accent)]",
-                              )}
-                            >
-                              {ao.date_limite_depot
-                                ? new Date(ao.date_limite_depot).toLocaleDateString("fr-FR", {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                  })
-                                : ""}
-                            </td>
-                            <td className="truncate px-3 py-2 text-right font-medium tabular-nums">
-                              {formatEuro(ao.montant_estime)}
-                            </td>
-                            <td />
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                )}
-                {collapseSpacer > 0 ? <div aria-hidden style={{ height: collapseSpacer }} /> : null}
+                    <Download className="h-3.5 w-3.5" />
+                    Exporter Excel
+                  </Button>
+                </div>
+                <CardContent className="min-h-0 flex-1 overflow-auto p-0">
+                  {isLoading ? (
+                    <p className="p-4 text-sm text-muted-foreground">Chargement…</p>
+                  ) : filtered.length === 0 ? (
+                    <p className="py-12 text-center text-sm text-muted-foreground">
+                      Aucun appel d&apos;offres pour ce filtre.
+                    </p>
+                  ) : (
+                    <AoSuiviTable
+                      aos={filtered}
+                      docCounts={docCounts}
+                      canEdit={canEdit}
+                      showStatut={statutTab === "all"}
+                      onSave={(id, patch) => upsert.mutateAsync({ id, ...patch })}
+                    />
+                  )}
                 </CardContent>
               </Card>
             </div>
