@@ -14,15 +14,8 @@ import {
 export function CommerceAuthGate({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const href = useRouterState({ select: (s) => s.location.href });
-  const {
-    booting,
-    session,
-    hasAccess,
-    checkingAccess,
-    hasModule,
-    modules,
-    signOut,
-  } = useCommerceAuth();
+  const { booting, session, hasAccess, checkingAccess, hasModule, modules, signOut } =
+    useCommerceAuth();
 
   // Mémorise la page protégée demandée pour y revenir après connexion.
   useEffect(() => {
@@ -54,8 +47,9 @@ export function CommerceAuthGate({ children }: { children: React.ReactNode }) {
           <div>
             <h1 className="text-lg font-semibold">Connexion requise</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Les catalogues et appels d&apos;offres sont protégés. Connectez-vous avec un compte
-              autorisé (allowlist commerce).
+              Connectez-vous avec votre compte pour accéder aux appels d&apos;offres, à la
+              prospection et aux catalogues. Pas encore d&apos;accès ? Demandez-le à un
+              administrateur.
             </p>
           </div>
           <Button asChild>
@@ -87,8 +81,9 @@ export function CommerceAuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const requiredModule =
-    isCommerceModuleFreePath(pathname) ? null : commerceModuleForPath(pathname);
+  const requiredModule = isCommerceModuleFreePath(pathname)
+    ? null
+    : commerceModuleForPath(pathname);
   if (requiredModule && !hasModule(requiredModule)) {
     const fallback = getCommerceDefaultLandingPath(modules);
     return (
@@ -98,9 +93,8 @@ export function CommerceAuthGate({ children }: { children: React.ReactNode }) {
           <div>
             <h1 className="text-lg font-semibold">Module non autorisé</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Vous n&apos;avez pas accès à{" "}
-              <strong>{COMMERCE_MODULE_LABELS[requiredModule]}</strong>. Demandez l&apos;ouverture du
-              module à un gestionnaire de comptes.
+              Vous n&apos;avez pas accès à <strong>{COMMERCE_MODULE_LABELS[requiredModule]}</strong>
+              . Demandez l&apos;ouverture du module à un gestionnaire de comptes.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">

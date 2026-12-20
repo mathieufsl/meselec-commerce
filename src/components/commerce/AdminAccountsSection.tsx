@@ -9,7 +9,12 @@ import {
   Trash2,
   UserPlus,
   Users,
+  Settings,
+  RefreshCw,
 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppShell, Panel } from "@/components/commerce/AppShell";
 import { CommerceModuleRolePicker } from "@/components/commerce/CommerceModuleRolePicker";
@@ -61,10 +66,7 @@ import {
   type CommerceAccount,
 } from "@/hooks/useCommerceAccounts";
 import { useCommerceSettings, useSocietes } from "@/hooks/useCommerceData";
-import {
-  commerceAccountDisplayName,
-  validateCommercePassword,
-} from "@/lib/commerceAccounts";
+import { commerceAccountDisplayName, validateCommercePassword } from "@/lib/commerceAccounts";
 import {
   COMMERCE_ALL_MODULES,
   countActiveCommerceModules,
@@ -77,18 +79,25 @@ import {
 import { syncErpCache } from "@/lib/syncErpCache";
 import { useQueryClient } from "@tanstack/react-query";
 
-function formatDate(value: string | null | undefined) {
-  if (!value) return "—";
-  return new Date(value).toLocaleString("fr-FR");
+function initiales(texte: string) {
+  const mots = texte.split(/[\s.@_-]+/).filter(Boolean);
+  return ((mots[0]?.[0] ?? "") + (mots[1]?.[0] ?? "")).toUpperCase() || "?";
+}
+
+function derniereConnexion(value: string | null | undefined) {
+  if (!value) return "jamais connecté";
+  return `vu ${formatDistanceToNow(new Date(value), { addSuffix: true, locale: fr })}`;
 }
 
 export function AdminPage() {
   const { user, canManageAccounts, hasModule, hasEditorAccess } = useCommerceAuth();
   const { data: settings } = useCommerceSettings();
   const { data: societes = [] } = useSocietes();
-  const { data: accounts = [], isLoading: loadingAccounts, refetch } = useCommerceAccounts(
-    canManageAccounts,
-  );
+  const {
+    data: accounts = [],
+    isLoading: loadingAccounts,
+    refetch,
+  } = useCommerceAccounts(canManageAccounts);
   const createAccount = useCreateCommerceAccount();
   const allowEmail = useAllowCommerceEmail();
   const updatePassword = useUpdateCommerceAccountPassword();
@@ -274,201 +283,237 @@ export function AdminPage() {
     );
   }
 
+  const actifs = accounts.filter((a) => a.has_auth_user).length;
+  const enAttente = accounts.length - actifs;
+
+  function openModules(account: CommerceAccount) {
+    setModulesTarget(account);
+    setEditRoles(moduleRolesFromAccountRpc(account.module_roles));
+  }
+
   return (
-    <AppShell
-      title="Administration"
-      actions={
-        showParametres ? (
-          <Button onClick={() => void handleSync()} disabled={busySync || !canEditAdmin} variant="outline">
-            {busySync ? "Sync…" : "Synchroniser ERP"}
-          </Button>
-        ) : null
-      }
-    >
-      <Tabs defaultValue={defaultTab} className="space-y-4">
-        <TabsList>
+    <AppShell title="Administration" titleIcon={Settings}>
+      <Tabs defaultValue={defaultTab} className="mx-auto max-w-4xl space-y-4">
+        <TabsList className="grid h-11 w-full grid-cols-2 sm:inline-grid sm:w-auto">
           {showComptes ? (
-            <TabsTrigger value="comptes" className="gap-1.5">
-              <Users className="h-3.5 w-3.5" />
-              Comptes
+            <TabsTrigger value="comptes" className="gap-1.5 text-sm">
+              <Users className="h-4 w-4" />
+              Équipe
             </TabsTrigger>
           ) : null}
-          {showParametres ? <TabsTrigger value="parametres">Paramètres ERP</TabsTrigger> : null}
+          {showParametres ? (
+            <TabsTrigger value="parametres" className="gap-1.5 text-sm">
+              <RefreshCw className="h-4 w-4" />
+              Connexion ERP
+            </TabsTrigger>
+          ) : null}
         </TabsList>
 
         {showComptes ? (
           <TabsContent value="comptes" className="space-y-4">
-            <Panel
-              title="Comptes d'accès"
-              actions={
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    resetCreateForm();
-                    setCreateOpen(true);
-                  }}
-                >
-                  <UserPlus className="mr-1.5 h-4 w-4" />
-                  Nouveau compte
-                </Button>
-              }
-            >
-              <p className="mb-4 text-sm text-[var(--commerce-muted)]">
-                Créez des comptes et définissez pour chaque module l&apos;accès{" "}
-                <strong>Rien</strong>, <strong>Lecteur</strong> ou <strong>Éditeur</strong>.
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold tracking-tight">Membres de l&apos;équipe</h2>
+                <p className="text-sm text-muted-foreground">
+                  {accounts.length} compte{accounts.length !== 1 ? "s" : ""}
+                  {enAttente > 0
+                    ? ` · ${enAttente} invitation${enAttente > 1 ? "s" : ""} en attente`
+                    : ""}
+                </p>
+              </div>
+              <Button
+                className="h-10 shrink-0"
+                onClick={() => {
+                  resetCreateForm();
+                  setCreateOpen(true);
+                }}
+              >
+                <UserPlus className="h-4 w-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">Ajouter un membre</span>
+                <span className="sm:hidden">Ajouter</span>
+              </Button>
+            </div>
+
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-11 pl-9"
+                placeholder="Rechercher un nom ou un email…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            {loadingAccounts ? (
+              <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Chargement des comptes…
+              </div>
+            ) : filtered.length === 0 ? (
+              <p className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">
+                Aucun compte ne correspond.
               </p>
+            ) : (
+              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
+                {filtered.map((account) => {
+                  const isSelf = Boolean(
+                    user?.id && account.user_id && account.user_id === user.id,
+                  );
+                  const roles = moduleRolesFromAccountRpc(account.module_roles);
+                  const nom = commerceAccountDisplayName(account);
+                  const aUnNom = Boolean(nom) && nom !== "—";
+                  return (
+                    <li key={account.email} className="flex items-center gap-2 px-3 py-3 sm:px-4">
+                      <button
+                        type="button"
+                        disabled={!account.has_auth_user}
+                        onClick={() => openModules(account)}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left disabled:cursor-default"
+                        title={account.has_auth_user ? "Modifier les accès" : undefined}
+                      >
+                        <span
+                          className={cn(
+                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                            account.has_auth_user
+                              ? "bg-primary/12 text-primary"
+                              : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {initiales(aUnNom ? nom : account.email)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="truncate font-semibold">
+                              {aUnNom ? nom : account.email}
+                            </span>
+                            {isSelf ? (
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                                Vous
+                              </span>
+                            ) : null}
+                            {!account.has_auth_user ? (
+                              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                                Invitation en attente
+                              </span>
+                            ) : null}
+                          </span>
+                          {aUnNom ? (
+                            <span className="block truncate text-sm text-muted-foreground">
+                              {account.email}
+                            </span>
+                          ) : null}
+                          <span className="mt-1 line-clamp-1 block text-xs text-muted-foreground">
+                            {summarizeCommerceModules(roles)} ·{" "}
+                            {derniereConnexion(account.last_sign_in_at)}
+                          </span>
+                        </span>
+                      </button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-10 w-10 shrink-0"
+                            aria-label={`Actions pour ${account.email}`}
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-64">
+                          <DropdownMenuItem
+                            disabled={!account.has_auth_user}
+                            onClick={() => openModules(account)}
+                          >
+                            <Shield className="mr-2 h-4 w-4" />
+                            Modifier les accès
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={!account.has_auth_user}
+                            onClick={() => {
+                              setPasswordTarget(account);
+                              setPasswordValue("");
+                              setPasswordConfirm("");
+                            }}
+                          >
+                            <KeyRound className="mr-2 h-4 w-4" />
+                            Choisir un mot de passe
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => void handleSendReset(account)}
+                            disabled={sendReset.isPending}
+                          >
+                            <Mail className="mr-2 h-4 w-4" />
+                            Envoyer un lien de réinitialisation
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            disabled={isSelf}
+                            onClick={() => setDeleteTarget(account)}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Retirer l&apos;accès
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
 
-              <div className="relative mb-4 max-w-sm">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  className="pl-8"
-                  placeholder="Rechercher un compte…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-
-              {loadingAccounts ? (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Chargement des comptes…
-                </div>
-              ) : (
-                <div className="-mx-4 overflow-x-auto sm:mx-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Nom</TableHead>
-                        <TableHead>Modules</TableHead>
-                        <TableHead>Auth</TableHead>
-                        <TableHead>Dernière connexion</TableHead>
-                        <TableHead className="w-12" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filtered.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={6} className="text-muted-foreground">
-                            Aucun compte.
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filtered.map((account) => {
-                          const isSelf = Boolean(
-                            user?.id && account.user_id && account.user_id === user.id,
-                          );
-                          const roles = moduleRolesFromAccountRpc(account.module_roles);
-                          return (
-                            <TableRow key={account.email}>
-                              <TableCell className="font-medium">
-                                {account.email}
-                                {isSelf ? (
-                                  <span className="ml-2 text-xs text-muted-foreground">(vous)</span>
-                                ) : null}
-                              </TableCell>
-                              <TableCell>{commerceAccountDisplayName(account)}</TableCell>
-                              <TableCell className="max-w-[14rem] truncate text-xs text-muted-foreground">
-                                {summarizeCommerceModules(roles)}
-                              </TableCell>
-                              <TableCell>
-                                {account.has_auth_user ? (
-                                  <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                                    Actif
-                                  </span>
-                                ) : (
-                                  <span className="text-xs text-amber-700 dark:text-amber-400">
-                                    Allowlist seule
-                                  </span>
-                                )}
-                              </TableCell>
-                              <TableCell className="text-xs text-muted-foreground">
-                                {formatDate(account.last_sign_in_at)}
-                              </TableCell>
-                              <TableCell>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                                      <MoreVertical className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem
-                                      disabled={!account.has_auth_user}
-                                      onClick={() => {
-                                        setModulesTarget(account);
-                                        setEditRoles(moduleRolesFromAccountRpc(account.module_roles));
-                                      }}
-                                    >
-                                      <Shield className="mr-2 h-4 w-4" />
-                                      Modules / droits
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      disabled={!account.has_auth_user}
-                                      onClick={() => {
-                                        setPasswordTarget(account);
-                                        setPasswordValue("");
-                                        setPasswordConfirm("");
-                                      }}
-                                    >
-                                      <KeyRound className="mr-2 h-4 w-4" />
-                                      Définir le mot de passe
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() => void handleSendReset(account)}
-                                      disabled={sendReset.isPending}
-                                    >
-                                      <Mail className="mr-2 h-4 w-4" />
-                                      Envoyer reset email
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      className="text-destructive focus:text-destructive"
-                                      disabled={isSelf}
-                                      onClick={() => setDeleteTarget(account)}
-                                    >
-                                      <Trash2 className="mr-2 h-4 w-4" />
-                                      Retirer l&apos;accès
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-
-              <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-                <span>
-                  {filtered.length} compte{filtered.length !== 1 ? "s" : ""}
-                </span>
-                <Button variant="ghost" size="sm" onClick={() => void refetch()}>
-                  Actualiser
-                </Button>
-              </div>
-            </Panel>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Touchez un membre pour choisir, module par module, s&apos;il n&apos;a{" "}
+              <strong>aucun accès</strong>, peut <strong>consulter</strong> ou peut{" "}
+              <strong>modifier</strong>.{" "}
+              <button
+                type="button"
+                className="font-medium text-primary underline-offset-2 hover:underline"
+                onClick={() => void refetch()}
+              >
+                Actualiser la liste
+              </button>
+            </p>
           </TabsContent>
         ) : null}
 
         {showParametres ? (
           <TabsContent value="parametres" className="space-y-4">
-            {syncMsg ? (
-              <p className="rounded-md bg-[var(--commerce-row)] px-3 py-2 text-sm">{syncMsg}</p>
-            ) : null}
+            <section className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-semibold">Synchronisation avec l&apos;ERP</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Employés, clients et fournisseurs. Dernière mise à jour :{" "}
+                    <span className="font-medium text-foreground">
+                      {settings?.last_erp_sync_at
+                        ? new Date(settings.last_erp_sync_at).toLocaleString("fr-FR")
+                        : "jamais"}
+                    </span>
+                  </p>
+                </div>
+                <Button
+                  className="h-10"
+                  onClick={() => void handleSync()}
+                  disabled={busySync || !canEditAdmin}
+                >
+                  {busySync ? (
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="mr-1.5 h-4 w-4" />
+                  )}
+                  {busySync ? "Synchronisation…" : "Synchroniser maintenant"}
+                </Button>
+              </div>
+              {syncMsg ? (
+                <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm">{syncMsg}</p>
+              ) : null}
+            </section>
 
-            <Panel title="Bridge ERP">
-              <p className="text-sm text-[var(--commerce-muted)]">
-                Dernière sync :{" "}
-                {settings?.last_erp_sync_at
-                  ? new Date(settings.last_erp_sync_at).toLocaleString("fr-FR")
-                  : "jamais"}
-              </p>
-              <p className="mt-2 text-xs text-[var(--commerce-muted)]">
-                Variables requises : <code>VITE_ERP_BRIDGE_URL</code>, <code>VITE_ERP_BRIDGE_KEY</code>{" "}
-                (secret <code>COMMERCE_BRIDGE_SECRET</code> côté ERP).
+            <Panel title="Configuration technique">
+              <p className="text-xs text-[var(--commerce-muted)]">
+                Variables requises : <code>VITE_ERP_BRIDGE_URL</code>,{" "}
+                <code>VITE_ERP_BRIDGE_KEY</code> (secret <code>COMMERCE_BRIDGE_SECRET</code> côté
+                ERP).
               </p>
             </Panel>
 
@@ -496,7 +541,8 @@ export function AdminPage() {
                 </TableBody>
               </Table>
               <p className="border-t px-4 py-2 text-xs text-[var(--commerce-muted)]">
-                Ajoutez une société dans <code>societes_exploitation</code> pour le multi-exploitant.
+                Ajoutez une société dans <code>societes_exploitation</code> pour le
+                multi-exploitant.
               </p>
             </Panel>
           </TabsContent>
@@ -512,9 +558,9 @@ export function AdminPage() {
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Nouveau compte</DialogTitle>
+            <DialogTitle>Ajouter un membre</DialogTitle>
             <DialogDescription>
-              Créez un accès et choisissez les modules (lecture / édition).
+              Créez son accès et choisissez ce qu&apos;il peut consulter ou modifier.
             </DialogDescription>
           </DialogHeader>
 
@@ -525,7 +571,7 @@ export function AdminPage() {
               variant={createMode === "full" ? "default" : "outline"}
               onClick={() => setCreateMode("full")}
             >
-              Compte + mot de passe
+              Avec mot de passe
             </Button>
             <Button
               type="button"
@@ -533,7 +579,7 @@ export function AdminPage() {
               variant={createMode === "allow" ? "default" : "outline"}
               onClick={() => setCreateMode("allow")}
             >
-              Allowlist seule
+              Invitation (lien / Microsoft)
             </Button>
           </div>
 
@@ -592,14 +638,14 @@ export function AdminPage() {
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                L&apos;utilisateur pourra se connecter via magic link ou Microsoft. Les modules
-                s&apos;appliquent dès qu&apos;un compte Auth existe pour cet email.
+                La personne se connectera avec un lien reçu par email ou son compte Microsoft. Ses
+                accès s&apos;appliqueront à sa première connexion.
               </p>
             )}
 
             <div className="space-y-2 rounded-lg border p-3">
               <div className="flex items-center justify-between gap-2">
-                <Label>Modules</Label>
+                <Label>Accès par module</Label>
                 <span className="text-xs text-muted-foreground">
                   {countActiveCommerceModules(createRoles)} / {COMMERCE_ALL_MODULES.length}
                 </span>
@@ -621,7 +667,7 @@ export function AdminPage() {
             </Button>
             <Button onClick={() => void handleCreate()} disabled={creating}>
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {createMode === "allow" ? "Autoriser" : "Créer"}
+              {createMode === "allow" ? "Inviter" : "Créer le compte"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -635,10 +681,9 @@ export function AdminPage() {
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Modules / droits</DialogTitle>
+            <DialogTitle>Modifier les accès</DialogTitle>
             <DialogDescription>
-              Droits pour {modulesTarget?.email}. Lecteur = lecture seule, Éditeur = lecture +
-              écriture.
+              {modulesTarget?.email} — « Lecteur » peut consulter, « Éditeur » peut aussi modifier.
             </DialogDescription>
           </DialogHeader>
           <CommerceModuleRolePicker
@@ -650,7 +695,11 @@ export function AdminPage() {
             disabled={setModuleRoles.isPending}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setModulesTarget(null)} disabled={setModuleRoles.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setModulesTarget(null)}
+              disabled={setModuleRoles.isPending}
+            >
               Annuler
             </Button>
             <Button onClick={() => void handleSaveModules()} disabled={setModuleRoles.isPending}>
@@ -673,7 +722,7 @@ export function AdminPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Définir le mot de passe</DialogTitle>
+            <DialogTitle>Choisir un mot de passe</DialogTitle>
             <DialogDescription>
               Nouveau mot de passe pour {passwordTarget?.email}. Minimum 8 caractères.
             </DialogDescription>
@@ -730,11 +779,9 @@ export function AdminPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Retirer l&apos;accès ?</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget?.email} sera retiré de la liste autorisée
-              {deleteTarget?.has_auth_user
-                ? " et son compte Auth sera supprimé."
-                : "."}{" "}
-              Cette action est irréversible.
+              {deleteTarget?.email} ne pourra plus se connecter
+              {deleteTarget?.has_auth_user ? " et son compte sera supprimé" : ""}. Cette action est
+              irréversible.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
