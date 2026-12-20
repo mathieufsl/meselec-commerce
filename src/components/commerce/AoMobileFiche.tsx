@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  Check,
+  ChevronRight,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -41,7 +44,8 @@ type Patch = Partial<AppelOffre>;
 
 /**
  * Fiche d'AO sur téléphone : ce qui sert sur le terrain (échéance, accès au dossier,
- * suivi chiffreur / visite / certifs), modifiable directement, enregistré aussitôt.
+ * suivi chiffreur / visite / certifs). Les valeurs sont en lecture ; un toucher sur une
+ * ligne modifiable (chevron) ouvre un éditeur plein écran, enregistré sur « OK ».
  */
 export function AoMobileFiche({
   ao,
@@ -189,29 +193,25 @@ export function AoMobileFiche({
 
       {/* Suivi */}
       <Section title="Suivi">
-        <Field icon={UserRound} label="Chiffreur" alert={aAttribuer}>
-          <AutoSaveInput
-            value={ao.chiffreur}
-            disabled={!canEdit}
-            placeholder="À attribuer"
-            list="ao-fiche-chiffreurs"
-            onSave={(v) => save({ chiffreur: v })}
-          />
-          <datalist id="ao-fiche-chiffreurs">
-            {chiffreurs.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
-        <Field icon={Layers} label="Lot(s) pour nous">
-          <AutoSaveInput
-            multiline
-            value={ao.lots_pour_nous}
-            disabled={!canEdit}
-            placeholder="À préciser"
-            onSave={(v) => save({ lots_pour_nous: v })}
-          />
-        </Field>
+        <EditableRow
+          icon={UserRound}
+          label="Chiffreur"
+          alert={aAttribuer}
+          value={ao.chiffreur}
+          placeholder="À attribuer"
+          disabled={!canEdit}
+          suggestions={chiffreurs}
+          onSave={(v) => save({ chiffreur: v })}
+        />
+        <EditableRow
+          icon={Layers}
+          label="Lot(s) pour nous"
+          multiline
+          value={ao.lots_pour_nous}
+          placeholder="À préciser"
+          disabled={!canEdit}
+          onSave={(v) => save({ lots_pour_nous: v })}
+        />
         <Field icon={Footprints} label="Visite">
           <div className="flex flex-wrap gap-1.5">
             {(
@@ -240,18 +240,20 @@ export function AoMobileFiche({
               );
             })}
           </div>
-          <AutoSaveInput
+          <EditableValue
+            label="Visite"
             multiline
             className="mt-2"
             value={ao.visite_note}
             disabled={!canEdit}
-            placeholder="Date, contact pour le RDV, attestation…"
+            placeholder="Ajouter date, contact pour le RDV, attestation…"
             onSave={(v) => save({ visite_note: v })}
           />
           <ContactButtons {...visiteContacts} />
         </Field>
         <Field icon={ShieldCheck} label="Certifs / qualifs exigées" alert={ao.certifs_alerte} last>
-          <AutoSaveInput
+          <EditableValue
+            label="Certifs / qualifs exigées"
             multiline
             value={ao.certifs_exigees}
             disabled={!canEdit}
@@ -301,7 +303,7 @@ function Field({
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   alert?: boolean | undefined;
-  last?: boolean;
+  last?: boolean | undefined;
   children: React.ReactNode;
 }) {
   return (
@@ -320,66 +322,221 @@ function Field({
   );
 }
 
-/** Champ enregistré à la sortie (ou Entrée pour une ligne), comme une cellule du tableau. */
-function AutoSaveInput({
-  value,
-  disabled,
-  placeholder,
-  multiline,
-  list,
-  className,
-  onSave,
+/** Ligne de réglage iOS : libellé, valeur en lecture, chevron ; un toucher ouvre l'éditeur. */
+function EditableRow({
+  icon,
+  label,
+  alert,
+  last,
+  ...rest
 }: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  alert?: boolean | undefined;
+  last?: boolean;
+} & Omit<EditableValueProps, "label">) {
+  return (
+    <Field icon={icon} label={label} alert={alert} last={last}>
+      <EditableValue label={label} {...rest} />
+    </Field>
+  );
+}
+
+type EditableValueProps = {
+  label: string;
   value: string | null | undefined;
   disabled: boolean;
   placeholder: string;
   multiline?: boolean;
-  list?: string;
+  suggestions?: string[];
   className?: string;
   onSave: (v: string | null) => Promise<void>;
-}) {
-  const [draft, setDraft] = useState(value ?? "");
-  const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (!focused) setDraft(value ?? "");
-  }, [value, focused]);
+};
 
-  function commit() {
-    setFocused(false);
-    const next = draft.trim();
-    if (next !== (value ?? "").trim()) void onSave(next || null);
-  }
-
-  const cls = cn(
-    "w-full rounded-lg border border-border/60 bg-muted/40 px-2.5 py-2 text-[15px] leading-snug outline-none placeholder:italic placeholder:text-muted-foreground/70 focus:border-primary focus:bg-background disabled:opacity-70",
-    className,
+/**
+ * Valeur en lecture, en texte normal. Modifiable : chevron à droite et zone de toucher
+ * pleine largeur, qui ouvre l'éditeur plein écran. Non modifiable : texte seul.
+ */
+function EditableValue({
+  label,
+  value,
+  disabled,
+  placeholder,
+  multiline,
+  suggestions,
+  className,
+  onSave,
+}: EditableValueProps) {
+  const [open, setOpen] = useState(false);
+  const texte = value?.trim() ?? "";
+  const contenu = (
+    <span
+      className={cn(
+        "min-w-0 flex-1 whitespace-pre-line text-[16px] leading-snug [overflow-wrap:anywhere]",
+        !texte && "text-muted-foreground",
+        !texte && !disabled && "text-primary",
+      )}
+    >
+      {texte || (disabled ? "—" : placeholder)}
+    </span>
   );
+  if (disabled) return <div className={cn("flex", className)}>{contenu}</div>;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={cn(
+          "-mx-1 flex min-h-11 w-[calc(100%+0.5rem)] items-center gap-2 rounded-lg px-1 text-left active:bg-muted/70",
+          className,
+        )}
+      >
+        {contenu}
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground/60" />
+      </button>
+      {open ? (
+        <FullScreenEditor
+          label={label}
+          value={texte}
+          placeholder={placeholder}
+          multiline={multiline}
+          suggestions={suggestions}
+          onCancel={() => setOpen(false)}
+          onDone={(next) => {
+            setOpen(false);
+            if (next !== texte) void onSave(next || null);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
 
-  return multiline ? (
-    <textarea
-      value={draft}
-      disabled={disabled}
-      placeholder={placeholder}
-      rows={Math.min(6, Math.max(2, draft.split("\n").length))}
-      onFocus={() => setFocused(true)}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      className={cn(cls, "resize-none")}
-    />
-  ) : (
-    <input
-      value={draft}
-      disabled={disabled}
-      placeholder={placeholder}
-      list={list}
-      onFocus={() => setFocused(true)}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
-      }}
-      className={cls}
-    />
+/** Éditeur plein écran façon iOS : Annuler · titre · OK, grand champ, clavier ouvert. */
+function FullScreenEditor({
+  label,
+  value,
+  placeholder,
+  multiline,
+  suggestions,
+  onCancel,
+  onDone,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  multiline?: boolean | undefined;
+  suggestions?: string[] | undefined;
+  onCancel: () => void;
+  onDone: (v: string) => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  const champ = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
+  useEffect(() => {
+    // Curseur en fin de texte, clavier ouvert.
+    const el = champ.current;
+    if (!el) return;
+    el.focus();
+    const fin = el.value.length;
+    el.setSelectionRange(fin, fin);
+  }, []);
+
+  const filtre = draft.trim().toLowerCase();
+  const proposes = (suggestions ?? []).filter((n) => !filtre || n.toLowerCase().includes(filtre));
+  const terminer = (v = draft) => onDone(v.trim());
+
+  return (
+    <DialogPrimitive.Root open onOpenChange={(o) => (o ? undefined : onCancel())}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="fixed inset-0 z-[80] flex flex-col bg-muted/40 outline-none dark:bg-background"
+        >
+          <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b bg-background px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="justify-self-start px-2 py-2 text-[17px] text-primary"
+            >
+              Annuler
+            </button>
+            <DialogPrimitive.Title className="truncate text-[17px] font-semibold">
+              {label}
+            </DialogPrimitive.Title>
+            <button
+              type="button"
+              onClick={() => terminer()}
+              className="justify-self-end px-2 py-2 text-[17px] font-semibold text-primary"
+            >
+              OK
+            </button>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            <div className="overflow-hidden rounded-xl border border-border/50 bg-card">
+              {multiline ? (
+                <textarea
+                  ref={champ}
+                  value={draft}
+                  placeholder={placeholder}
+                  onChange={(e) => setDraft(e.target.value)}
+                  rows={8}
+                  className="block min-h-[40vh] w-full resize-none bg-transparent p-4 text-[17px] leading-relaxed outline-none placeholder:text-muted-foreground"
+                />
+              ) : (
+                <input
+                  ref={champ}
+                  value={draft}
+                  placeholder={placeholder}
+                  enterKeyHint="done"
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") terminer();
+                  }}
+                  className="block h-14 w-full bg-transparent px-4 text-[17px] outline-none placeholder:text-muted-foreground"
+                />
+              )}
+            </div>
+
+            {draft ? (
+              <button
+                type="button"
+                onClick={() => terminer("")}
+                className="mt-3 w-full rounded-xl border border-border/50 bg-card py-3 text-[15px] text-destructive"
+              >
+                Effacer
+              </button>
+            ) : null}
+
+            {proposes.length ? (
+              <div className="mt-5">
+                <p className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Choisir
+                </p>
+                <ul className="overflow-hidden rounded-xl border border-border/50 bg-card">
+                  {proposes.map((n, i) => (
+                    <li key={n}>
+                      <button
+                        type="button"
+                        onClick={() => terminer(n)}
+                        className={cn(
+                          "flex min-h-12 w-full items-center justify-between px-4 text-left text-[17px] active:bg-muted/70",
+                          i > 0 && "border-t border-border/50",
+                        )}
+                      >
+                        {n}
+                        {n === value ? <Check className="h-5 w-5 text-primary" /> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
