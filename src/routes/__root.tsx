@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "RMSCom" },
-      { name: "theme-color", content: "#067540" },
+      { name: "theme-color", content: "#1f1f1f" },
       { property: "og:title", content: "RMSCom" },
       { property: "og:description", content: "Pôle commerce mutualisé MESELEC" },
       { property: "og:type", content: "website" },

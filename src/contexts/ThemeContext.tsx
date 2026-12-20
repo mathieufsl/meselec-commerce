@@ -34,7 +34,7 @@ export function applyTheme(theme: Theme) {
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", resolved === "dark" ? "#1f1f1f" : "#067540");
+    meta.setAttribute("content", "#1f1f1f");
   }
 }
 
