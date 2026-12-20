@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.commerce_apply_module_policies(text, text) FROM PUBLIC, anon, authenticated;
