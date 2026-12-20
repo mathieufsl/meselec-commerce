@@ -25,12 +25,15 @@ import {
   ScanSearch,
   Search,
   X,
+  HelpCircle,
+  Layers,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AppShell } from "@/components/commerce/AppShell";
 import { VeilleAnalysePanel } from "@/components/commerce/VeilleAnalysePanel";
 import { VeilleAvisDetail } from "@/components/commerce/VeilleAvisDetail";
+import { VeilleSwipeDeck } from "@/components/commerce/VeilleSwipeDeck";
 import { VeilleDepotDce } from "@/components/commerce/VeilleDepotDce";
 import { VeilleRecipientsDialog } from "@/components/commerce/VeilleRecipientsDialog";
 import { VeilleProfilDialog } from "@/components/commerce/VeilleProfilDialog";
@@ -124,6 +127,7 @@ export const Route = createFileRoute("/veille")({
 
 const FILTRES: Array<{ value: VeilleStatut | "tous"; label: string }> = [
   { value: "nouveau", label: "À trier" },
+  { value: "doute", label: "En doute" },
   { value: "importe", label: "Envoyés aux AO" },
   { value: "ignore", label: "Ignorés" },
   { value: "tous", label: "Tous" },
@@ -433,6 +437,10 @@ function LigneAnnonce({
           {a.statut === "importe" ? (
             <span className="inline-flex items-center gap-0.5 text-primary">
               <Check className="h-3 w-3" /> Dans les AO
+            </span>
+          ) : a.statut === "doute" ? (
+            <span className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400">
+              <HelpCircle className="h-3 w-3" /> En doute
             </span>
           ) : a.statut === "ignore" ? (
             <span className="text-muted-foreground" title={a.motif_ignore_note ?? undefined}>
@@ -884,6 +892,7 @@ function Kbd({ children }: { children: React.ReactNode }) {
 type ActionsAnnonce = {
   envoyer: (a: VeilleAnnonceRow) => void;
   ignorer: (a: VeilleAnnonceRow) => void;
+  douter: (a: VeilleAnnonceRow) => void;
   confirmerIgnore: (a: VeilleAnnonceRow, motif: MotifIgnore, note: string) => void;
   analyser: (a: VeilleAnnonceRow) => void;
   requalifier: (a: VeilleAnnonceRow) => void;
@@ -897,10 +906,13 @@ function PanneauAnnonce({
   canEdit,
   actions,
   onRetour,
+  sansDecision,
 }: {
   a: VeilleAnnonceRow;
   canEdit: boolean;
   actions: ActionsAnnonce;
+  /** Tri par swipe : les décisions passent par les gestes, pas par ces boutons. */
+  sansDecision?: boolean;
   /** Mobile : revenir à la liste (la fiche s'ouvre en plein écran). */
   onRetour?: () => void;
 }) {
@@ -957,7 +969,7 @@ function PanneauAnnonce({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canEdit && a.statut !== "importe" ? (
+          {canEdit && a.statut !== "importe" && !sansDecision ? (
             <Button size="sm" disabled={actions.occupe} onClick={() => actions.envoyer(a)}>
               <Send className="mr-1.5 h-4 w-4" /> Envoyer vers les AO <Kbd>E</Kbd>
             </Button>
@@ -967,10 +979,15 @@ function PanneauAnnonce({
               <ArrowRight className="mr-1.5 h-4 w-4" /> Ouvrir l&apos;AO
             </Button>
           ) : null}
-          {canEdit && a.statut !== "importe" ? (
+          {canEdit && a.statut !== "importe" && !sansDecision ? (
             <Button size="sm" variant="outline" onClick={() => actions.ignorer(a)}>
               <EyeOff className="mr-1.5 h-4 w-4" />
               {a.statut === "ignore" ? "Restaurer" : "Pas pour nous"} <Kbd>I</Kbd>
+            </Button>
+          ) : null}
+          {canEdit && a.statut === "nouveau" && !sansDecision ? (
+            <Button size="sm" variant="outline" onClick={() => actions.douter(a)}>
+              <HelpCircle className="mr-1.5 h-4 w-4" /> Doute <Kbd>D</Kbd>
             </Button>
           ) : null}
           <div className="ml-auto flex items-center gap-1">
@@ -1255,6 +1272,7 @@ function VeillePage() {
     null,
   );
   const [mobileOuvert, setMobileOuvert] = useState(false);
+  const [triOuvert, setTriOuvert] = useState(false);
   // Mobile : la fiche ouverte prend une entrée d'historique, pour que le geste ou
   // le bouton « retour » du téléphone ramène à la liste au lieu de quitter la page.
   useEffect(() => {
@@ -1619,7 +1637,7 @@ function VeillePage() {
     const i = items.findIndex((x) => x.id === a.id);
     const suivante = items[i + 1] ?? items[i - 1] ?? null;
     setSelectionId(suivante?.id ?? null);
-    if (!large) fermerFicheMobile();
+    if (!large && mobileOuvert) fermerFicheMobile();
   }
 
   const actions: ActionsAnnonce = {
@@ -1649,6 +1667,26 @@ function VeillePage() {
       }
       // On demande d'abord pourquoi : le motif est enregistré avec l'annonce.
       setMotifPour(a);
+    },
+    douter: (a) => {
+      if (a.statut !== "nouveau") return;
+      avancerApres(a);
+      setStatut.mutate(
+        { id: a.id, statut: "doute" },
+        {
+          onSuccess: () =>
+            toast("Mise en doute : retrouvez-la dans l'onglet « En doute »", {
+              action: {
+                label: "Annuler",
+                onClick: () => {
+                  setStatut.mutate({ id: a.id, statut: "nouveau" });
+                  setSelectionId(a.id);
+                },
+              },
+            }),
+          onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Échec"),
+        },
+      );
     },
     confirmerIgnore: (a, motif, note) => {
       setMotifPour(null);
@@ -1702,6 +1740,7 @@ function VeillePage() {
         profilOuvert ||
         destinatairesOuvert ||
         motifPour ||
+        triOuvert ||
         ajoutOuvert ||
         veilleOuverte
       )
@@ -1725,6 +1764,7 @@ function VeillePage() {
       if (!courante || !canEdit) return;
       if (touche === "e") actionsRef.current.envoyer(courante);
       else if (touche === "i") actionsRef.current.ignorer(courante);
+      else if (touche === "d") actionsRef.current.douter(courante);
       else if (touche === "a") actionsRef.current.analyser(courante);
       else return;
       e.preventDefault();
@@ -1741,6 +1781,7 @@ function VeillePage() {
     destinatairesOuvert,
     setSelectionId,
     motifPour,
+    triOuvert,
     ajoutOuvert,
     veilleOuverte,
   ]);
@@ -2109,6 +2150,30 @@ function VeillePage() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(340px,440px)_minmax(0,1fr)]">
             <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:overflow-y-auto lg:pr-1">
               {listeVide}
+              {!large &&
+              canEdit &&
+              (filtre === "nouveau" || filtre === "doute") &&
+              items.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!items.some((x) => x.id === courante?.id))
+                      setSelectionId(items[0]?.id ?? null);
+                    setTriOuvert(true);
+                  }}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-3.5 text-left text-primary-foreground shadow-sm active:opacity-90"
+                >
+                  <span>
+                    <span className="block text-[15px] font-semibold">
+                      Trier {items.length} annonce{items.length > 1 ? "s" : ""}
+                    </span>
+                    <span className="block text-xs opacity-85">
+                      ← pas pour nous · ↑ validé · doute →
+                    </span>
+                  </span>
+                  <Layers className="h-6 w-6 shrink-0" />
+                </button>
+              ) : null}
               {pagination}
               {itemsPage.map((a) => (
                 <LigneAnnonce
@@ -2135,8 +2200,8 @@ function VeillePage() {
                 <p className="px-1 py-2 text-center text-[11px] text-muted-foreground">
                   <kbd className="font-mono">J</kbd>/<kbd className="font-mono">K</kbd> naviguer ·{" "}
                   <kbd className="font-mono">E</kbd> envoyer vers les AO ·{" "}
-                  <kbd className="font-mono">I</kbd> ignorer · <kbd className="font-mono">A</kbd>{" "}
-                  analyser le DCE
+                  <kbd className="font-mono">I</kbd> ignorer · <kbd className="font-mono">D</kbd>{" "}
+                  doute · <kbd className="font-mono">A</kbd> analyser le DCE
                 </p>
               ) : null}
             </div>
@@ -2174,6 +2239,25 @@ function VeillePage() {
         onFermer={() => setMotifPour(null)}
         onValider={(a, motif, note) => actions.confirmerIgnore(a, motif, note)}
       />
+      {!large && triOuvert ? (
+        <VeilleSwipeDeck
+          annonce={courante && items.some((x) => x.id === courante.id) ? courante : null}
+          position={Math.max(1, items.findIndex((x) => x.id === courante?.id) + 1)}
+          total={items.length}
+          occupe={actions.occupe}
+          onGauche={(a) => actions.ignorer(a)}
+          onDroite={(a) =>
+            a.statut === "doute"
+              ? avancerApres(a) // déjà en doute : on passe simplement à la suivante
+              : actions.douter(a)
+          }
+          onHaut={(a) => actions.envoyer(a)}
+          onFermer={() => setTriOuvert(false)}
+          renderDetail={(a) => (
+            <PanneauAnnonce a={a} canEdit={canEdit} actions={actions} sansDecision />
+          )}
+        />
+      ) : null}
       {!large ? (
         <Sheet
           open={mobileOuvert && courante != null}

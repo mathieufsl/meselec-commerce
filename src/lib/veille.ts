@@ -11,10 +11,12 @@ export type VeilleDomaine =
   | "Hydraulique"
   | "Fournitures éclairage / électrique";
 
-export type VeilleStatut = "nouveau" | "ignore" | "importe";
+/** « doute » : à creuser avant de décider (certifs, montant…), sorti du tri et du mail. */
+export type VeilleStatut = "nouveau" | "doute" | "ignore" | "importe";
 
 export const VEILLE_STATUT_LABELS: Record<VeilleStatut, string> = {
   nouveau: "Nouveau",
+  doute: "En doute",
   ignore: "Ignoré",
   importe: "Importé",
 };
