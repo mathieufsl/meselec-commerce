@@ -114,7 +114,12 @@ export function AoSuiviTable({
     const set = new Set<string>();
     for (const ao of allAos) {
       const c = ao.chiffreur?.trim();
-      if (c && !c.includes("?")) set.add(c);
+      // « INEO ? » propose « INEO » : le point d'interrogation est une hésitation.
+      const clean = c
+        ?.replace(/\s*\?\s*/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (clean && !/^[àa] attribuer$/i.test(clean)) set.add(clean);
     }
     return [...set].sort((a, b) => a.localeCompare(b, "fr"));
   }, [allAos]);
@@ -202,7 +207,6 @@ function AoSuiviRow({
   const annonceUrl = aoAnnonceUrl(ao);
   const folder = sharepointFolderName(ao.sharepoint_url);
   const titre = cleanDisplaySeparators(ao.titre);
-  const listId = `chiffreurs-${ao.id}`;
 
   return (
     <tr className="group border-b transition-colors hover:bg-muted/40">
@@ -289,15 +293,9 @@ function AoSuiviRow({
         canEdit={canEdit}
         placeholder={chiffreurAAttribuer(ao) ? "À attribuer" : ""}
         className={cn(chiffreurAAttribuer(ao) ? ALERT_CELL : "bg-amber-500/10")}
-        listId={listId}
+        suggestions={chiffreurSuggestions}
         onCommit={(v) => save({ chiffreur: v })}
-      >
-        <datalist id={listId}>
-          {chiffreurSuggestions.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
-      </TextCell>
+      />
 
       <VisiteCell ao={ao} canEdit={canEdit} save={save} />
 
@@ -353,10 +351,9 @@ function TextCell({
   multiline,
   placeholder,
   className,
-  listId,
+  suggestions,
   prefix,
   action,
-  children,
   onCommit,
 }: {
   value: string | null | undefined;
@@ -364,26 +361,44 @@ function TextCell({
   multiline?: boolean;
   placeholder?: string;
   className?: string | undefined;
-  listId?: string;
+  /** Liste déroulante de valeurs proposées (toutes à l'ouverture, filtrées en tapant). */
+  suggestions?: string[];
   prefix?: ReactNode;
   action?: ReactNode;
-  children?: ReactNode;
   onCommit: (value: string | null) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const [typed, setTyped] = useState(false);
+  const [active, setActive] = useState(-1);
   const editing = draft !== null;
 
-  function commit() {
+  const q = (draft ?? "").trim().toLocaleLowerCase("fr");
+  const options =
+    suggestions && editing
+      ? typed && q
+        ? suggestions.filter((o) => o.toLocaleLowerCase("fr").includes(q))
+        : suggestions
+      : [];
+
+  function commit(override?: string) {
     if (draft === null) return;
-    const next = draft.trim();
+    const next = (override ?? draft).trim();
     setDraft(null);
+    setTyped(false);
+    setActive(-1);
     if (next !== (value ?? "").trim()) void onCommit(next === "" ? null : next);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) {
+    if (options.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      const delta = e.key === "ArrowDown" ? 1 : -1;
+      setActive((i) => (i + delta + options.length) % options.length);
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      commit();
+      commit(active >= 0 ? options[active] : undefined);
     } else if (e.key === "Escape") {
       e.preventDefault();
       setDraft(null);
@@ -404,22 +419,54 @@ function TextCell({
             value={draft}
             rows={Math.max(2, draft.split("\n").length)}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={commit}
+            onBlur={() => commit()}
             onKeyDown={onKeyDown}
             onFocus={(e) => e.currentTarget.select()}
             className="min-h-0 resize-y bg-background px-1.5 py-1 text-sm text-foreground"
           />
         ) : (
-          <Input
-            autoFocus
-            value={draft}
-            list={listId}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={commit}
-            onKeyDown={onKeyDown}
-            onFocus={(e) => e.currentTarget.select()}
-            className="h-7 bg-background px-1.5 text-sm text-foreground"
-          />
+          <>
+            <Input
+              autoFocus
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setTyped(true);
+                setActive(-1);
+              }}
+              onBlur={() => commit()}
+              onKeyDown={onKeyDown}
+              onFocus={(e) => e.currentTarget.select()}
+              className="h-7 bg-background px-1.5 text-sm text-foreground"
+            />
+            {options.length > 0 ? (
+              <ul
+                role="listbox"
+                className="absolute left-1 right-1 top-[calc(100%-0.25rem)] z-30 max-h-56 overflow-y-auto rounded-md border bg-popover py-1 text-sm text-popover-foreground shadow-lg"
+              >
+                {options.map((o, i) => (
+                  <li
+                    key={o}
+                    role="option"
+                    aria-selected={i === active}
+                    // mousedown avant le blur du champ, sinon le clic serait perdu
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      commit(o);
+                    }}
+                    onMouseEnter={() => setActive(i)}
+                    className={cn(
+                      "cursor-pointer px-2 py-1.5 leading-snug",
+                      i === active && "bg-accent text-accent-foreground",
+                      o === (value ?? "").trim() && "font-semibold",
+                    )}
+                  >
+                    {o}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
         )
       ) : (
         <div className="min-h-5 whitespace-pre-wrap pr-4 leading-snug">
@@ -428,7 +475,6 @@ function TextCell({
         </div>
       )}
       {!editing ? action : null}
-      {children}
     </td>
   );
 }
@@ -484,21 +530,27 @@ function DateCell({
           {content}
         </td>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 space-y-3">
+      <PopoverContent align="start" className="w-[19rem] space-y-3">
         <p className="text-sm font-medium">Date limite de remise</p>
-        <div className="flex gap-2">
-          <Input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="h-8"
-          />
-          <Input
-            type="time"
-            value={heure}
-            onChange={(e) => setHeure(e.target.value)}
-            className="h-8 w-24"
-          />
+        <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
+          <label className="space-y-1">
+            <span className="text-xs text-muted-foreground">Date</span>
+            <Input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="h-9 w-full min-w-0"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="text-xs text-muted-foreground">Heure</span>
+            <Input
+              type="time"
+              value={heure}
+              onChange={(e) => setHeure(e.target.value)}
+              className="h-9 w-full min-w-0"
+            />
+          </label>
         </div>
         <div className="flex justify-end gap-2">
           <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
