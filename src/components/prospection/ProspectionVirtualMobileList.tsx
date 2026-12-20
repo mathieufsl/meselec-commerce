@@ -28,6 +28,7 @@ export function ProspectionVirtualMobileList({
     getScrollElement: () => scrollRef.current,
     estimateSize: () => CARD_HEIGHT,
     overscan: 6,
+    gap: 8,
   });
 
   if (communes.length === 0) {
@@ -50,11 +51,11 @@ export function ProspectionVirtualMobileList({
           return (
             <div
               key={commune.key}
-              className="absolute left-3 right-3"
-              style={{
-                top: virtualRow.start,
-                height: virtualRow.size,
-              }}
+              data-index={virtualRow.index}
+              // Hauteur réelle mesurée : les cartes avec notes sont plus hautes.
+              ref={rowVirtualizer.measureElement}
+              className="absolute left-0 right-0"
+              style={{ transform: `translateY(${virtualRow.start}px)` }}
             >
               <ProspectionCommuneMobileCard
                 commune={commune}

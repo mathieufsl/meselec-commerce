@@ -1,9 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  prestataireColor,
-  UNSET_COLOR,
-} from "@/lib/prospection/mapColors";
+import { prestataireColor, UNSET_COLOR } from "@/lib/prospection/mapColors";
 import { NUANCE_NONE, nuanceColor, nuanceLabel } from "@/lib/prospection/nuances";
 import type { PrestataireStat } from "@/lib/prospection/mapStats";
 import { formatPercent } from "@/lib/prospection/mapStats";
@@ -70,7 +67,9 @@ export function ProspectionCartesLegend({
               >
                 <LegendSwatch color={nuanceColor(stat.code)} />
                 <span className="min-w-0 flex-1 truncate font-medium">
-                  {stat.code === NUANCE_NONE ? "Non renseigné" : `${stat.code} · ${nuanceLabel(stat.code)}`}
+                  {stat.code === NUANCE_NONE
+                    ? "Non renseigné"
+                    : `${stat.code} · ${nuanceLabel(stat.code)}`}
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                   {stat.count} · {formatPercent(stat.percent)}%
@@ -159,7 +158,11 @@ export function ProspectionCartesLegend({
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">Légende</h3>
           {highlightedPrestataires.size > 0 ? (
-            <button type="button" className="text-xs text-primary hover:underline" onClick={onClearHighlight}>
+            <button
+              type="button"
+              className="text-xs text-primary hover:underline"
+              onClick={onClearHighlight}
+            >
               Tout afficher
             </button>
           ) : null}

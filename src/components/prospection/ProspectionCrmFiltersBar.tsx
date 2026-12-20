@@ -78,7 +78,10 @@ export function ProspectionCrmFiltersBar({
             type="button"
             variant="outline"
             size="icon"
-            className={cn("h-11 w-11 rounded-md", mobileFiltersOpen && "border-primary/40 bg-primary/10")}
+            className={cn(
+              "h-11 w-11 rounded-md",
+              mobileFiltersOpen && "border-primary/40 bg-primary/10",
+            )}
             onClick={() => onMobileFiltersOpenChange?.(true)}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -89,7 +92,12 @@ export function ProspectionCrmFiltersBar({
   }
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2",
+        className,
+      )}
+    >
       <div className="relative w-full sm:w-[280px] lg:w-[320px] xl:w-[360px]">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -130,7 +138,10 @@ export function ProspectionCrmFiltersBar({
           <Button variant="outline" size="sm" className="h-9 gap-1.5 font-normal">
             Agglomération
             {filterAgglo ? (
-              <Badge variant="secondary" className="ml-0.5 h-5 max-w-[120px] truncate px-1.5 text-xs">
+              <Badge
+                variant="secondary"
+                className="ml-0.5 h-5 max-w-[120px] truncate px-1.5 text-xs"
+              >
                 1
               </Badge>
             ) : null}

@@ -1,9 +1,4 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 function scriptHtml(ville: string, agglo: string) {
   const aggloTxt = agglo ? `à <strong>${agglo}</strong>` : "à l'agglomération";
@@ -38,15 +33,25 @@ type Props = {
   maire?: string | undefined;
 };
 
-export function ProspectionScriptsModal({ open, onOpenChange, ville = "", agglo = "", maire = "" }: Props) {
+export function ProspectionScriptsModal({
+  open,
+  onOpenChange,
+  ville = "",
+  agglo = "",
+  maire = "",
+}: Props) {
   const title = ville ? `Script - ${ville}` : "Scripts d'appel - Guide complet";
-  const subtitle = ville ? `${agglo || "Commune"} · Maire : ${maire}` : "DUT TC · IUT Cergy · Projet tutoré 2024-2025";
+  const subtitle = ville
+    ? `${agglo || "Commune"} · Maire : ${maire}`
+    : "DUT TC · IUT Cergy · Projet tutoré 2024-2025";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[min(90dvh,100%)] w-[calc(100vw-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:rounded-lg">
         <DialogHeader className="shrink-0 space-y-1 border-b px-4 pb-3 pt-4 pr-12 text-left">
-          <DialogTitle className="break-words text-base leading-snug sm:text-lg">{title}</DialogTitle>
+          <DialogTitle className="break-words text-base leading-snug sm:text-lg">
+            {title}
+          </DialogTitle>
           <p className="text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
         </DialogHeader>
         <div

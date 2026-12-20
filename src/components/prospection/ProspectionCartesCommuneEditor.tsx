@@ -6,7 +6,12 @@ import {
   suggestPrestataires,
 } from "@/lib/prospection/prestataireNomenclature";
 import { hasReferenceSeed } from "@/lib/prospection/referenceState";
-import { GESTION_OPTIONS, PORTE_ENTREE_OPTIONS, STATUS_OPTIONS, statusLabel } from "@/lib/prospection/ui";
+import {
+  GESTION_OPTIONS,
+  PORTE_ENTREE_OPTIONS,
+  STATUS_OPTIONS,
+  statusLabel,
+} from "@/lib/prospection/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,7 +93,8 @@ export function ProspectionCartesCommuneEditor({
   const dirty =
     canonicalizePrestataire(prestataire) !== canonicalizePrestataire(state.prestataire) ||
     gestion !== state.gestion ||
-    canonicalizePrestataire(prestataireVoirie) !== canonicalizePrestataire(state.prestataireVoirie) ||
+    canonicalizePrestataire(prestataireVoirie) !==
+      canonicalizePrestataire(state.prestataireVoirie) ||
     gestionVoirie !== state.gestionVoirie ||
     porteEntree !== state.porteEntree ||
     status !== state.status ||
@@ -111,7 +117,13 @@ export function ProspectionCartesCommuneEditor({
           ) : null}
         </div>
         {onClose ? (
-          <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onClose}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0"
+            onClick={onClose}
+          >
             <X className="h-4 w-4" />
             <span className="sr-only">Fermer</span>
           </Button>
@@ -187,7 +199,9 @@ export function ProspectionCartesCommuneEditor({
             <Select
               value={gestionVoirie || "__none__"}
               onValueChange={(v) =>
-                setGestionVoirie((v === "__none__" ? "" : v) as ProspectionCommuneState["gestionVoirie"])
+                setGestionVoirie(
+                  (v === "__none__" ? "" : v) as ProspectionCommuneState["gestionVoirie"],
+                )
               }
             >
               <SelectTrigger>
@@ -207,7 +221,9 @@ export function ProspectionCartesCommuneEditor({
             <Select
               value={porteEntree || "__none__"}
               onValueChange={(v) =>
-                setPorteEntree((v === "__none__" ? "" : v) as ProspectionCommuneState["porteEntree"])
+                setPorteEntree(
+                  (v === "__none__" ? "" : v) as ProspectionCommuneState["porteEntree"],
+                )
               }
             >
               <SelectTrigger>

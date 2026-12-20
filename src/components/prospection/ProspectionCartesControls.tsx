@@ -64,7 +64,10 @@ export function ProspectionCartesControls({
         onFilterNuanceChange={onFilterNuanceChange}
         nuances={nuances}
       >
-        <Select value={colorMode} onValueChange={(v) => onColorModeChange(v as ProspectionMapColorMode)}>
+        <Select
+          value={colorMode}
+          onValueChange={(v) => onColorModeChange(v as ProspectionMapColorMode)}
+        >
           <SelectTrigger
             id="prospection-map-color-mode"
             aria-label="Colorer par"

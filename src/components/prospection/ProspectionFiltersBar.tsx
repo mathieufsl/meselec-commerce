@@ -10,7 +10,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { nuanceColor, nuanceLabel, parseNuanceFilter, serializeNuanceFilter } from "@/lib/prospection/nuances";
+import {
+  nuanceColor,
+  nuanceLabel,
+  parseNuanceFilter,
+  serializeNuanceFilter,
+} from "@/lib/prospection/nuances";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 
@@ -72,10 +77,10 @@ export function ProspectionFiltersBar({
     return (
       <div className={cn("lg:hidden", className)}>
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Rechercher une commune, maire…"
+              placeholder="Commune, maire…"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               className="h-11 rounded-md border-border/70 bg-background pl-9 pr-3"
@@ -85,18 +90,27 @@ export function ProspectionFiltersBar({
             type="button"
             variant="outline"
             size="icon"
-            className={cn("h-11 w-11 rounded-md", mobileFiltersOpen && "border-primary/40 bg-primary/10")}
+            className={cn(
+              "h-11 w-11 rounded-md",
+              mobileFiltersOpen && "border-primary/40 bg-primary/10",
+            )}
             onClick={() => onMobileFiltersOpenChange?.(true)}
           >
             <SlidersHorizontal className="h-4 w-4" />
           </Button>
+          {children}
         </div>
       </div>
     );
   }
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2 lg:flex-nowrap [&>button]:shrink-0", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2 lg:flex-nowrap [&>button]:shrink-0",
+        className,
+      )}
+    >
       <div className="relative w-full min-w-[110px] sm:w-[280px] lg:w-auto lg:flex-1">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -137,7 +151,10 @@ export function ProspectionFiltersBar({
           <Button variant="outline" size="sm" className="h-9 shrink-0 gap-1.5 font-normal">
             Agglomération
             {filterAgglo ? (
-              <Badge variant="secondary" className="ml-0.5 h-5 max-w-[120px] truncate px-1.5 text-xs">
+              <Badge
+                variant="secondary"
+                className="ml-0.5 h-5 max-w-[120px] truncate px-1.5 text-xs"
+              >
                 1
               </Badge>
             ) : null}
@@ -178,7 +195,9 @@ export function ProspectionFiltersBar({
         <NuanceFilterMenu value={filterNuance} onChange={onFilterNuanceChange} nuances={nuances} />
       ) : null}
 
-      {onFilterPorteChange ? <PorteFilterMenu value={filterPorte} onChange={onFilterPorteChange} /> : null}
+      {onFilterPorteChange ? (
+        <PorteFilterMenu value={filterPorte} onChange={onFilterPorteChange} />
+      ) : null}
 
       {children}
     </div>
@@ -192,13 +211,21 @@ const PORTE_FILTER_OPTIONS = [
   { id: "none", label: "Non renseigné" },
 ] as const;
 
-export function PorteFilterMenu({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function PorteFilterMenu({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const current = PORTE_FILTER_OPTIONS.find((o) => o.id === value);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="h-9 shrink-0 gap-1.5 font-normal">
-          {value && current ? current.label.replace("Porte d'entrée : ", "Porte : ") : "Porte d'entrée"}
+          {value && current
+            ? current.label.replace("Porte d'entrée : ", "Porte : ")
+            : "Porte d'entrée"}
           <ChevronDown className="h-3.5 w-3.5 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
@@ -222,7 +249,7 @@ export function NuanceFilterMenu({
   value: string;
   onChange: (value: string) => void;
   nuances: string[];
-  }) {
+}) {
   const selected = parseNuanceFilter(value);
   const toggle = (code: string) => {
     const next = new Set(selected);

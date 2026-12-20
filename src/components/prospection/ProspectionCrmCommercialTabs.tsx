@@ -50,7 +50,11 @@ export function buildProspectionCrmCommercialTabs({
   ];
 }
 
-export function ProspectionCrmCommercialTabsDesktop({ tabs }: { tabs: ProspectionCrmCommercialTabItem[] }) {
+export function ProspectionCrmCommercialTabsDesktop({
+  tabs,
+}: {
+  tabs: ProspectionCrmCommercialTabItem[];
+}) {
   return (
     <div className="flex flex-wrap gap-1 pb-2">
       {tabs.map((tab) => (
@@ -78,7 +82,11 @@ export function ProspectionCrmCommercialTabsDesktop({ tabs }: { tabs: Prospectio
   );
 }
 
-export function ProspectionCrmCommercialTabsMobileScroll({ tabs }: { tabs: ProspectionCrmCommercialTabItem[] }) {
+export function ProspectionCrmCommercialTabsMobileScroll({
+  tabs,
+}: {
+  tabs: ProspectionCrmCommercialTabItem[];
+}) {
   return (
     <div className="-mx-1 mb-4 flex gap-1 overflow-x-auto border-b px-1 pb-2 scrollbar-thin touch-pan-x snap-x snap-mandatory lg:hidden">
       {tabs.map((tab) => (

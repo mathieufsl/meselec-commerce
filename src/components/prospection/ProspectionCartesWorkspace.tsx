@@ -1,4 +1,9 @@
-import { nuanceKey, parseNuanceFilter, serializeNuanceFilter, sortNuances } from "@/lib/prospection/nuances";
+import {
+  nuanceKey,
+  parseNuanceFilter,
+  serializeNuanceFilter,
+  sortNuances,
+} from "@/lib/prospection/nuances";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ProspectionCartesCommuneEditor } from "@/components/prospection/ProspectionCartesCommuneEditor";
@@ -44,7 +49,15 @@ const DEFAULT_ROW: ProspectionCommuneState = {
   responsables: [],
 };
 
-const COLOR_MODES = new Set<ProspectionMapColorMode>(["prestataire", "prestataireVoirie", "gestion", "gestionVoirie", "porte", "statut", "nuance"]);
+const COLOR_MODES = new Set<ProspectionMapColorMode>([
+  "prestataire",
+  "prestataireVoirie",
+  "gestion",
+  "gestionVoirie",
+  "porte",
+  "statut",
+  "nuance",
+]);
 
 function parseMapParams(params: URLSearchParams) {
   const mode = params.get("mode") as ProspectionMapColorMode | null;
@@ -95,7 +108,9 @@ export function ProspectionCartesWorkspace() {
     refetch,
   } = useProspectionStateQuery();
 
-  const [colorMode, setColorMode] = useState<ProspectionMapColorMode>(initialMapParams.current.colorMode);
+  const [colorMode, setColorMode] = useState<ProspectionMapColorMode>(
+    initialMapParams.current.colorMode,
+  );
   const [highlightedPrestataires, setHighlightedPrestataires] = useState<Set<string>>(
     initialMapParams.current.highlightedPrestataires,
   );
@@ -371,7 +386,9 @@ export function ProspectionCartesWorkspace() {
             selectedNuances={parseNuanceFilter(filterNuance)}
             onToggleNuance={handleToggleNuance}
             categoryStats={categoryStats}
-            prestataireStats={colorMode === "prestataireVoirie" ? prestataireVoirieStats : prestataireStats}
+            prestataireStats={
+              colorMode === "prestataireVoirie" ? prestataireVoirieStats : prestataireStats
+            }
             highlightedPrestataires={highlightedPrestataires}
             onTogglePrestataire={handleTogglePrestataire}
             onClearHighlight={handleClearHighlight}

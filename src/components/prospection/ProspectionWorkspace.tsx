@@ -8,7 +8,11 @@ import {
 import { summarizeContacts } from "@/lib/prospection/contacts";
 import { ProspectionCommuneDetailSheet } from "@/components/prospection/ProspectionCommuneDetailSheet";
 import { ProspectionScriptsModal } from "@/components/prospection/ProspectionScriptsModal";
-import { NuanceFilterMenu, ProspectionFiltersBar, PorteFilterMenu } from "@/components/prospection/ProspectionFiltersBar";
+import {
+  NuanceFilterMenu,
+  ProspectionFiltersBar,
+  PorteFilterMenu,
+} from "@/components/prospection/ProspectionFiltersBar";
 import { ProspectionVirtualMobileList } from "@/components/prospection/ProspectionVirtualMobileList";
 import { ProspectionVirtualTable } from "@/components/prospection/ProspectionVirtualTable";
 import {
@@ -26,12 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,7 +50,15 @@ import {
   filterProspectionCommunes,
 } from "@/lib/prospection/filterCommunes";
 import { cn } from "@/lib/utils";
-import { Download, FileText, Loader2, MoreVertical, RefreshCw, RotateCcw, Save } from "lucide-react";
+import {
+  Download,
+  FileText,
+  Loader2,
+  MoreVertical,
+  RefreshCw,
+  RotateCcw,
+  Save,
+} from "lucide-react";
 
 const DEFAULT_ROW: ProspectionCommuneState = {
   status: "todo",
@@ -210,7 +217,9 @@ export function ProspectionWorkspace() {
           variant: "destructive",
           title: "Échec de la sauvegarde",
           description:
-            err instanceof Error ? err.message : "Impossible d'enregistrer les données sur le serveur.",
+            err instanceof Error
+              ? err.message
+              : "Impossible d'enregistrer les données sur le serveur.",
         });
       }
     },
@@ -234,7 +243,9 @@ export function ProspectionWorkspace() {
         variant: "destructive",
         title: "Échec de la sauvegarde",
         description:
-          err instanceof Error ? err.message : "Impossible d'enregistrer les données sur le serveur.",
+          err instanceof Error
+            ? err.message
+            : "Impossible d'enregistrer les données sur le serveur.",
       });
     } finally {
       setSaving(false);
@@ -291,7 +302,8 @@ export function ProspectionWorkspace() {
     [communes, state, baseListFilters],
   );
 
-  const loadError = stateError instanceof Error ? stateError.message : stateError ? String(stateError) : null;
+  const loadError =
+    stateError instanceof Error ? stateError.message : stateError ? String(stateError) : null;
   const isInitialLoad = communesLoading || !hydrated;
 
   const handleOpenScript = useCallback((target: ScriptTarget) => {
@@ -305,8 +317,12 @@ export function ProspectionWorkspace() {
 
   const exportCsv = () => {
     const rows = stateRef.current;
-    let csv = "Departement;Commune;Habitants;Agglo;Maire;Nuance;Qui gere EP;Qui gere voirie;Porte entree;Statut;Qui;Prestataire EP;Prestataire voirie;Contact;Notes\n";
-    for (const c of filterProspectionCommunes(communes, rows, { ...baseListFilters, statusTab: "all" })) {
+    let csv =
+      "Departement;Commune;Habitants;Agglo;Maire;Nuance;Qui gere EP;Qui gere voirie;Porte entree;Statut;Qui;Prestataire EP;Prestataire voirie;Contact;Notes\n";
+    for (const c of filterProspectionCommunes(communes, rows, {
+      ...baseListFilters,
+      statusTab: "all",
+    })) {
       const s = rows[c.key] ?? DEFAULT_ROW;
       const contactSummary = summarizeContacts(s.contacts) || s.contact || "";
       csv += `"${c.departement}";"${c.ville}";${c.habitants};"${c.agglo}";"${c.maire}";"${c.nuance || ""}";"${s.gestion || ""}";"${s.gestionVoirie || ""}";"${s.porteEntree || ""}";"${s.status}";"${s.responsables.join(", ")}";"${s.prestataire || ""}";"${s.prestataireVoirie || ""}";"${contactSummary}";"${s.notes || ""}"\n`;
@@ -350,14 +366,26 @@ export function ProspectionWorkspace() {
         Enregistrer
         {dirty ? ` (${dirtyKeys.size})` : ""}
       </Button>
-      <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => void loadFromServer()}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-9"
+        onClick={() => void loadFromServer()}
+      >
         Actualiser
       </Button>
       <Button type="button" size="sm" variant="secondary" className="h-9" onClick={exportCsv}>
         <Download className="mr-1.5 h-3.5 w-3.5" />
         Exporter CSV
       </Button>
-      <Button type="button" variant="secondary" size="sm" className="h-9" onClick={() => handleOpenScript(null)}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="h-9"
+        onClick={() => handleOpenScript(null)}
+      >
         <FileText className="mr-1.5 h-3.5 w-3.5" />
         Scripts d&apos;appel
       </Button>
@@ -366,21 +394,28 @@ export function ProspectionWorkspace() {
 
   /** Mobile : une seule action primaire, le reste dans un menu. */
   const mobileActionButtons = (
-    <div className="flex items-center gap-2">
-      <Button
-        type="button"
-        size="sm"
-        className="h-9 flex-1"
-        disabled={!dirty || saving}
-        onClick={() => void handleSave()}
-      >
-        {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1.5 h-3.5 w-3.5" />}
-        Enregistrer
-        {dirty ? ` (${dirtyKeys.size})` : ""}
-      </Button>
+    <div className="flex shrink-0 items-center gap-2">
+      {dirty || saving ? (
+        <Button
+          type="button"
+          size="sm"
+          className="h-11 shrink-0 px-3"
+          disabled={saving}
+          onClick={() => void handleSave()}
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <span className="ml-1.5 tabular-nums">{dirtyKeys.size}</span>
+        </Button>
+      ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Autres actions">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 shrink-0 rounded-md"
+            aria-label="Autres actions"
+          >
             <MoreVertical className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -421,8 +456,8 @@ export function ProspectionWorkspace() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:h-full">
-      <div className="shrink-0 border-b bg-card px-4 py-3 sm:px-5">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="hidden shrink-0 border-b bg-card px-4 py-3 sm:px-5 lg:block">
         <div className="hidden items-start gap-4 lg:flex">
           <ProspectionFiltersBar
             variant="desktop"
@@ -445,14 +480,12 @@ export function ProspectionWorkspace() {
           />
           <ProspectionStatsRow stats={stats} />
         </div>
-
-        <div className="lg:hidden">
-          <ProspectionStatsRow stats={stats} mobile />
-        </div>
       </div>
 
-      <div className="border-b bg-card lg:space-y-2 lg:px-4 lg:py-2.5 lg:sm:px-5">
-        <div className="lg:hidden sticky z-[38] -mx-4 space-y-2 border-b border-border/80 bg-background/95 px-4 py-2.5 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/90 [top:var(--admin-mobile-sticky-offset,7.25rem)]">
+      <div className="shrink-0 border-b bg-card lg:space-y-2 lg:px-4 lg:py-2.5 lg:sm:px-5">
+        {/* Téléphone : chiffres en une ligne, recherche + filtres + menu, statuts en pastilles */}
+        <div className="space-y-2.5 px-3 pb-2.5 pt-2.5 lg:hidden">
+          <ProspectionMobileStats stats={stats} />
           <ProspectionFiltersBar
             variant="mobile-sticky"
             search={search}
@@ -467,8 +500,9 @@ export function ProspectionWorkspace() {
             onFilterPopChange={setFilterPop}
             mobileFiltersOpen={mobileFiltersOpen}
             onMobileFiltersOpenChange={setMobileFiltersOpen}
-          />
-          {mobileActionButtons}
+          >
+            {mobileActionButtons}
+          </ProspectionFiltersBar>
           <ProspectionStatusTabsMobileScroll tabs={statusTabs} />
         </div>
 
@@ -524,7 +558,10 @@ export function ProspectionWorkspace() {
             </div>
             <div className="space-y-2">
               <Label>Taille</Label>
-              <Select value={filterPop || "__all__"} onValueChange={(v) => setFilterPop(v === "__all__" ? "" : v)}>
+              <Select
+                value={filterPop || "__all__"}
+                onValueChange={(v) => setFilterPop(v === "__all__" ? "" : v)}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Toutes tailles" />
                 </SelectTrigger>
@@ -558,7 +595,7 @@ export function ProspectionWorkspace() {
         </div>
       )}
 
-      <div className="min-h-0 flex-1 lg:overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-hidden bg-muted/30 lg:bg-transparent">
         {isInitialLoad ? (
           <div className="flex h-full min-h-[320px] items-center justify-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -620,7 +657,9 @@ const StatBox = memo(function StatBox({
   return (
     <div className="min-w-[64px] rounded-lg border px-2 py-1.5 text-center">
       <div className={cn("text-lg font-bold leading-tight", className)}>{value}</div>
-      <div className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+        {label}
+      </div>
     </div>
   );
 });
@@ -660,6 +699,38 @@ function ProspectionStatsRow({
         <span className="text-center text-[10px] uppercase tracking-wide text-muted-foreground">
           Avancement
         </span>
+      </div>
+    </div>
+  );
+}
+
+/** Téléphone : les chiffres de la prospection en une ligne, avec la barre d'avancement. */
+function ProspectionMobileStats({
+  stats,
+}: {
+  stats: { done: number; todo: number; pct: number; total: number };
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline gap-3 text-xs text-muted-foreground">
+        <span>
+          <span className="text-sm font-bold tabular-nums text-foreground">{stats.total}</span>{" "}
+          communes
+        </span>
+        <span>
+          <span className="text-sm font-bold tabular-nums text-success">{stats.done}</span> obtenus
+        </span>
+        <span>
+          <span className="text-sm font-bold tabular-nums text-warning">{stats.todo}</span> à
+          traiter
+        </span>
+        <span className="ml-auto font-semibold tabular-nums text-foreground">{stats.pct} %</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full rounded-full bg-primary transition-all"
+          style={{ width: `${stats.pct}%` }}
+        />
       </div>
     </div>
   );

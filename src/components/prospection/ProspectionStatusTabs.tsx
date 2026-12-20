@@ -70,26 +70,21 @@ export function ProspectionStatusTabsDesktop({ tabs }: { tabs: ProspectionStatus
 
 export function ProspectionStatusTabsMobileScroll({ tabs }: { tabs: ProspectionStatusTabItem[] }) {
   return (
-    <div className="-mx-1 flex gap-1 overflow-x-auto px-1 scrollbar-thin touch-pan-x snap-x snap-mandatory">
+    <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           type="button"
           onClick={tab.onClick}
           className={cn(
-            "flex shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-t-sm px-3 py-2.5 text-xs font-medium transition-colors",
+            "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition-colors",
             tab.selected
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-muted/60",
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-card text-foreground active:bg-muted",
           )}
         >
           {tab.label}
-          <Badge
-            variant={tab.selected ? "secondary" : "outline"}
-            className={cn("shrink-0 text-[10px] tabular-nums", prospectionStatusBadgeClass(tab.id))}
-          >
-            {tab.count}
-          </Badge>
+          <span className="tabular-nums opacity-70">{tab.count}</span>
         </button>
       ))}
     </div>

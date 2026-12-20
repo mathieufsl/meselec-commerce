@@ -127,9 +127,9 @@ function MapCommunePolygons({ communes, onCommuneSelect }: MapCommunePolygonsPro
       const layer = layersRef.current.get(commune.key);
       if (!layer) continue;
       layer.setStyle(communeLayerStyle(commune));
-      layer.getTooltip()?.setContent(
-        `<strong>${commune.ville}</strong><br/>${commune.label || "Non renseigné"}`,
-      );
+      layer
+        .getTooltip()
+        ?.setContent(`<strong>${commune.ville}</strong><br/>${commune.label || "Non renseigné"}`);
     }
   }, [communes]);
 
@@ -194,7 +194,8 @@ export function ProspectionCartesMap({
       return {
         ...commune,
         state,
-        color: colorMode === "nuance" ? nuanceColor(commune.nuance) : colorForMapValue(colorMode, state),
+        color:
+          colorMode === "nuance" ? nuanceColor(commune.nuance) : colorForMapValue(colorMode, state),
         dimmed,
         selected: commune.key === selectedCommuneKey,
         label:

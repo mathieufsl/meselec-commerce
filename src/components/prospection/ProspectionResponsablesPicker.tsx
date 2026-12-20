@@ -16,7 +16,10 @@ export function ResponsableBadges({ value, className }: { value: string[]; class
       {value.map((name) => (
         <span
           key={name}
-          className={cn("rounded px-1.5 py-0.5 text-xs font-medium leading-tight", responsableBadgeClass(name))}
+          className={cn(
+            "rounded px-1.5 py-0.5 text-xs font-medium leading-tight",
+            responsableBadgeClass(name),
+          )}
         >
           {name}
         </span>
@@ -57,8 +60,16 @@ export const ProspectionResponsablesSelect = memo(function ProspectionResponsabl
               key={name}
               className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-muted"
             >
-              <Checkbox checked={checked} onCheckedChange={() => onChange(toggleResponsable(value, name))} />
-              <span className={cn("rounded px-1.5 py-0.5 text-xs font-semibold", responsableBadgeClass(name))}>
+              <Checkbox
+                checked={checked}
+                onCheckedChange={() => onChange(toggleResponsable(value, name))}
+              />
+              <span
+                className={cn(
+                  "rounded px-1.5 py-0.5 text-xs font-semibold",
+                  responsableBadgeClass(name),
+                )}
+              >
                 {name}
               </span>
             </label>

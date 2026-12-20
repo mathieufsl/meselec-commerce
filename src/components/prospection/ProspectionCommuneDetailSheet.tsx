@@ -103,11 +103,7 @@ export function ProspectionCommuneDetailSheet({
     }
   };
 
-  const updateContactField = (
-    id: string,
-    field: "nom" | "telephone" | "email",
-    value: string,
-  ) => {
+  const updateContactField = (id: string, field: "nom" | "telephone" | "email", value: string) => {
     setContacts((prev) => {
       const next = prev.map((c) => (c.id === id ? { ...c, [field]: value } : c));
       contactsRef.current = next;
@@ -152,9 +148,7 @@ export function ProspectionCommuneDetailSheet({
         side={isMobile ? "bottom" : "right"}
         className={cn(
           "flex w-full flex-col gap-0 overflow-hidden p-0",
-          isMobile
-            ? "max-h-[min(92dvh,100%)] rounded-t-2xl border-t"
-            : "h-full sm:max-w-md",
+          isMobile ? "max-h-[min(92dvh,100%)] rounded-t-2xl border-t" : "h-full sm:max-w-md",
         )}
       >
         {isMobile ? (
@@ -285,7 +279,9 @@ export function ProspectionCommuneDetailSheet({
                 value={row.gestionVoirie || "__none__"}
                 onValueChange={(v) =>
                   onPatch(communeKey, {
-                    gestionVoirie: (v === "__none__" ? "" : v) as ProspectionCommuneState["gestionVoirie"],
+                    gestionVoirie: (v === "__none__"
+                      ? ""
+                      : v) as ProspectionCommuneState["gestionVoirie"],
                   })
                 }
               >
@@ -308,7 +304,9 @@ export function ProspectionCommuneDetailSheet({
                 value={row.porteEntree || "__none__"}
                 onValueChange={(v) =>
                   onPatch(communeKey, {
-                    porteEntree: (v === "__none__" ? "" : v) as ProspectionCommuneState["porteEntree"],
+                    porteEntree: (v === "__none__"
+                      ? ""
+                      : v) as ProspectionCommuneState["porteEntree"],
                   })
                 }
               >
@@ -382,7 +380,8 @@ export function ProspectionCommuneDetailSheet({
                 onBlur={commitTextFields}
                 className={cn(
                   "h-10 w-full",
-                  prestataireVoirie && "border-success/30 bg-success-subtle font-semibold text-success",
+                  prestataireVoirie &&
+                    "border-success/30 bg-success-subtle font-semibold text-success",
                 )}
               />
             </div>
@@ -427,10 +426,7 @@ export function ProspectionCommuneDetailSheet({
               ) : (
                 <div className="space-y-3">
                   {contacts.map((contact, index) => (
-                    <div
-                      key={contact.id}
-                      className="space-y-2 rounded-lg border bg-background p-3"
-                    >
+                    <div key={contact.id} className="space-y-2 rounded-lg border bg-background p-3">
                       <div className="flex items-center gap-2">
                         <Select
                           value={contact.type}
@@ -514,9 +510,7 @@ export function ProspectionCommuneDetailSheet({
             type="button"
             variant="outline"
             className="h-11 w-full"
-            onClick={() =>
-              onOpenScript({ ville, agglo: commune.agglo, maire: commune.maire })
-            }
+            onClick={() => onOpenScript({ ville, agglo: commune.agglo, maire: commune.maire })}
           >
             <FileText className="mr-2 h-4 w-4 shrink-0" />
             Voir le script d&apos;appel

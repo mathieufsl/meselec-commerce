@@ -9,6 +9,8 @@ import {
   RotateCw,
   Plus,
   ChevronLeft,
+  Menu,
+  X,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useState } from "react";
 import { MeselecAppLogoSwitcher } from "@/components/MeselecAppLogoSwitcher";
 import { ThemeSegmentToggle } from "@/components/ThemeSegmentToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -275,41 +279,105 @@ export function AppShell({
           </main>
         </div>
 
-        <nav
-          className="grid shrink-0 gap-0 border-t border-border/60 bg-card px-0.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 lg:hidden"
-          style={{
-            gridTemplateColumns: `repeat(${Math.max(visibleNav.length, 1)}, minmax(0, 1fr))`,
-          }}
-        >
-          {visibleNav.map((item) => {
-            const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
-            const Icon = item.icon;
-            const short = MOBILE_LABELS[item.to] ?? item.label;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-0.5 text-[10px] font-medium leading-none transition-colors",
-                  active ? "text-primary" : "text-muted-foreground active:bg-muted",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-7 w-9 items-center justify-center rounded-full transition-colors",
-                    active ? "bg-primary/12" : "bg-transparent",
-                  )}
-                >
-                  <Icon className={cn("h-[17px] w-[17px]", active && "stroke-[2.5]")} />
-                </span>
-                <span className="w-full truncate text-center">{short}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <MobileNav items={visibleNav} pathname={pathname} />
       </div>
     </TooltipProvider>
+  );
+}
+
+/**
+ * Barre du bas sur téléphone : les AO en accès direct, toutes les autres sections
+ * dans un menu qui s'ouvre à droite.
+ */
+function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const isActive = (item: (typeof NAV)[number]) =>
+    item.exact ? pathname === item.to : pathname.startsWith(item.to);
+  const ao = items.find((i) => i.to === "/appels-offres");
+  const others = items.filter((i) => i.to !== "/appels-offres");
+  const otherActive = others.find(isActive);
+
+  const tabClass = (active: boolean) =>
+    cn(
+      "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium leading-none transition-colors",
+      active ? "text-primary" : "text-muted-foreground active:bg-muted",
+    );
+  const pill = (active: boolean) =>
+    cn(
+      "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+      active ? "bg-primary/12" : "bg-transparent",
+    );
+
+  return (
+    <>
+      <nav className="flex shrink-0 border-t border-border/60 bg-card px-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 lg:hidden">
+        {ao ? (
+          <Link
+            to={ao.to}
+            aria-current={isActive(ao) ? "page" : undefined}
+            className={tabClass(isActive(ao))}
+          >
+            <span className={pill(isActive(ao))}>
+              <ao.icon className={cn("h-[18px] w-[18px]", isActive(ao) && "stroke-[2.5]")} />
+            </span>
+            Appels d&apos;offres
+          </Link>
+        ) : null}
+        {others.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className={tabClass(Boolean(otherActive))}
+          >
+            <span className={pill(Boolean(otherActive))}>
+              {otherActive ? (
+                <otherActive.icon className="h-[18px] w-[18px] stroke-[2.5]" />
+              ) : (
+                <Menu className="h-[18px] w-[18px]" />
+              )}
+            </span>
+            {otherActive ? (MOBILE_LABELS[otherActive.to] ?? otherActive.label) : "Menu"}
+          </button>
+        ) : null}
+      </nav>
+
+      {/* Menu plein écran : grands intitulés, fermeture en haut à droite */}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="right"
+          className="flex h-full w-full max-w-none flex-col gap-0 border-0 bg-background p-0 sm:max-w-none [&>button:first-child]:hidden"
+        >
+          <div className="flex shrink-0 justify-end px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+            <SheetClose
+              aria-label="Fermer le menu"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-border text-foreground active:bg-muted"
+            >
+              <X className="h-5 w-5" />
+            </SheetClose>
+          </div>
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-7 pb-[max(2rem,env(safe-area-inset-bottom))]">
+            {others.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "py-2.5 text-[2rem] font-bold leading-tight tracking-tight transition-colors active:opacity-60",
+                    active ? "text-primary" : "text-foreground",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 

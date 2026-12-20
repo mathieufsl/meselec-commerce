@@ -3,8 +3,18 @@ import { cn } from "@/lib/utils";
 import { List, Map } from "lucide-react";
 
 const TABS = [
-  { to: "/prospection", label: "Liste", icon: List, match: (pathname: string) => pathname === "/prospection" || pathname === "/prospection/" },
-  { to: "/prospection/cartes", label: "Cartes", icon: Map, match: (pathname: string) => pathname.startsWith("/prospection/cartes") },
+  {
+    to: "/prospection",
+    label: "Liste",
+    icon: List,
+    match: (pathname: string) => pathname === "/prospection" || pathname === "/prospection/",
+  },
+  {
+    to: "/prospection/cartes",
+    label: "Cartes",
+    icon: Map,
+    match: (pathname: string) => pathname.startsWith("/prospection/cartes"),
+  },
 ] as const;
 
 export function ProspectionSubNav() {

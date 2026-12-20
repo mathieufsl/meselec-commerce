@@ -5,7 +5,8 @@ import { aggloBadgeClass, statusLabel, statusSelectClass } from "@/lib/prospecti
 import { departementShortLabel } from "@/lib/prospection/crmUi";
 import { cn } from "@/lib/utils";
 import { ResponsableBadges } from "@/components/prospection/ProspectionResponsablesPicker";
-import { ChevronRight } from "lucide-react";
+import { extractContacts } from "@/lib/aoSuivi";
+import { ChevronRight, Phone } from "lucide-react";
 
 type Props = {
   commune: ProspectionCommune;
@@ -20,12 +21,21 @@ export const ProspectionCommuneMobileCard = memo(function ProspectionCommuneMobi
   isDirty,
   onOpenDetail,
 }: Props) {
+  // Premier numéro trouvé dans le contact ou les notes : appel en un tap.
+  const phone = extractContacts([row.contact, row.notes].filter(Boolean).join(" ")).phones[0];
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onOpenDetail(commune)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpenDetail(commune);
+        }
+      }}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border bg-card p-3 text-left shadow-sm transition-colors active:bg-muted/60",
+        "flex w-full cursor-pointer items-start gap-3 rounded-2xl border bg-card p-3.5 text-left shadow-sm transition-colors active:bg-muted/60",
         isDirty && "ring-1 ring-primary/30",
       )}
     >
@@ -73,12 +83,23 @@ export const ProspectionCommuneMobileCard = memo(function ProspectionCommuneMobi
           </p>
         ) : null}
 
+        {phone ? (
+          <a
+            href={`tel:${phone.replace(/[\s.-]/g, "")}`}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground"
+          >
+            <Phone className="h-3.5 w-3.5" />
+            {phone}
+          </a>
+        ) : null}
+
         {isDirty ? (
           <p className="text-[11px] font-medium text-warning">Modifications non enregistrées</p>
         ) : null}
       </div>
 
       <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-    </button>
+    </div>
   );
 });

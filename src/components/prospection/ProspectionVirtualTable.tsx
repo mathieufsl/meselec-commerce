@@ -88,7 +88,7 @@ export function ProspectionVirtualTable({
           ) : null}
           {virtualItems.map((virtualRow) => {
             const commune = communes[virtualRow.index];
-          if (!commune) return null;
+            if (!commune) return null;
             const row = state[commune.key] ?? defaultRow;
             return (
               <ProspectionCommuneRow

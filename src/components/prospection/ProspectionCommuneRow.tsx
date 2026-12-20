@@ -143,7 +143,9 @@ export const ProspectionCommuneRow = memo(
             value={row.gestion}
             options={GESTION_OPTIONS}
             pillClass={gestionPillClass}
-            onChange={(v) => onPatch(communeKey, { gestion: v as ProspectionCommuneState["gestion"] })}
+            onChange={(v) =>
+              onPatch(communeKey, { gestion: v as ProspectionCommuneState["gestion"] })
+            }
           />
         </TableCell>
         <TableCell className="max-w-0 px-1 py-1.5" onClick={stopRowClick}>
@@ -151,7 +153,9 @@ export const ProspectionCommuneRow = memo(
             value={row.gestionVoirie}
             options={GESTION_OPTIONS}
             pillClass={gestionPillClass}
-            onChange={(v) => onPatch(communeKey, { gestionVoirie: v as ProspectionCommuneState["gestionVoirie"] })}
+            onChange={(v) =>
+              onPatch(communeKey, { gestionVoirie: v as ProspectionCommuneState["gestionVoirie"] })
+            }
           />
         </TableCell>
         <TableCell className="max-w-0 px-1 py-1.5" onClick={stopRowClick}>
@@ -159,7 +163,9 @@ export const ProspectionCommuneRow = memo(
             value={row.porteEntree}
             options={PORTE_ENTREE_OPTIONS}
             pillClass={porteEntreePillClass}
-            onChange={(v) => onPatch(communeKey, { porteEntree: v as ProspectionCommuneState["porteEntree"] })}
+            onChange={(v) =>
+              onPatch(communeKey, { porteEntree: v as ProspectionCommuneState["porteEntree"] })
+            }
           />
         </TableCell>
         <TableCell className="max-w-0 px-1 py-1.5" onClick={stopRowClick}>
@@ -167,7 +173,9 @@ export const ProspectionCommuneRow = memo(
             value={row.status}
             options={STATUS_OPTIONS}
             pillClass={statusSelectClass}
-            onChange={(v) => onPatch(communeKey, { status: v as ProspectionCommuneState["status"] })}
+            onChange={(v) =>
+              onPatch(communeKey, { status: v as ProspectionCommuneState["status"] })
+            }
           />
         </TableCell>
         <TableCell className="max-w-0 px-2 py-1.5" onClick={stopRowClick}>
@@ -219,9 +227,7 @@ export const ProspectionCommuneRow = memo(
             size="icon"
             className="h-8 w-8 shrink-0"
             title="Script d'appel"
-            onClick={() =>
-              onOpenScript({ ville, agglo: commune.agglo, maire: commune.maire })
-            }
+            onClick={() => onOpenScript({ ville, agglo: commune.agglo, maire: commune.maire })}
           >
             <FileText className="h-3.5 w-3.5" />
           </Button>
