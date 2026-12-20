@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { formatEuroCompact } from "@/lib/formatEuroCompact";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/commerce/AppShell";
 import { CeCard } from "@/components/commerce/CeCard";
@@ -8,13 +9,7 @@ import { CeSituationKpiBar } from "@/components/commerce/CeSituationKpiBar";
 import { CeStatusTabs, type CeStatutTab } from "@/components/commerce/CeStatusTabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCeDossiers } from "@/hooks/useCeData";
 import { useCommerceAuth } from "@/hooks/useCommerceAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -59,10 +54,7 @@ function CeListPage() {
   }
 
   const actifs = dossiers.filter((d) => !["acquis", "abandonne"].includes(d.statut));
-  const valorisationPipeline = actifs.reduce(
-    (s, d) => s + (d.valorisation_estimee ?? 0),
-    0,
-  );
+  const valorisationPipeline = actifs.reduce((s, d) => s + (d.valorisation_estimee ?? 0), 0);
   const acquis = dossiers.filter((d) => d.statut === "acquis");
 
   const statusCounts = useMemo(() => {
@@ -102,16 +94,12 @@ function CeListPage() {
     [filtered],
   );
 
-  const activeFilterCount =
-    (situationFilter.length > 0 ? 1 : 0) + (statutTab !== "all" ? 1 : 0);
+  const activeFilterCount = (situationFilter.length > 0 ? 1 : 0) + (statutTab !== "all" ? 1 : 0);
 
-  const activeSituation =
-    situationFilter.length === 1 ? situationFilter[0]! : null;
+  const activeSituation = situationFilter.length === 1 ? situationFilter[0]! : null;
 
   function toggleSituationFromBar(code: CeSituationJuridique) {
-    setSituationFilter((prev) =>
-      prev.length === 1 && prev[0] === code ? [] : [code],
-    );
+    setSituationFilter((prev) => (prev.length === 1 && prev[0] === code ? [] : [code]));
   }
 
   return (
@@ -131,7 +119,7 @@ function CeListPage() {
               <KpiTile label="Actifs" value={String(actifs.length)} accent="blue" />
               <KpiTile
                 label="Valorisation"
-                value={formatEuro(valorisationPipeline)}
+                value={formatEuroCompact(valorisationPipeline)}
                 accent="amber"
               />
               <KpiTile label="Acquis" value={String(acquis.length)} accent="emerald" />

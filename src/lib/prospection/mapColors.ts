@@ -103,9 +103,9 @@ export function mapValueLabel(
     case "prestataireVoirie":
       return normalizePrestataireName(state.prestataireVoirie) || "Non renseigné";
     case "gestion":
-      return GESTION_OPTIONS.find((o) => o.value === state.gestion)?.label ?? "?";
+      return GESTION_OPTIONS.find((o) => o.value === state.gestion)?.label ?? "Inconnu";
     case "gestionVoirie":
-      return GESTION_OPTIONS.find((o) => o.value === state.gestionVoirie)?.label ?? "?";
+      return GESTION_OPTIONS.find((o) => o.value === state.gestionVoirie)?.label ?? "Inconnu";
     case "porte":
       return state.porteEntree === "oui" ? "Porte d'entrée : oui" : state.porteEntree === "non" ? "Porte d'entrée : non" : "Non renseigné";
     case "statut":

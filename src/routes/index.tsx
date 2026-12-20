@@ -8,7 +8,8 @@ import { formatHeureLimite } from "@/lib/aoSuivi";
 import { cleanDisplaySeparators } from "@/lib/displayText";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { addDays, format, parseISO, startOfWeek } from "date-fns";
+import { addDays, format, parseISO } from "date-fns";
+import { formatEuroCompact } from "@/lib/formatEuroCompact";
 import { fr } from "date-fns/locale";
 import {
   Briefcase,
@@ -21,14 +22,6 @@ import {
   TrendingUp,
   AlertTriangle,
 } from "lucide-react";
-
-/** « 2,18 M€ », « 350 k€ » : montant lisible dans une petite tuile. */
-function formatEuroCompact(n: number): string {
-  if (Math.abs(n) >= 1_000_000)
-    return `${(n / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} M€`;
-  if (Math.abs(n) >= 1_000) return `${Math.round(n / 1_000).toLocaleString("fr-FR")} k€`;
-  return `${n.toLocaleString("fr-FR")} €`;
-}
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -58,10 +51,11 @@ function HomePage() {
       : null,
   ].filter(Boolean) as Array<{ label: string; value: number; href: string }>;
 
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const planningDates = [0, 1, 2].map((offset) => format(addDays(weekStart, offset), "yyyy-MM-dd"));
+  // 7 prochains jours à partir d'aujourd'hui ; seuls les jours avec un dépôt sont affichés.
+  const today = new Date();
+  const next7 = [0, 1, 2, 3, 4, 5, 6].map((offset) => format(addDays(today, offset), "yyyy-MM-dd"));
 
-  const echeancesByDate = planningDates.reduce<Record<string, typeof urgents>>((acc, dateKey) => {
+  const echeancesByDate = next7.reduce<Record<string, typeof urgents>>((acc, dateKey) => {
     acc[dateKey] = urgents.filter((ao) => {
       if (!ao.date_limite_depot) return false;
       return ao.date_limite_depot.slice(0, 10) === dateKey;
@@ -72,8 +66,9 @@ function HomePage() {
   const echeancesSemaine = urgents.filter((ao) => {
     if (!ao.date_limite_depot) return false;
     const d = ao.date_limite_depot.slice(0, 10);
-    return planningDates.includes(d);
+    return next7.includes(d);
   });
+  const planningDates = next7.filter((d) => (echeancesByDate[d]?.length ?? 0) > 0);
 
   return (
     <AppShell title="Vue d'ensemble">
@@ -254,9 +249,9 @@ function HomePage() {
               <div className="min-w-0">
                 <CardTitle className="flex items-center gap-2 text-base font-semibold">
                   <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="truncate">Échéances de la semaine</span>
+                  <span className="truncate">À rendre sous 7 jours</span>
                 </CardTitle>
-                <p className="text-xs text-muted-foreground sm:text-sm">Dépôts AO à venir</p>
+                <p className="text-xs text-muted-foreground sm:text-sm">Dates limites de dépôt</p>
               </div>
               <Button variant="ghost" size="sm" className="shrink-0" asChild>
                 <Link to="/appels-offres">
@@ -268,7 +263,9 @@ function HomePage() {
           </CardHeader>
           <CardContent className="px-3 sm:px-6">
             {echeancesSemaine.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune échéance proche.</p>
+              <p className="text-sm text-muted-foreground">
+                Aucun dépôt dans les 7 prochains jours.
+              </p>
             ) : (
               <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
                 {planningDates.map((dateKey) => {

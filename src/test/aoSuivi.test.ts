@@ -114,3 +114,28 @@ describe("fiche mobile", () => {
     expect(e.countdown).toBeNull();
   });
 });
+
+describe("aoOrdreParDefaut", () => {
+  it("met d'abord les AO ouverts à rendre, puis sans date, puis passés et clos", async () => {
+    const { aoOrdreParDefaut } = await import("@/lib/aoSuiviFilters");
+    const mk = (reference: string, statut: string, date: string | null) =>
+      ({ id: reference, reference, statut, date_limite_depot: date }) as never;
+    const out = aoOrdreParDefaut(
+      [
+        mk("passe", "en_cours", "2026-12-01"),
+        mk("loin", "analyse", "2027-01-10"),
+        mk("clos", "perdu", "2026-12-30"),
+        mk("sansdate", "non_traite", null),
+        mk("demain", "en_cours", "2026-12-21"),
+      ],
+      new Date("2026-12-20T10:00:00Z"),
+    );
+    expect(out.map((a: { reference: string }) => a.reference)).toEqual([
+      "demain",
+      "loin",
+      "sansdate",
+      "passe",
+      "clos",
+    ]);
+  });
+});

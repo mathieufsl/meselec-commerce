@@ -135,3 +135,28 @@ export function aoSuiviOptions(
       return String(oa).localeCompare(String(ob), "fr", { numeric: true });
     });
 }
+
+const CLOS = new Set(["gagne", "perdu", "abandonne", "supprime"]);
+
+/**
+ * Ordre par défaut (aucun tri de colonne) : d'abord les AO ouverts à rendre,
+ * de la date la plus proche à la plus lointaine ; puis ceux sans date ; enfin
+ * les dates passées et les dossiers clos, du plus récent au plus ancien.
+ */
+export function aoOrdreParDefaut(aos: AppelOffre[], today = new Date()): AppelOffre[] {
+  const jour = today.toISOString().slice(0, 10);
+  const rang = (ao: AppelOffre) => {
+    const d = ao.date_limite_depot?.slice(0, 10);
+    if (CLOS.has(ao.statut)) return 3;
+    if (!d) return 1;
+    return d >= jour ? 0 : 2;
+  };
+  return [...aos].sort((a, b) => {
+    const ra = rang(a);
+    const rb = rang(b);
+    if (ra !== rb) return ra - rb;
+    const da = a.date_limite_depot ?? "";
+    const db = b.date_limite_depot ?? "";
+    return ra === 0 ? da.localeCompare(db) : db.localeCompare(da);
+  });
+}

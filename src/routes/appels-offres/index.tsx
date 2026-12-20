@@ -42,6 +42,7 @@ import { chiffreurAAttribuer, exportAoSuiviXlsx } from "@/lib/aoSuivi";
 import { daysUntil } from "@/lib/bpuEngine";
 import {
   applyAoSuiviView,
+  aoOrdreParDefaut,
   type AoSuiviColumnFilters,
   type AoSuiviSort,
 } from "@/lib/aoSuiviFilters";
@@ -138,6 +139,17 @@ function useLocalState<T>(key: string, initial: T) {
   };
   return [value, update] as const;
 }
+
+const MOBILE_GROUP_ORDER: AoStatut[] = [
+  "en_cours",
+  "analyse",
+  "non_traite",
+  "depose",
+  "gagne",
+  "perdu",
+  "abandonne",
+  "supprime",
+];
 
 export const Route = createFileRoute("/appels-offres/")({
   component: AppelsOffresPage,
@@ -243,7 +255,9 @@ function AppelsOffresPage() {
   };
   for (const ao of searched) statusCounts[ao.statut as AoStatut]++;
 
-  const filtered = searched.filter((ao) => statutTab === "all" || ao.statut === statutTab);
+  const filtered = aoOrdreParDefaut(
+    searched.filter((ao) => statutTab === "all" || ao.statut === statutTab),
+  );
 
   const tableRows = useMemo(
     () => applyAoSuiviView(filtered, colFilters, colSort),
@@ -252,10 +266,13 @@ function AppelsOffresPage() {
   const colFilterCount = Object.keys(colFilters).length + (colSort ? 1 : 0);
 
   const mobileRows = filtered.filter((ao) => quick.every((q) => MOBILE_QUICK[q].test(ao)));
-  const mobileGroups = AO_STATUTS.map((statut) => ({
-    statut,
-    items: mobileRows.filter((ao) => ao.statut === statut),
-  })).filter((g) => g.items.length > 0);
+  // Téléphone : le travail en cours d'abord, les dossiers clos à la fin.
+  const mobileGroups = MOBILE_GROUP_ORDER.filter((st) => AO_STATUTS.includes(st))
+    .map((statut) => ({
+      statut,
+      items: mobileRows.filter((ao) => ao.statut === statut),
+    }))
+    .filter((g) => g.items.length > 0);
 
   const syncLabel = settings?.last_erp_sync_at
     ? new Date(settings.last_erp_sync_at).toLocaleString("fr-FR", {
@@ -311,7 +328,9 @@ function AppelsOffresPage() {
           <Button variant="outline" size="sm" className="h-9 gap-2 px-3 sm:h-8" asChild>
             <Link to="/veille">
               <Radar className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only">Veille AO</span>
+              <span>
+                Veille<span className="hidden sm:inline"> AO</span>
+              </span>
             </Link>
           </Button>
         }

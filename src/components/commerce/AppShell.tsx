@@ -20,6 +20,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useState } from "react";
+import { MobileOnboarding } from "@/components/commerce/MobileOnboarding";
 import { MeselecAppLogoSwitcher } from "@/components/MeselecAppLogoSwitcher";
 import { ThemeSegmentToggle } from "@/components/ThemeSegmentToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -280,6 +281,7 @@ export function AppShell({
         </div>
 
         <MobileNav items={visibleNav} pathname={pathname} />
+        <MobileOnboarding />
       </div>
     </TooltipProvider>
   );

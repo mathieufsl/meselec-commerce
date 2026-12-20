@@ -23,6 +23,13 @@ export const ProspectionCommuneMobileCard = memo(function ProspectionCommuneMobi
 }: Props) {
   // Premier numéro trouvé dans le contact ou les notes : appel en un tap.
   const phone = extractContacts([row.contact, row.notes].filter(Boolean).join(" ")).phones[0];
+  // Le numéro est déjà sur le bouton d'appel : on ne le répète pas dans le texte.
+  const details = [row.contact, row.notes]
+    .map((t) =>
+      (phone && t ? t.replace(phone, "") : (t ?? "")).replace(/^[\s·,;:-]+|[\s·,;:-]+$/g, ""),
+    )
+    .filter(Boolean)
+    .join(" · ");
   return (
     <div
       role="button"
@@ -77,11 +84,7 @@ export const ProspectionCommuneMobileCard = memo(function ProspectionCommuneMobi
           ) : null}
         </div>
 
-        {row.contact || row.notes || row.contacts.length > 0 ? (
-          <p className="line-clamp-2 text-xs text-muted-foreground">
-            {[row.contact || null, row.notes || null].filter(Boolean).join(" · ")}
-          </p>
-        ) : null}
+        {details ? <p className="line-clamp-2 text-xs text-muted-foreground">{details}</p> : null}
 
         {phone ? (
           <a

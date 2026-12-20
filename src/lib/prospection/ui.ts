@@ -9,7 +9,7 @@ export const STATUS_OPTIONS: { value: ProspectionCommuneState["status"]; label: 
 ];
 
 export const GESTION_OPTIONS: { value: ProspectionCommuneState["gestion"]; label: string }[] = [
-  { value: "", label: "?" },
+  { value: "", label: "Inconnu" },
   { value: "commune", label: "Commune" },
   { value: "agglo", label: "Agglo" },
   { value: "syndicat", label: "Syndicat" },
@@ -17,7 +17,7 @@ export const GESTION_OPTIONS: { value: ProspectionCommuneState["gestion"]; label
 ];
 
 export const PORTE_ENTREE_OPTIONS: { value: ProspectionCommuneState["porteEntree"]; label: string }[] = [
-  { value: "", label: "?" },
+  { value: "", label: "Inconnu" },
   { value: "oui", label: "Oui" },
   { value: "non", label: "Non" },
 ];

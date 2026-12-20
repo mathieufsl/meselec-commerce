@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Moon, Settings, Sun, User } from "lucide-react";
+import { GraduationCap, LogOut, Moon, Settings, Sun, User } from "lucide-react";
+import { openMobileTutorial } from "@/lib/mobileTutorial";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,13 @@ export function CommerceProfileMenu({ className }: { className?: string }) {
         >
           {sombre ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           {sombre ? "Thème clair" : "Thème sombre"}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={openMobileTutorial}
+          className="flex cursor-pointer items-center gap-2 lg:hidden"
+        >
+          <GraduationCap className="h-4 w-4" />
+          Revoir le tutoriel
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => void handleSignOut()}
