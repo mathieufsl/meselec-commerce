@@ -1,4 +1,6 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useTheme } from "@/contexts/ThemeContext";
+import { openMobileTutorial } from "@/lib/mobileTutorial";
 import {
   LayoutDashboard,
   Briefcase,
@@ -11,6 +13,11 @@ import {
   ChevronLeft,
   Menu,
   X,
+  User,
+  Sun,
+  Moon,
+  GraduationCap,
+  LogOut,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
@@ -245,7 +252,7 @@ export function AppShell({
                       </Button>
                     ) : null}
                     <ThemeSegmentToggle className="hidden sm:flex" />
-                    <CommerceProfileMenu className="shrink-0" />
+                    <CommerceProfileMenu className="hidden shrink-0 lg:flex" />
                   </div>
                 </div>
 
@@ -293,6 +300,31 @@ export function AppShell({
  */
 function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string }) {
   const [open, setOpen] = useState(false);
+  const { signOut } = useCommerceAuth();
+  const navigate = useNavigate();
+  const { resolvedTheme, setTheme } = useTheme();
+  const sombre = resolvedTheme === "dark";
+  // Compte : regroupé ici pour n'avoir qu'un seul menu sur téléphone.
+  const accountItems: Array<{
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
+    danger?: boolean;
+  }> = [
+    { label: "Mon profil", icon: User, onClick: () => void navigate({ to: "/profil" }) },
+    {
+      label: sombre ? "Thème clair" : "Thème sombre",
+      icon: sombre ? Sun : Moon,
+      onClick: () => setTheme(sombre ? "light" : "dark"),
+    },
+    { label: "Revoir le tutoriel", icon: GraduationCap, onClick: openMobileTutorial },
+    {
+      label: "Déconnexion",
+      icon: LogOut,
+      danger: true,
+      onClick: () => void signOut().then(() => navigate({ to: "/login" })),
+    },
+  ];
   const isActive = (item: (typeof NAV)[number]) =>
     item.exact ? pathname === item.to : pathname.startsWith(item.to);
   const ao = items.find((i) => i.to === "/appels-offres");
@@ -358,7 +390,7 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
             </SheetClose>
           </div>
           <SheetTitle className="sr-only">Menu</SheetTitle>
-          <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-7 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-7">
             {others.map((item) => {
               const active = isActive(item);
               return (
@@ -377,6 +409,25 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
               );
             })}
           </nav>
+          <div className="shrink-0 border-t border-border/60 px-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+            {accountItems.map((it) => (
+              <button
+                key={it.label}
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  it.onClick();
+                }}
+                className={cn(
+                  "flex min-h-[44px] w-full items-center gap-3 text-[17px] font-medium active:opacity-60",
+                  it.danger ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                <it.icon className="h-5 w-5" />
+                {it.label}
+              </button>
+            ))}
+          </div>
         </SheetContent>
       </Sheet>
     </>

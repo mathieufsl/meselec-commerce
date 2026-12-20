@@ -69,7 +69,7 @@ const STEPS: Step[] = [
     text: "En bas à droite : Prospection, Catalogues BPU, Fournisseurs, Croissance externe…",
     tips: [
       "En prospection, touche le numéro affiché sur la carte pour appeler directement",
-      "Ce tutoriel reste disponible dans ton profil (rond en haut à droite)",
+      "Ton profil, le thème et ce tutoriel sont aussi dans « Menu »",
     ],
   },
 ];
