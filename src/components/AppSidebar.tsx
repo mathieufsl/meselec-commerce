@@ -239,8 +239,8 @@ export function AppSidebar({ financeBadge }: { financeBadge?: number | undefined
   const { canRead } = useDafPermissions();
 
   const commerceItems = hasCommerce ? COMMERCE_NAV.filter((i) => hasModule(i.module)) : [];
-  // Même règle que la page et la base (strat_plan_*) : module Administration de Commerce.
-  const showStrategie = hasModule("admin");
+  // Même règle que la page et la base (strat_plan_*) : droit « strategie ».
+  const showStrategie = hasModule("strategie");
   const showHome = [hasCommerce, hasFinance, showStrategie].filter(Boolean).length > 1;
 
   const analysesItems = [...FINANCE_ANALYSES_EXTRA, ...ANALYTIQUE_SECTIONS];

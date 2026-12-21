@@ -65,7 +65,7 @@ type BridgeMessage = { source?: string; type?: string; state?: unknown; requeste
 
 function StrategiePage() {
   const { user, hasEditorAccess } = useCommerceAuth();
-  const canEdit = hasEditorAccess("admin");
+  const canEdit = hasEditorAccess("strategie");
   const userName = user ? userDisplayName(user) || user.email || null : null;
   const { resolvedTheme } = useTheme();
   const navigate = useNavigate();
