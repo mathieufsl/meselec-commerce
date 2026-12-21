@@ -56,8 +56,8 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
-      <header className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
+    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Icon className="h-4 w-4" />
@@ -72,7 +72,7 @@ function Panel({
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </header>
-      <div className="flex flex-1 flex-col gap-5 p-5">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">{children}</div>
     </section>
   );
 }
@@ -92,16 +92,19 @@ function Kpi({
 }) {
   const body = (
     <>
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
       <p
-        className={cn("mt-1 text-2xl font-semibold tabular-nums tracking-tight", TONE_CLASS[tone])}
+        className={cn(
+          "mt-0.5 truncate text-xl font-semibold tabular-nums tracking-tight",
+          TONE_CLASS[tone],
+        )}
       >
         {value}
       </p>
       {hint ? <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p> : null}
     </>
   );
-  const cls = "rounded-lg border bg-background/60 px-3.5 py-3";
+  const cls = "min-w-0 rounded-lg border bg-background/60 px-3 py-2.5";
   return href ? (
     <Link to={href} className={cn(cls, "transition-colors hover:border-primary/50")}>
       {body}
@@ -130,9 +133,9 @@ function Empty({ children }: { children: ReactNode }) {
 
 function Skeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid shrink-0 grid-cols-2 gap-2.5">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-[76px] animate-pulse rounded-lg bg-muted" />
+        <div key={i} className="h-[68px] animate-pulse rounded-lg bg-muted" />
       ))}
     </div>
   );
@@ -182,7 +185,7 @@ function CommerceAoSummary() {
       pipeline: actifs.reduce((sum, a) => sum + (a.montant_estime ?? 0), 0),
       gagnes,
       taux: decides > 0 ? Math.round((gagnes / decides) * 100) : null,
-      prochains: aDeposer.slice(0, 4),
+      prochains: aDeposer.slice(0, 6),
     };
   }, [aos]);
 
@@ -190,7 +193,7 @@ function CommerceAoSummary() {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid shrink-0 grid-cols-2 gap-2.5">
         <Kpi
           label="AO en cours"
           value={String(s.actifs)}
@@ -213,12 +216,12 @@ function CommerceAoSummary() {
         />
       </div>
 
-      <div>
+      <div className="flex min-h-0 flex-col">
         <ListTitle>Prochains dépôts</ListTitle>
         {s.prochains.length === 0 ? (
           <Empty>Aucun dépôt à venir.</Empty>
         ) : (
-          <ul className="divide-y rounded-lg border">
+          <ul className="min-h-0 divide-y overflow-y-auto rounded-lg border">
             {s.prochains.map(({ ao, d }) => (
               <li key={ao.id}>
                 <Link
@@ -293,7 +296,7 @@ function FinanceSummary() {
 
   return (
     <Panel icon={Wallet} title="Finance" href="/finance" cta="Ouvrir">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid shrink-0 grid-cols-2 gap-2.5">
         {showTreso ? (
           <Kpi
             label={`Trésorerie · ${selectionLabel}${isConsolidated ? " (groupe)" : ""}`}
@@ -320,13 +323,13 @@ function FinanceSummary() {
         <Kpi label="Synchro Pennylane" value={lastSync} />
       </div>
 
-      <div>
+      <div className="flex min-h-0 flex-col">
         <ListTitle>À traiter</ListTitle>
         {alerts.length === 0 ? (
           <Empty>Rien d'urgent côté finance.</Empty>
         ) : (
-          <ul className="divide-y rounded-lg border">
-            {alerts.slice(0, 4).map((a) => (
+          <ul className="min-h-0 divide-y overflow-y-auto rounded-lg border">
+            {alerts.slice(0, 6).map((a) => (
               <li key={a.id}>
                 <Link
                   to={a.href ?? "/finance/situation"}
@@ -381,7 +384,7 @@ export function StrategieHubPanel() {
         <Skeleton />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid shrink-0 grid-cols-2 gap-2.5">
             <Kpi
               label="Dernière modification"
               value={
@@ -400,15 +403,15 @@ export function StrategieHubPanel() {
             />
           </div>
 
-          <div>
+          <div className="flex min-h-0 flex-col">
             <ListTitle>Dernières versions</ListTitle>
             {versions.length === 0 ? (
               <p className="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground">
                 Aucune version pour l'instant.
               </p>
             ) : (
-              <ul className="divide-y rounded-lg border">
-                {versions.slice(0, 3).map((v) => (
+              <ul className="min-h-0 divide-y overflow-y-auto rounded-lg border">
+                {versions.slice(0, 6).map((v) => (
                   <li key={v.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
                     <History className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 flex-1 truncate">{v.label || KIND_LABEL[v.kind]}</span>

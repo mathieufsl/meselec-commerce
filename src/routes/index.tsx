@@ -24,8 +24,8 @@ function HubPage() {
   const today = format(new Date(), "EEEE d MMMM", { locale: fr });
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="flex items-center justify-between border-b bg-card px-4 py-3 sm:px-8">
+    <div className="flex min-h-dvh flex-col bg-background lg:h-dvh lg:overflow-hidden">
+      <header className="flex shrink-0 items-center justify-between border-b bg-card px-4 py-3 sm:px-8">
         <div className="flex items-center gap-3">
           <img src="/logo-rms.png" alt="" width={32} height={32} className="h-8 w-8" />
           <span className="text-base font-semibold">RMS</span>
@@ -58,8 +58,8 @@ function HubPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-2">
+      <main className="mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col px-4 py-5 sm:px-8">
+        <div className="flex shrink-0 flex-wrap items-end justify-between gap-2">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
               Bonjour{firstName ? ` ${firstName}` : ""}
@@ -70,7 +70,7 @@ function HubPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
+        <div className="mt-4 grid min-h-0 flex-1 gap-4 lg:grid-cols-3">
           {has("commerce") ? <CommerceHubPanel /> : null}
           {has("finance") ? <FinanceHubPanel /> : null}
           {has("strategie") ? <StrategieHubPanel /> : null}
