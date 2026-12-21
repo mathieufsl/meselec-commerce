@@ -286,13 +286,13 @@ function AdminPage() {
               <Loader2 className="h-4 w-4 animate-spin" /> Chargement des accès…
             </div>
           ) : (
-            <div className="rounded-xl border bg-card shadow-sm">
+            <div className="w-max min-w-full rounded-xl border bg-card shadow-sm">
               <table className="w-full border-collapse text-sm">
                 <thead className="sticky top-0 z-10 bg-card">
                   <tr className="border-b">
                     <th
                       rowSpan={2}
-                      className="min-w-[220px] px-4 py-2 text-left align-bottom font-medium"
+                      className="sticky left-0 bg-card shadow-[inset_-1px_0_0_var(--border)] z-20 min-w-[220px] rounded-tl-xl px-4 py-2 text-left align-bottom font-medium"
                     >
                       Personne
                     </th>
@@ -339,13 +339,14 @@ function AdminPage() {
                       ? undefined
                       : "Réservé aux administrateurs Finance";
                     const fDisabled = Boolean(fReason) || busy === `${p.email}:f`;
-                    const cLevels = COMMERCE_SCOPE.map(
-                      (m) => p.commerce?.levels[m] ?? "none",
-                    );
+                    const cLevels = COMMERCE_SCOPE.map((m) => p.commerce?.levels[m] ?? "none");
                     const fLevels = FINANCE_IDS.map((id) => p.finance?.levels[id] ?? "none");
                     return (
-                      <tr key={p.email} className="border-b last:border-b-0 hover:bg-muted/30">
-                        <td className="px-4 py-2">
+                      <tr
+                        key={p.email}
+                        className="group border-b last:border-b-0 hover:bg-muted/30"
+                      >
+                        <td className="sticky left-0 bg-card shadow-[inset_-1px_0_0_var(--border)] z-[5] max-w-[260px] px-4 py-2 group-hover:bg-[color-mix(in_oklab,var(--muted)_30%,var(--card))]">
                           <div className="font-medium">{p.name ?? p.email}</div>
                           {p.name ? (
                             <div className="text-xs text-muted-foreground">{p.email}</div>
@@ -600,9 +601,7 @@ function AddPersonDialog({
         await allow.mutateAsync({
           email: target,
           module_roles: {
-            ...Object.fromEntries(
-              COMMERCE_SCOPE.map((m) => [m, levelToCommerceRole(commerce)]),
-            ),
+            ...Object.fromEntries(COMMERCE_SCOPE.map((m) => [m, levelToCommerceRole(commerce)])),
             strategie: levelToCommerceRole(strategie),
           } as CommerceModuleRolesMap,
         });
@@ -649,12 +648,7 @@ function AddPersonDialog({
             <LevelRow icon={Wallet} label="Finance" value={finance} onChange={setFinance} />
           ) : null}
           {canCommerce ? (
-            <LevelRow
-              icon={Compass}
-              label="Stratégie"
-              value={strategie}
-              onChange={setStrategie}
-            />
+            <LevelRow icon={Compass} label="Stratégie" value={strategie} onChange={setStrategie} />
           ) : null}
           <p className="text-xs text-muted-foreground">
             Le niveau choisi s'applique à tous les sous-modules ; affinez ensuite dans le tableau.
