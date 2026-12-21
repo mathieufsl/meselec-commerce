@@ -24,6 +24,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/hooks/useAppAccess";
 import { useCommerceAuth } from "@/hooks/useCommerceAuth";
 import { COMMERCE_NAV } from "@/lib/commerceNav";
+import { STRAT_SECTIONS, stratSectionFromHash } from "@/lib/strategieNav";
 import { cn } from "@/lib/utils";
 import { useDafPermissions } from "@/finance/hooks/useDafPermissions";
 import {
@@ -230,6 +231,7 @@ function isPrefix(pathname: string, to: string) {
  */
 export function AppSidebar({ financeBadge }: { financeBadge?: number | undefined }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const { resolvedTheme, setTheme } = useTheme();
   const { hasCommerce, hasFinance } = useAppAccess();
@@ -383,6 +385,29 @@ export function AppSidebar({ financeBadge }: { financeBadge?: number | undefined
                   active={isPrefix(pathname, "/strategie")}
                   collapsed={collapsed}
                 />
+                {!collapsed && isPrefix(pathname, "/strategie") ? (
+                  <div className="ml-3 mt-1 space-y-0.5 border-l border-white/20 pl-2">
+                    {STRAT_SECTIONS.map((s) => {
+                      const sectionActive = stratSectionFromHash(hash) === s.id;
+                      return (
+                        <Link
+                          key={s.id}
+                          to="/strategie"
+                          hash={s.id}
+                          resetScroll={false}
+                          className={cn(
+                            "flex min-h-8 items-center rounded-md px-2 text-[13px] transition-colors",
+                            sectionActive
+                              ? "bg-white/20 font-semibold text-white"
+                              : "text-white/75 hover:bg-white/10 hover:text-white",
+                          )}
+                        >
+                          {s.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </>
             ) : null}
           </nav>

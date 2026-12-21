@@ -124,7 +124,7 @@ button.del:hover{background:var(--bad-soft);border-color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
 @media(max-width:600px){body{font-size:13px}td.i{width:88px}.band>.in{border-radius:12px}}
 @media print{.nav{display:none}.band>.in{box-shadow:none;break-inside:avoid-page}}
-</style>
+html.embedded .nav{display:none}html.embedded{scroll-padding-top:16px}input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}</style>
 <script>
 /* Pont RMS : thème + synchronisation des données du modèle (localStorage meselec_*) vers l'appli. */
 (function(){
@@ -539,10 +539,22 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
 })();
 </script>
 <script>
-/* Onglet actif selon la section visible. */
-(function(){var links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
-function upd(){var y=window.scrollY+120,cur=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top+window.scrollY<=y)cur=s});links.forEach(function(a){a.classList.toggle('on',cur&&a.getAttribute('href')==='#'+cur.id)})}
-addEventListener('scroll',upd,{passive:true});upd();})();
+/* Onglet actif selon la section visible ; intégré dans l'appli, le menu est dans le panneau de gauche. */
+(function(){var embedded=window.parent!==window;if(embedded)document.documentElement.classList.add('embedded');
+var links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+var last=null,lock=0;
+function upd(){var y=window.scrollY+(embedded?40:120),cur=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top+window.scrollY<=y)cur=s});
+if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
+links.forEach(function(a){a.classList.toggle('on',cur&&a.getAttribute('href')==='#'+cur.id)});
+if(embedded&&cur&&cur.id!==last&&Date.now()>lock){last=cur.id;window.parent.postMessage({source:'rms-strat',type:'section',id:cur.id},location.origin)}}
+addEventListener('scroll',upd,{passive:true});upd();
+addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.data.source!=='rms-app'||e.data.type!=='goto')return;var el=document.getElementById(e.data.id);if(!el)return;
+last=e.data.id;lock=Date.now()+2500;var rel=function(){lock=0;removeEventListener('scrollend',rel);upd()};addEventListener('scrollend',rel);links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.data.id)});el.scrollIntoView({behavior:e.data.instant?'auto':'smooth',block:'start'})});
+})();
+</script>
+<script>
+/* La molette fait défiler la page, jamais varier un chiffre. */
+addEventListener('wheel',function(e){var t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='number'&&document.activeElement===t)t.blur()},{passive:true,capture:true});
 </script>
 </body>
 </html>

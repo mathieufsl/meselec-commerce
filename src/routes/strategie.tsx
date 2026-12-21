@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, CloudOff, ExternalLink, History, Loader2, Lock, Target } from "lucide-react";
 import { AppShell } from "@/components/commerce/AppShell";
@@ -10,6 +10,7 @@ import { useCommerceAuth } from "@/hooks/useCommerceAuth";
 import { useTheme } from "@/contexts/ThemeContext";
 import { userDisplayName } from "@/lib/userDisplay";
 import { cn } from "@/lib/utils";
+import { isStratSectionId, stratSectionFromHash } from "@/lib/strategieNav";
 import {
   STRAT_PLAN_SRC,
   createStratPlanVersion,
@@ -58,6 +59,10 @@ function StrategiePage() {
   const canEdit = hasEditorAccess("admin");
   const userName = user ? userDisplayName(user) || user.email || null : null;
   const { resolvedTheme } = useTheme();
+  const navigate = useNavigate();
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  /** Dernière section signalée par le modèle (évite de le refaire défiler en retour). */
+  const reportedSection = useRef<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const [phase, setPhase] = useState<"loading" | "ready">("loading");
@@ -146,10 +151,26 @@ function StrategiePage() {
       const data = e.data as BridgeMessage | null;
       if (!data || data.source !== "rms-strat") return;
       if (data.type === "ready") {
-        iframeRef.current?.contentWindow?.postMessage(
+        const win = iframeRef.current?.contentWindow;
+        win?.postMessage(
           { source: "rms-app", type: "theme", theme: resolvedTheme },
           window.location.origin,
         );
+        const id = stratSectionFromHash(window.location.hash);
+        if (window.location.hash) {
+          reportedSection.current = id;
+          win?.postMessage(
+            { source: "rms-app", type: "goto", id, instant: true },
+            window.location.origin,
+          );
+        }
+        return;
+      }
+      if (data.type === "section") {
+        const id = (data as { id?: unknown }).id;
+        if (!isStratSectionId(id) || id === reportedSection.current) return;
+        reportedSection.current = id;
+        void navigate({ to: "/strategie", hash: id, replace: true, resetScroll: false });
         return;
       }
       if (data.type !== "state" || !isStratPlanState(data.state)) return;
@@ -171,7 +192,19 @@ function StrategiePage() {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [remote, canEdit, flush, resolvedTheme]);
+  }, [remote, canEdit, flush, resolvedTheme, navigate]);
+
+  // Sous-menu du panneau de gauche : faire défiler le modèle jusqu'à la section choisie.
+  useEffect(() => {
+    if (!hash) return;
+    const id = stratSectionFromHash(hash);
+    if (id === reportedSection.current) return;
+    reportedSection.current = id;
+    iframeRef.current?.contentWindow?.postMessage(
+      { source: "rms-app", type: "goto", id },
+      window.location.origin,
+    );
+  }, [hash]);
 
   // 3. Suivre le thème de l'appli.
   useEffect(() => {
