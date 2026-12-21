@@ -42,6 +42,8 @@ export const COMMERCE_MODULE_BY_PATH: Record<string, CommerceModule> = {
   "/commerce/fournisseurs": "fournisseurs",
   "/commerce/prospection": "prospection",
   "/commerce/admin": "admin",
+  /** Stratégie (racine de l'appli) : réservée au module Administration. */
+  "/strategie": "admin",
 };
 
 /** Chemins accessibles dès que l'utilisateur a un accès commerce (hors module). */

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, CloudOff, ExternalLink, History, Loader2, Lock, Target } from "lucide-react";
 import { AppShell } from "@/components/commerce/AppShell";
+import { CommerceAuthGate } from "@/components/commerce/CommerceAuthGate";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { StratVersionsSheet } from "@/components/strategie/StratVersionsSheet";
@@ -25,8 +26,17 @@ import {
 } from "@/lib/stratPlanState";
 
 export const Route = createFileRoute("/strategie")({
-  component: StrategiePage,
+  head: () => ({ meta: [{ title: "Stratégie — RMS" }] }),
+  component: StrategieRoute,
 });
+
+function StrategieRoute() {
+  return (
+    <CommerceAuthGate>
+      <StrategiePage />
+    </CommerceAuthGate>
+  );
+}
 
 type SaveStatus =
   | { kind: "idle" }

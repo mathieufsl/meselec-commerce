@@ -232,13 +232,13 @@ export function AppSidebar({ financeBadge }: { financeBadge?: number | undefined
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const { resolvedTheme, setTheme } = useTheme();
-  const { hasCommerce, hasFinance, commerceAdmin } = useAppAccess();
+  const { hasCommerce, hasFinance } = useAppAccess();
   const { hasModule } = useCommerceAuth();
   const { canRead } = useDafPermissions();
 
   const commerceItems = hasCommerce ? COMMERCE_NAV.filter((i) => hasModule(i.module)) : [];
-  // Stratégie : réservé à la direction (administrateurs Commerce ou Finance) en attendant ses propres droits.
-  const showStrategie = commerceAdmin || canRead("admin");
+  // Même règle que la page et la base (strat_plan_*) : module Administration de Commerce.
+  const showStrategie = hasModule("admin");
   const showHome = [hasCommerce, hasFinance, showStrategie].filter(Boolean).length > 1;
 
   const analysesItems = [...FINANCE_ANALYSES_EXTRA, ...ANALYTIQUE_SECTIONS];
@@ -376,23 +376,13 @@ export function AppSidebar({ financeBadge }: { financeBadge?: number | undefined
             {showStrategie ? (
               <>
                 <Section title="Stratégie" collapsed={collapsed} />
-                {/* Pages en préparation (session Stratégie) : entrée visible, pas encore cliquable. */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className={linkClass(false, collapsed, true)} aria-disabled="true">
-                      <Compass className="h-4 w-4 shrink-0" strokeWidth={2.6} />
-                      {!collapsed ? (
-                        <>
-                          <span className="truncate">Stratégie</span>
-                          <span className="ml-auto rounded bg-white/15 px-1.5 text-[10px] font-semibold uppercase">
-                            Bientôt
-                          </span>
-                        </>
-                      ) : null}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">Stratégie — en préparation</TooltipContent>
-                </Tooltip>
+                <NavLink
+                  to="/strategie"
+                  label="Stratégie"
+                  icon={Compass}
+                  active={isPrefix(pathname, "/strategie")}
+                  collapsed={collapsed}
+                />
               </>
             ) : null}
           </nav>

@@ -15,6 +15,7 @@ import { Route as CommerceRouteRouteImport } from './routes/commerce/route'
 import { Route as FinanceRouteRouteImport } from './routes/finance/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as StrategieRouteImport } from './routes/strategie'
 import { Route as CommerceIndexRouteImport } from './routes/commerce/index'
 import { Route as CommerceAdminRouteImport } from './routes/commerce/admin'
 import { Route as CommerceFournisseursRouteImport } from './routes/commerce/fournisseurs'
@@ -79,6 +80,11 @@ const LoginRoute = LoginRouteImport.update({
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StrategieRoute = StrategieRouteImport.update({
+  id: '/strategie',
+  path: '/strategie',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommerceIndexRoute = CommerceIndexRouteImport.update({
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/strategie': typeof StrategieRoute
   '/finance/analytique': typeof FinanceAnalytiqueRouteRouteWithChildren
   '/finance/postes': typeof FinancePostesRouteRouteWithChildren
   '/commerce/admin': typeof CommerceAdminRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/strategie': typeof StrategieRoute
   '/finance/analytique': typeof FinanceAnalytiqueRouteRouteWithChildren
   '/finance/postes': typeof FinancePostesRouteRouteWithChildren
   '/commerce/admin': typeof CommerceAdminRoute
@@ -359,6 +367,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/strategie': typeof StrategieRoute
   '/finance/analytique': typeof FinanceAnalytiqueRouteRouteWithChildren
   '/finance/postes': typeof FinancePostesRouteRouteWithChildren
   '/commerce/admin': typeof CommerceAdminRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/profil'
+    | '/strategie'
     | '/finance/analytique'
     | '/finance/postes'
     | '/commerce/admin'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/profil'
+    | '/strategie'
     | '/finance/analytique'
     | '/finance/postes'
     | '/commerce/admin'
@@ -487,6 +498,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/profil'
+    | '/strategie'
     | '/finance/analytique'
     | '/finance/postes'
     | '/commerce/admin'
@@ -531,6 +543,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   LoginRoute: typeof LoginRoute
   ProfilRoute: typeof ProfilRoute
+  StrategieRoute: typeof StrategieRoute
   ApiPublicCronVeilleDailyRoute: typeof ApiPublicCronVeilleDailyRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -577,6 +590,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/strategie': {
+      id: '/strategie'
+      path: '/strategie'
+      fullPath: '/strategie'
+      preLoaderRoute: typeof StrategieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commerce/': {
@@ -950,6 +970,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   LoginRoute: LoginRoute,
   ProfilRoute: ProfilRoute,
+  StrategieRoute: StrategieRoute,
   ApiPublicCronVeilleDailyRoute: ApiPublicCronVeilleDailyRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }

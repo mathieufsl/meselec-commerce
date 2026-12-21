@@ -41,6 +41,16 @@ export function useAppAccess() {
     });
   }
 
+  const commerceAdmin = commerce.hasModule("admin");
+  if (commerceAdmin) {
+    modules.push({
+      id: "strategie",
+      label: "Stratégie",
+      description: "Plan 2026-2032 : modèle d'équilibre, trajectoire et versions",
+      href: "/strategie",
+    });
+  }
+
   return {
     session: commerce.session,
     user: commerce.user,

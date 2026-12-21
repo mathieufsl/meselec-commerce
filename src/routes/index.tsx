@@ -1,5 +1,5 @@
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Briefcase, LogOut, Settings, User, Wallet } from "lucide-react";
+import { ArrowRight, Briefcase, Compass, LogOut, Settings, User, Wallet } from "lucide-react";
 import { useAppAccess, type AppModuleId } from "@/hooks/useAppAccess";
 import { userDisplayName } from "@/lib/userDisplay";
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
 const ICONS: Record<AppModuleId, typeof Briefcase> = {
   commerce: Briefcase,
   finance: Wallet,
-  strategie: Briefcase,
+  strategie: Compass,
 };
 
 /** Accueil de l'appli : les modules auxquels le compte a droit. */
