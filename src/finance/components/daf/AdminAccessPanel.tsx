@@ -250,7 +250,11 @@ export function AdminAccessPanel() {
               onClick={() => void onInvite()}
               className="gap-1.5"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <UserPlus className="h-4 w-4" />
+              )}
               Inviter (email)
             </Button>
             <Button
@@ -393,9 +397,7 @@ export function AdminAccessPanel() {
                         disabled={busy || row.isAdmin}
                         onChange={(next) =>
                           setRows((prev) =>
-                            prev.map((r) =>
-                              r.email === row.email ? { ...r, modules: next } : r,
-                            ),
+                            prev.map((r) => (r.email === row.email ? { ...r, modules: next } : r)),
                           )
                         }
                       />
@@ -429,7 +431,6 @@ export function AdminAccessPanel() {
           </div>
         )}
       </Panel>
-
     </div>
   );
 }

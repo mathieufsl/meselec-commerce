@@ -544,7 +544,9 @@ export function FluxPanel({
       />
     ) : target ? (
       <ManuelForm
-        key={target.kind === "manuel" ? target.manuel.id : `new-${target.date}-${target.compte ?? ""}`}
+        key={
+          target.kind === "manuel" ? target.manuel.id : `new-${target.date}-${target.compte ?? ""}`
+        }
         initial={
           target.kind === "manuel"
             ? target.manuel
@@ -553,8 +555,7 @@ export function FluxPanel({
                 societeCode: target.societeCode,
                 sens: target.sens ?? "sortie",
                 categorie:
-                  target.categorie ??
-                  (target.sens === "entree" ? "prive" : "fournisseurs"),
+                  target.categorie ?? (target.sens === "entree" ? "prive" : "fournisseurs"),
                 libelle: target.libelle ?? "",
                 compte: target.compte,
                 montantHt: 0,
@@ -824,11 +825,7 @@ function ManuelForm({
               title="Date de facture ou d'engagement"
             />
           </Field>
-          <Field
-            label={
-              m.sens === "entree" ? "Date d'encaissement" : "Date de décaissement"
-            }
-          >
+          <Field label={m.sens === "entree" ? "Date d'encaissement" : "Date de décaissement"}>
             <Input
               type="date"
               value={m.date}
@@ -990,8 +987,8 @@ function ManuelForm({
             {estPipelineCaManuel(m) ? (
               <p className="text-[11px] text-muted-foreground">
                 Pipeline : au sync CA projeté / factures du même mois, ce montant est réduit
-                automatiquement (pas de doublon). La projection d&apos;activité est aussi nette
-                de cette ligne.
+                automatiquement (pas de doublon). La projection d&apos;activité est aussi nette de
+                cette ligne.
               </p>
             ) : null}
           </div>
@@ -1188,15 +1185,13 @@ function CaProjeteForm({
 }) {
   const ht = target.caProjeteMoisHt;
   const ttc = Math.round(ht * 1.2 * 100) / 100;
-  const patch = (
-    next: {
-      dateEncaissement?: string | null;
-      affacture?: boolean | null;
-      pipelineMois?: string | null;
-      pipelineAccepte?: boolean | null;
-      pipelineMontantHt?: number | null;
-    },
-  ) => onPatch?.(target.societeCode, target.projectId, next);
+  const patch = (next: {
+    dateEncaissement?: string | null;
+    affacture?: boolean | null;
+    pipelineMois?: string | null;
+    pipelineAccepte?: boolean | null;
+    pipelineMontantHt?: number | null;
+  }) => onPatch?.(target.societeCode, target.projectId, next);
 
   return (
     <>
@@ -1336,7 +1331,8 @@ function CaProjeteForm({
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Aucun flux encore sur la frise pour cette affaire (sync CA projeté ou mois sans montant).
+            Aucun flux encore sur la frise pour cette affaire (sync CA projeté ou mois sans
+            montant).
           </p>
         )}
 
@@ -1847,13 +1843,17 @@ function CalculeForm({
             <p className="font-semibold text-foreground">Enveloppe budget achats</p>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums text-muted-foreground">
               <span>Prévu</span>
-              <span className="text-right font-medium text-foreground">{euroK(f.enveloppe.prevu)}</span>
+              <span className="text-right font-medium text-foreground">
+                {euroK(f.enveloppe.prevu)}
+              </span>
               <span>Engagé (DA / factures)</span>
               <span className="text-right font-medium text-foreground">
                 {euroK(f.enveloppe.engageMois)}
               </span>
               <span>Reliquat affiché</span>
-              <span className="text-right font-medium text-foreground">{euroK(f.enveloppe.reste)}</span>
+              <span className="text-right font-medium text-foreground">
+                {euroK(f.enveloppe.reste)}
+              </span>
               {f.enveloppe.horsBudget > 0.5 ? (
                 <>
                   <span>Hors enveloppe</span>
@@ -1875,13 +1875,17 @@ function CalculeForm({
             <p className="font-semibold text-foreground">Pipeline CA (anti-doublon)</p>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums text-muted-foreground">
               <span>Prévu</span>
-              <span className="text-right font-medium text-foreground">{euroK(f.pipeline.prevu)}</span>
+              <span className="text-right font-medium text-foreground">
+                {euroK(f.pipeline.prevu)}
+              </span>
               <span>Couvert (CA projeté / factures)</span>
               <span className="text-right font-medium text-foreground">
                 {euroK(f.pipeline.engageMois)}
               </span>
               <span>Reliquat affiché</span>
-              <span className="text-right font-medium text-foreground">{euroK(f.pipeline.reste)}</span>
+              <span className="text-right font-medium text-foreground">
+                {euroK(f.pipeline.reste)}
+              </span>
             </div>
             <p className="text-[11px] text-muted-foreground">
               Quand le CA projeté ou des factures clients du mois arrivent, elles mangent ce
@@ -2093,7 +2097,13 @@ function CalculeForm({
               <FacturePdfButton flux={f} className="w-full justify-center" />
               {f.source === "facture_client" || f.source === "facture_fournisseur" ? (
                 <Button asChild variant="outline" size="sm" className="w-full justify-center">
-                  <a href={f.source === "facture_client" ? "/finance/postes/clients" : "/finance/postes/virements"}>
+                  <a
+                    href={
+                      f.source === "facture_client"
+                        ? "/finance/postes/clients"
+                        : "/finance/postes/virements"
+                    }
+                  >
                     Factures <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
                   </a>
                 </Button>

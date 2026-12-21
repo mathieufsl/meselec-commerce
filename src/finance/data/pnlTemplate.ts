@@ -23,9 +23,7 @@ export type FiscalYearSettings = {
 };
 
 /** Génère les mois d’exercice entre début et fin inclus. */
-export function getPnlBudgetMonths(
-  settings?: FiscalYearSettings | null,
-): string[] {
+export function getPnlBudgetMonths(settings?: FiscalYearSettings | null): string[] {
   const start = settings?.fiscalYearStart || "2026-01";
   const end = settings?.fiscalYearEnd || "2026-12";
   if (!/^\d{4}-\d{2}$/.test(start) || !/^\d{4}-\d{2}$/.test(end) || start > end) {
@@ -105,7 +103,13 @@ export const PNL_LINE_DEFINITIONS: PnLLineDefinition[] = [
     bold: true,
   },
 
-  { id: "section_produits", label: "PRODUITS D'EXPLOITATION", kind: "section", section: "produits", level: 0 },
+  {
+    id: "section_produits",
+    label: "PRODUITS D'EXPLOITATION",
+    kind: "section",
+    section: "produits",
+    level: 0,
+  },
   {
     id: "p706000",
     label: "Prestations de services (autres)",
@@ -297,7 +301,13 @@ export const PNL_LINE_DEFINITIONS: PnLLineDefinition[] = [
     bold: true,
   },
 
-  { id: "section_charges", label: "CHARGES D'EXPLOITATION", kind: "section", section: "charges", level: 0 },
+  {
+    id: "section_charges",
+    label: "CHARGES D'EXPLOITATION",
+    kind: "section",
+    section: "charges",
+    level: 0,
+  },
   {
     id: "charges_fixes",
     label: "Charges fixes",
@@ -385,7 +395,13 @@ export const PNL_LINE_DEFINITIONS: PnLLineDefinition[] = [
 
   ...PNL_DETAILED_CHARGE_LINES,
 
-  { id: "section_structure", label: "COÛT DE STRUCTURE", kind: "section", section: "structure", level: 0 },
+  {
+    id: "section_structure",
+    label: "COÛT DE STRUCTURE",
+    kind: "section",
+    section: "structure",
+    level: 0,
+  },
   {
     id: "struct_loyers",
     label: "Loyers & charges locatives",
@@ -459,7 +475,14 @@ export const PNL_LINE_DEFINITIONS: PnLLineDefinition[] = [
   },
 
   /** Ligne technique : charges en négatif pour le calcul résultat. */
-  { id: "charges_neg", label: "CHARGES (négatif)", kind: "kpi", section: "resultat", level: 2, sumOf: ["total_charges_exploitation"] },
+  {
+    id: "charges_neg",
+    label: "CHARGES (négatif)",
+    kind: "kpi",
+    section: "resultat",
+    level: 2,
+    sumOf: ["total_charges_exploitation"],
+  },
 ];
 
 export function pnlMonthLabel(monthKey: string): string {
@@ -474,7 +497,20 @@ export function pnlMonthLabel(monthKey: string): string {
   };
   if (known[monthKey]) return known[monthKey];
   const [y, m] = monthKey.split("-");
-  const names = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const names = [
+    "janv.",
+    "févr.",
+    "mars",
+    "avr.",
+    "mai",
+    "juin",
+    "juil.",
+    "août",
+    "sept.",
+    "oct.",
+    "nov.",
+    "déc.",
+  ];
   const mi = Number(m) - 1;
   if (!y || mi < 0 || mi > 11) return monthKey;
   return `${names[mi]}-${y.slice(2)}`;

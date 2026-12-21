@@ -422,7 +422,11 @@ function AoDetailPage() {
     <AppShell
       title={ao.reference}
       subtitle={cleanDisplaySeparators(ao.titre)}
-      back={{ to: "/commerce/appels-offres", label: "Retour liste", onNavigate: navigateBackToList }}
+      back={{
+        to: "/commerce/appels-offres",
+        label: "Retour liste",
+        onNavigate: navigateBackToList,
+      }}
       titleExtra={
         <AoStatusPicker
           statut={ao.statut}

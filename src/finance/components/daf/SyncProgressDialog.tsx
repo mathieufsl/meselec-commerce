@@ -7,7 +7,7 @@ export type SyncStepStatus = "pending" | "running" | "done" | "error" | "skipped
 export type SyncStep = {
   id: string;
   label: string;
-  detail?: string;
+  detail?: string | undefined;
   status: SyncStepStatus;
 };
 
@@ -102,7 +102,8 @@ export function SyncProgressDialog({
 }
 
 function StepIcon({ status }: { status: SyncStepStatus }) {
-  if (status === "done") return <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />;
+  if (status === "done")
+    return <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />;
   if (status === "running")
     return <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-primary" />;
   if (status === "error") return <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-error" />;

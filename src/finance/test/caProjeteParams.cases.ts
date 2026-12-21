@@ -61,7 +61,9 @@ export const tests = {
   },
 
   "date encaissement forcée ou calculée"() {
-    assert(dateEncaissementCaProjete("p-auber", "2026-11", DEFAULT_TRESO_REGLAGES, 60) === "2027-01-29");
+    assert(
+      dateEncaissementCaProjete("p-auber", "2026-11", DEFAULT_TRESO_REGLAGES, 60) === "2027-01-29",
+    );
     const forced: TresoReglages = {
       ...DEFAULT_TRESO_REGLAGES,
       caProjeteParams: { "p-auber": { dateEncaissement: "2026-12-15" } },

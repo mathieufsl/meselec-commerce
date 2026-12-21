@@ -261,11 +261,7 @@ ${sheet("Solde quotidien", [
 }
 
 /** Export des encaissements d'une période (même périmètre que Stats période). */
-export function exportEncaissementsExcel(
-  flux: TresoFlux[],
-  debut: string,
-  fin: string,
-) {
+export function exportEncaissementsExcel(flux: TresoFlux[], debut: string, fin: string) {
   const entrees = [...flux]
     .filter((f) => f.sens === "entree" && f.date >= debut && f.date <= fin && f.montant > 0)
     .sort((a, b) => a.date.localeCompare(b.date) || b.montant - a.montant);

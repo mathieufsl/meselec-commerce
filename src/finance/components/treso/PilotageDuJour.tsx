@@ -111,15 +111,11 @@ export function PilotageDuJour({
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted-foreground">Mises à l&apos;abri</dt>
-                    <dd className="font-medium text-success">
-                      +{fmtEuro(detailReserve.partis)}
-                    </dd>
+                    <dd className="font-medium text-success">+{fmtEuro(detailReserve.partis)}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted-foreground">Réinjections</dt>
-                    <dd className="font-medium text-error">
-                      −{fmtEuro(detailReserve.revenus)}
-                    </dd>
+                    <dd className="font-medium text-error">−{fmtEuro(detailReserve.revenus)}</dd>
                   </div>
                   <div className="flex justify-between gap-3 border-t border-border/60 pt-1 font-semibold">
                     <dt>Réserve aujourd&apos;hui</dt>
@@ -165,9 +161,7 @@ export function PilotageDuJour({
           className="flex shrink-0 items-baseline gap-1"
           title={`Point bas le ${fmtJourCourt(pointBas.date)}`}
         >
-          <span className="text-xs text-muted-foreground">
-            {compact ? "Bas" : "Point bas"}
-          </span>
+          <span className="text-xs text-muted-foreground">{compact ? "Bas" : "Point bas"}</span>
           <span
             className={cn(
               "font-bold tabular-nums tracking-tight",
@@ -177,9 +171,7 @@ export function PilotageDuJour({
           >
             {euroK(pointBas.solde)}
           </span>
-          <span className="text-xs text-muted-foreground">
-            · {fmtJourCourt(pointBas.date)}
-          </span>
+          <span className="text-xs text-muted-foreground">· {fmtJourCourt(pointBas.date)}</span>
         </p>
       ) : null}
     </div>

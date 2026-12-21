@@ -13,7 +13,7 @@ function flux(
     source: "manuel",
     editId: partial.id,
     ...partial,
-  };
+  } as TresoFlux;
 }
 
 const fakeTimeline = {

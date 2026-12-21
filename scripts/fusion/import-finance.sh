@@ -15,7 +15,9 @@ cp -R "$F/src/components/daf" "$F/src/components/treso" src/finance/components/
 cp -R "$F/src/lib" src/finance/lib
 cp -R "$F/src/hooks" src/finance/hooks
 cp -R "$F/src/data" src/finance/data
-cp "$F"/tests/treso/*.ts src/finance/test/
+# Tests tréso : renommés en .cases.ts, exécutés par vitest via src/test/financeTreso.test.ts.
+for t in "$F"/tests/treso/*.test.ts; do b=$(basename "$t"); cp "$t" "src/finance/test/${b%.test.ts}.cases.ts"; done
+cp "$F/tests/treso/assert.ts" src/finance/test/assert.ts
 # Fichiers communs ou propres à l'ancienne appli : on garde ceux de l'appli fusionnée.
 rm -f src/finance/lib/utils.ts src/finance/lib/error-capture.ts src/finance/lib/error-page.ts \
   src/finance/lib/lovable-error-reporting.ts src/finance/lib/meselecApps.ts src/finance/hooks/use-mobile.tsx
@@ -44,3 +46,6 @@ perl -pi -e 's{redirect\(\{ to: "/" \}\)}{redirect({ to: "/finance" })}' src/rou
 perl -pi -e 's{if \(pathname === "/" \|\| pathname === ""\) return null;}{if (pathname === "/finance" || pathname === "/finance/") return null;}' src/finance/lib/dafModules.ts
 perl -pi -e 's{p === "/", label: "Accueil", to: "/"}{p === "/finance" || p === "/finance/", label: "Accueil", to: "/finance"}; s{\{ label: "Accueil", to: "/" \}}{\{ label: "Accueil", to: "/finance" \}}; s{if \(pathname === "/"\)}{if (pathname === "/finance" || pathname === "/finance/")}' src/finance/lib/dafBreadcrumb.ts
 echo "Import finance OK depuis $F ($(cd "$F" && git rev-parse --short HEAD), $(cd "$F" && git status --porcelain | wc -l | tr -d ' ') fichiers non commités)"
+
+# Mise en forme et corrections automatiques du lint (prettier, prefer-const) sur le code importé.
+npx eslint --fix src/finance src/routes/finance >/dev/null 2>&1 || true

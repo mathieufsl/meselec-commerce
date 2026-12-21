@@ -13,9 +13,7 @@ export type SetupStep = {
 
 export function buildSetupSteps(store: DafStore): SetupStep[] {
   const synced =
-    Boolean(store.lastSyncAt) ||
-    store.clientInvoices.length > 0 ||
-    store.bankBalance !== 0;
+    Boolean(store.lastSyncAt) || store.clientInvoices.length > 0 || store.bankBalance !== 0;
   const socialConfigured =
     store.payrollLines.length > 0 ||
     store.payrollAssumptions.urssafRate > 0 ||
@@ -27,7 +25,12 @@ export function buildSetupSteps(store: DafStore): SetupStep[] {
 
   return [
     { id: "sync", label: "Importer Pennylane", to: "/finance/reglages", done: synced },
-    { id: "social", label: "Configurer la paie", to: "/finance/postes/social", done: socialConfigured },
+    {
+      id: "social",
+      label: "Configurer la paie",
+      to: "/finance/postes/social",
+      done: socialConfigured,
+    },
     {
       id: "prelevements",
       label: "Saisir les prélèvements",

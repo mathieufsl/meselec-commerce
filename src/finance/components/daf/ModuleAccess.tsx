@@ -13,8 +13,7 @@ export function ModuleReadOnlyBanner({
 }) {
   const { canWrite, canRead, loading } = useDafPermissions();
   const mod =
-    module ??
-    (typeof window !== "undefined" ? moduleForPath(window.location.pathname) : null);
+    module ?? (typeof window !== "undefined" ? moduleForPath(window.location.pathname) : null);
   if (loading || !mod || !canRead(mod) || canWrite(mod)) return null;
   return (
     <div

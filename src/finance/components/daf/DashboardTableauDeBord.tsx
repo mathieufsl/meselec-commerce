@@ -37,7 +37,10 @@ import { buildBfrAnalysis } from "@/finance/lib/bfrCalculation";
 import { useCompanySelection } from "@/finance/lib/companySelection";
 import { getDafStoreForCode, setDafStore, useDafStore } from "@/finance/lib/dafStore";
 import { openBankerPdf } from "@/finance/lib/pdfExport";
-import { buildSocieteContributions, formatContributionHint } from "@/finance/lib/societeContribution";
+import {
+  buildSocieteContributions,
+  formatContributionHint,
+} from "@/finance/lib/societeContribution";
 import { DAF_SOCIETE_BY_ID } from "@/finance/lib/societes";
 import { buildCashRunway } from "@/finance/lib/tresoForecast";
 import { buildCashPassVerdict } from "@/finance/lib/upcomingPayments";

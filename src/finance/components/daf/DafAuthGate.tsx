@@ -60,8 +60,7 @@ export function DafAuthGate({ children }: { children: React.ReactNode }) {
             <h1 className="text-lg font-semibold">Accès non autorisé</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Le compte <strong>{session.user.email}</strong> n&apos;est pas dans la liste DAF.
-              Demandez à un admin de vous ajouter dans{" "}
-              <strong>Réglages → Accès</strong>.
+              Demandez à un admin de vous ajouter dans <strong>Réglages → Accès</strong>.
             </p>
           </div>
           <Button variant="outline" onClick={() => void signOut()}>

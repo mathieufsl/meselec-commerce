@@ -11,7 +11,7 @@ export type MorningBriefItem = {
   question: string;
   answer: string;
   tone: "good" | "bad" | "warn" | "neutral";
-  href?: string;
+  href?: string | undefined;
 };
 
 export type HealthScore = {
@@ -26,7 +26,7 @@ export type DafAlert = {
   severity: "critical" | "warning" | "info";
   title: string;
   detail: string;
-  href?: string;
+  href?: string | undefined;
 };
 
 function daysBetween(isoDate: string, now = new Date()): number {

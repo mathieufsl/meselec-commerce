@@ -139,7 +139,11 @@ function HomePage() {
               <p className="text-sm text-muted-foreground">Votre semaine et vos accès rapides.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <CommerceQuickAction to="/commerce/appels-offres" label="Nouvel AO" icon={Briefcase} />
+              <CommerceQuickAction
+                to="/commerce/appels-offres"
+                label="Nouvel AO"
+                icon={Briefcase}
+              />
               <CommerceQuickAction to="/commerce/catalogues" label="Catalogues" icon={BookOpen} />
               <CommerceQuickAction to="/commerce/prospection" label="Prospection" icon={MapPin} />
               <CommerceQuickAction to="/profil" label="Mon profil" icon={Settings} dashed />

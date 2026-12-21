@@ -168,8 +168,7 @@ export const RechercheTreso = forwardRef<
   }, [ouvert, index, entites, flux, today]);
   const requete = useDeferredValue(saisie);
   const enCours = saisie.trim().length >= 2;
-  const rechercheEnRetard =
-    enCours && (!index || requete.trim() !== saisie.trim());
+  const rechercheEnRetard = enCours && (!index || requete.trim() !== saisie.trim());
   const fluxById = useMemo(() => new Map(flux.map((f) => [f.id, f])), [flux]);
   const resultats = useMemo(
     () => (index && requete.trim().length >= 2 ? rechercher(index, requete, today) : []),
@@ -322,10 +321,7 @@ export const RechercheTreso = forwardRef<
   const detailLies = detail ? fluxLies(detail) : [];
 
   return (
-    <div
-      ref={boxRef}
-      className={cn("relative min-w-0", compact && "w-full")}
-    >
+    <div ref={boxRef} className={cn("relative min-w-0", compact && "w-full")}>
       <div className="relative w-full min-w-0">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -386,80 +382,80 @@ export const RechercheTreso = forwardRef<
               className="z-[80] max-h-[min(70dvh,32rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-border/70 bg-popover text-popover-foreground shadow-lg"
               onMouseDown={(e) => e.preventDefault()}
             >
-          {!enCours ? (
-            <p className="px-3 py-3 text-xs text-muted-foreground">
-              Tapez un nom (client, fournisseur, salarié), un n° de facture, un chantier ou un
-              montant (ex. 1021 ou 1 021,80). Prévu et passé, factures payées comprises.
-            </p>
-          ) : !index || (rechercheEnRetard && !resultats.length) ? (
-            <p className="px-3 py-3 text-xs text-muted-foreground">Recherche…</p>
-          ) : !resultats.length ? (
-            <p className="px-3 py-3 text-xs text-muted-foreground">
-              Aucun résultat pour « {saisie.trim()} ».
-            </p>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-2 py-1.5">
-                {[
-                  { id: null, label: "Tout", n: resultats.length },
-                  ...RECHERCHE_TYPES.map((t) => ({ ...t, n: comptes.get(t.id) ?? 0 })),
-                ]
-                  .filter((t) => t.n > 0)
-                  .map((t) => (
-                    <button
-                      key={t.id ?? "tout"}
-                      type="button"
-                      onClick={() => setFiltre(t.id)}
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
-                        filtre === t.id
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {t.label} <span className="tabular-nums opacity-70">{t.n}</span>
-                    </button>
-                  ))}
-              </div>
-              <div className="max-h-[min(calc(100dvh-22rem),28rem)] overflow-y-auto py-1">
-                {groupes.map((g) => (
-                  <Fragment key={g.id}>
-                    <p className="px-3 pb-0.5 pt-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                      {g.label}
-                    </p>
-                    {g.items.map((r) => {
-                      const idx = ordre.indexOf(r);
-                      return (
-                        <ResultatLigne
-                          key={r.id}
-                          r={r}
-                          idx={idx}
-                          actif={idx === actif}
-                          today={today}
-                          multiSociete={multiSociete}
-                          onHover={() => setActif(idx)}
-                          onClick={() => choisir(r)}
-                        />
-                      );
-                    })}
-                  </Fragment>
-                ))}
-                {filtres.length > limite ? (
-                  <div className="px-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-full text-xs"
-                      onClick={() => setLimite((l) => l + PAGE)}
-                    >
-                      Voir plus ({filtres.length - limite} restants)
-                    </Button>
+              {!enCours ? (
+                <p className="px-3 py-3 text-xs text-muted-foreground">
+                  Tapez un nom (client, fournisseur, salarié), un n° de facture, un chantier ou un
+                  montant (ex. 1021 ou 1 021,80). Prévu et passé, factures payées comprises.
+                </p>
+              ) : !index || (rechercheEnRetard && !resultats.length) ? (
+                <p className="px-3 py-3 text-xs text-muted-foreground">Recherche…</p>
+              ) : !resultats.length ? (
+                <p className="px-3 py-3 text-xs text-muted-foreground">
+                  Aucun résultat pour « {saisie.trim()} ».
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-1 border-b border-border/60 px-2 py-1.5">
+                    {[
+                      { id: null, label: "Tout", n: resultats.length },
+                      ...RECHERCHE_TYPES.map((t) => ({ ...t, n: comptes.get(t.id) ?? 0 })),
+                    ]
+                      .filter((t) => t.n > 0)
+                      .map((t) => (
+                        <button
+                          key={t.id ?? "tout"}
+                          type="button"
+                          onClick={() => setFiltre(t.id)}
+                          className={cn(
+                            "rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                            filtre === t.id
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {t.label} <span className="tabular-nums opacity-70">{t.n}</span>
+                        </button>
+                      ))}
                   </div>
-                ) : null}
-              </div>
-            </>
-          )}
+                  <div className="max-h-[min(calc(100dvh-22rem),28rem)] overflow-y-auto py-1">
+                    {groupes.map((g) => (
+                      <Fragment key={g.id}>
+                        <p className="px-3 pb-0.5 pt-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          {g.label}
+                        </p>
+                        {g.items.map((r) => {
+                          const idx = ordre.indexOf(r);
+                          return (
+                            <ResultatLigne
+                              key={r.id}
+                              r={r}
+                              idx={idx}
+                              actif={idx === actif}
+                              today={today}
+                              multiSociete={multiSociete}
+                              onHover={() => setActif(idx)}
+                              onClick={() => choisir(r)}
+                            />
+                          );
+                        })}
+                      </Fragment>
+                    ))}
+                    {filtres.length > limite ? (
+                      <div className="px-2 pt-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 w-full text-xs"
+                          onClick={() => setLimite((l) => l + PAGE)}
+                        >
+                          Voir plus ({filtres.length - limite} restants)
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                </>
+              )}
             </div>,
             document.body,
           )

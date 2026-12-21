@@ -174,9 +174,7 @@ export function vueRecouvrement(
   const retenueTheorique = round2(totalTtc * (1 - quotite));
   const avanceTheorique = round2(totalTtc * quotite);
   const depotFactorLe =
-    opts?.depotFactorLe && isValidIso(opts.depotFactorLe)
-      ? opts.depotFactorLe.slice(0, 10)
-      : null;
+    opts?.depotFactorLe && isValidIso(opts.depotFactorLe) ? opts.depotFactorLe.slice(0, 10) : null;
 
   const partiel = estPartiel(inv);
   const resteRessembleRetenue =

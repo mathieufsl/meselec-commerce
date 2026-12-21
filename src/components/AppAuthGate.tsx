@@ -43,8 +43,8 @@ export function AppAuthGate({ children }: { children: React.ReactNode }) {
           <div>
             <h1 className="text-lg font-semibold">Connexion requise</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Connectez-vous avec votre compte pour accéder au pilotage RMS (commerce et
-              finance). Pas encore d&apos;accès ? Demandez-le à un administrateur.
+              Connectez-vous avec votre compte pour accéder au pilotage RMS (commerce et finance).
+              Pas encore d&apos;accès ? Demandez-le à un administrateur.
             </p>
           </div>
           <Button asChild>
@@ -63,8 +63,8 @@ export function AppAuthGate({ children }: { children: React.ReactNode }) {
           <div>
             <h1 className="text-lg font-semibold">Accès non autorisé</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Le compte <strong>{session.user.email}</strong> n&apos;a accès ni au module
-              Commerce ni au module Finance. Contactez un administrateur.
+              Le compte <strong>{session.user.email}</strong> n&apos;a accès ni au module Commerce
+              ni au module Finance. Contactez un administrateur.
             </p>
           </div>
           <Button variant="outline" onClick={() => void signOut()}>

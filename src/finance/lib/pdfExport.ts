@@ -15,10 +15,7 @@ export function openBankerPdf(store: DafStore, societeLabel?: string) {
   const aging = buildAgingAnalysis(store.clientInvoices);
   const forecast = buildTresoForecast(store, 3);
   const bank = bankBalanceHint(store.bankRefreshedAt);
-  const title =
-    societeLabel ||
-    DAF_SOCIETES.find((s) => true)?.nom ||
-    "MESELEC";
+  const title = societeLabel || DAF_SOCIETES.find((s) => true)?.nom || "MESELEC";
 
   const rowsAging = aging.buckets
     .map(

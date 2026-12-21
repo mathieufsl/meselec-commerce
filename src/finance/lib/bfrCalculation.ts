@@ -68,9 +68,7 @@ export function buildBfrAnalysis(store: DafStore): BfrAnalysis {
     bfr: point.bfr,
     previousBfr: previous?.bfr ?? null,
     deltaM1: previous != null ? point.bfr - previous.bfr : null,
-    history: history.length
-      ? history
-      : [{ ...point, recordedAt: new Date().toISOString() }],
+    history: history.length ? history : [{ ...point, recordedAt: new Date().toISOString() }],
     aboveThreshold: threshold > 0 && point.bfr > threshold,
   };
 }

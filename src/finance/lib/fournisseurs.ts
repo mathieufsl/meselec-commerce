@@ -13,7 +13,7 @@ import {
 export type FournisseurFiche = {
   key: string;
   name: string;
-  supplierId?: string;
+  supplierId?: string | undefined;
   /** Reste dû net (avoirs déjà imputés sur les ouvertes). */
   aPayer: number;
   /** Part échue (dueDate < today) du reste dû. */

@@ -51,7 +51,11 @@ function invoiceSortKey(inv: SupplierInvoice): string {
   return `${open}${inv.dueDate || inv.date || "9999"}`;
 }
 
-function matchesSupplierTab(f: FournisseurFiche, tab: StatusTab, preparedKeys: Set<string>): boolean {
+function matchesSupplierTab(
+  f: FournisseurFiche,
+  tab: StatusTab,
+  preparedKeys: Set<string>,
+): boolean {
   if (tab === "all") return true;
   if (tab === "to_pay") return f.aPayer > 0.005;
   if (tab === "late") return f.enRetard > 0.005;
@@ -195,8 +199,7 @@ export function SupplierInvoicesWorkspace() {
             ? (fresh["invoice"] as Record<string, unknown>)
             : fresh;
         const url =
-          (typeof nested["public_file_url"] === "string" && nested["public_file_url"].trim()) ||
-          "";
+          (typeof nested["public_file_url"] === "string" && nested["public_file_url"].trim()) || "";
         if (url) setPdfUrl(url);
         else if (!inv.publicFileUrl) setPdfError("Aucun PDF sur cette facture.");
       } catch (err) {
@@ -332,7 +335,9 @@ export function SupplierInvoicesWorkspace() {
           </div>
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {list.length === 0 ? (
-              <li className="p-4 text-xs text-muted-foreground">Aucun fournisseur pour ce filtre.</li>
+              <li className="p-4 text-xs text-muted-foreground">
+                Aucun fournisseur pour ce filtre.
+              </li>
             ) : (
               list.map((f) => {
                 const active = selectedFiche?.key === f.key;
@@ -436,9 +441,7 @@ export function SupplierInvoicesWorkspace() {
                 <p className="text-sm font-medium">Aperçu PDF</p>
                 <p className="max-w-sm text-xs text-muted-foreground">
                   {pdfError ||
-                    (pdfLoading
-                      ? "Chargement…"
-                      : "PDF indisponible — relancez Sync Pennylane.")}
+                    (pdfLoading ? "Chargement…" : "PDF indisponible — relancez Sync Pennylane.")}
                 </p>
               </div>
             )}
@@ -453,7 +456,9 @@ export function SupplierInvoicesWorkspace() {
                   <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                     Fournisseur
                   </p>
-                  <h3 className="mt-0.5 text-base font-semibold leading-snug">{selectedFiche.name}</h3>
+                  <h3 className="mt-0.5 text-base font-semibold leading-snug">
+                    {selectedFiche.name}
+                  </h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>

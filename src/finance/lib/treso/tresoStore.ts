@@ -41,7 +41,9 @@ function mergeReglages(partial: Partial<TresoReglages> | undefined): TresoReglag
     typesClients: { ...(partial?.typesClients ?? {}) },
     clientsAffactures: { ...(partial?.clientsAffactures ?? {}) },
     caProjeteParams: { ...(partial?.caProjeteParams ?? {}) },
-    modelesFactureFactor: [...(partial?.modelesFactureFactor ?? DEFAULT_TRESO_REGLAGES.modelesFactureFactor)],
+    modelesFactureFactor: [
+      ...(partial?.modelesFactureFactor ?? DEFAULT_TRESO_REGLAGES.modelesFactureFactor),
+    ],
     horsEnveloppe: { ...(partial?.horsEnveloppe ?? {}) },
     enveloppes: { ...(partial?.enveloppes ?? {}) },
     repartitions: { ...(partial?.repartitions ?? {}) },

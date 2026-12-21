@@ -38,10 +38,7 @@ export const tests = {
     const mois = periodPresetRange("mois_en_cours", settings, "2026-11-03");
     assert.equal(mois.from, "2026-11-01");
     assert.equal(mois.to, "2026-11-30");
-    assert.equal(
-      detectPeriodPreset(mois.from, mois.to, settings, "2026-11-03"),
-      "mois_en_cours",
-    );
+    assert.equal(detectPeriodPreset(mois.from, mois.to, settings, "2026-11-03"), "mois_en_cours");
   },
 
   "filtre issuedFrom/issuedTo sur date d'émission"() {

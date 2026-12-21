@@ -38,7 +38,10 @@ import {
 } from "@/finance/components/treso/Flottaison";
 import { FluxPanel, type PanelTarget } from "@/finance/components/treso/FluxPanel";
 import { FluxTable } from "@/finance/components/treso/FluxTable";
-import { GrilleMensuelle, type GrilleCellContext } from "@/finance/components/treso/GrilleMensuelle";
+import {
+  GrilleMensuelle,
+  type GrilleCellContext,
+} from "@/finance/components/treso/GrilleMensuelle";
 import { PilotageDuJour } from "@/finance/components/treso/PilotageDuJour";
 import { PanneauFiabilite, VoyantFiabilite } from "@/finance/components/treso/Fiabilite";
 import { controlesFiabilite } from "@/finance/lib/treso/fiabilite";
@@ -107,10 +110,14 @@ type TresoSearch = { vue?: "agenda" | "frise" | "tableau" | "grille"; controle?:
 
 export const Route = createFileRoute("/finance/tresorerie")({
   validateSearch: (search: Record<string, unknown>): TresoSearch => {
-    const v = search.vue;
+    const v = search["vue"];
     const out: TresoSearch = {};
     if (v === "agenda" || v === "frise" || v === "tableau" || v === "grille") out.vue = v;
-    if (search.controle === true || search.controle === "1" || search.controle === "true") {
+    if (
+      search["controle"] === true ||
+      search["controle"] === "1" ||
+      search["controle"] === "true"
+    ) {
       out.controle = true;
     }
     return out;
@@ -218,16 +225,16 @@ function GestionTreso() {
   const [ghostOn, setGhostOn] = useState({ pessimiste: true, optimiste: false });
   const firstReglages = entites[0]?.reglages;
   const [vue, setVue] = useState<"agenda" | "frise" | "tableau" | "grille">(
-    () => search.vue ?? "agenda",
+    () => search["vue"] ?? "agenda",
   );
   useEffect(() => {
-    if (search.vue) setVue(search.vue);
-  }, [search.vue]);
+    if (search["vue"]) setVue(search["vue"]);
+  }, [search["vue"]]);
   // Téléphone : démarrer sur l'agenda (frise / grille / tableau via le menu).
   useEffect(() => {
-    if (!isMobile || search.vue) return;
+    if (!isMobile || search["vue"]) return;
     setVue("agenda");
-  }, [isMobile, search.vue]);
+  }, [isMobile, search["vue"]]);
 
   const base = useMemo(
     () =>
@@ -699,7 +706,7 @@ function GestionTreso() {
   /** Export contrôle : `/finance/tresorerie?controle=1` → fichier fixe dans Téléchargements. */
   const controleExported = useRef(false);
   useEffect(() => {
-    if (!search.controle || !base || !tl || controleExported.current) return;
+    if (!search["controle"] || !base || !tl || controleExported.current) return;
     controleExported.current = true;
     const debut = "2026-11-14";
     const fin = "2026-12-31";
@@ -708,7 +715,7 @@ function GestionTreso() {
     toast.success("Export contrôle téléchargé", {
       description: `${flux.length} flux du ${debut} au ${fin}`,
     });
-  }, [search.controle, base, tl]);
+  }, [search["controle"], base, tl]);
 
   const douteuses = useMemo(
     () => entites.flatMap((e) => creancesDouteuses(e, today).map((c) => ({ ...c, code: e.code }))),
@@ -774,8 +781,7 @@ function GestionTreso() {
     null;
   const caProjeteErp = useMemo(() => resumeCaProjete(caProjeteSnap), [caProjeteSnap]);
   const suggestionsAffaires = useMemo(() => {
-    const code =
-      entites.find((e) => e.code === "MESELEC")?.code ?? entites[0]?.code ?? "MESELEC";
+    const code = entites.find((e) => e.code === "MESELEC")?.code ?? entites[0]?.code ?? "MESELEC";
     const reglages = getTresoEntite(code).reglages;
     return suggestionsPipelineAffaires({
       snapshot: caProjeteSnap,
@@ -838,9 +844,7 @@ function GestionTreso() {
       partis: details.reduce((s, d) => s + d.partis, 0),
       revenus: details.reduce((s, d) => s + d.revenus, 0),
       solde: details.reduce((s, d) => s + d.solde, 0),
-      mouvements: details
-        .flatMap((d) => d.mouvements)
-        .sort((a, b) => a.date.localeCompare(b.date)),
+      mouvements: details.flatMap((d) => d.mouvements).sort((a, b) => a.date.localeCompare(b.date)),
     };
   }, [entites, today]);
   const ouvrirFiabilite = useCallback(() => {
@@ -1000,12 +1004,7 @@ function GestionTreso() {
         dansEntete ? "flex items-center gap-2" : "flex flex-col gap-2",
       )}
     >
-      <div
-        className={cn(
-          "flex items-center gap-1.5",
-          dansEntete ? "shrink-0" : "min-w-0",
-        )}
-      >
+      <div className={cn("flex items-center gap-1.5", dansEntete ? "shrink-0" : "min-w-0")}>
         <PilotageDuJour
           compact={dansEntete || isMobile}
           solde={model.ouverture}
@@ -1295,7 +1294,9 @@ function GestionTreso() {
             onTensions={() => setTensionsOuvertes(true)}
           />
         ) : null}
-        {enteteSlot ? createPortal(barre, enteteSlot) : isMobile ? (
+        {enteteSlot ? (
+          createPortal(barre, enteteSlot)
+        ) : isMobile ? (
           <div className="flex min-w-0 items-center gap-2">
             <div className="min-w-0 flex-1">
               <RechercheTreso
@@ -1640,12 +1641,17 @@ function GestionTreso() {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border/60 bg-card px-3 py-2 text-xs">
             <span className="font-semibold">CA projeté ERP</span>
             <span className="tabular-nums text-muted-foreground">{caProjeteErp.monthKey}</span>
-            <span className="font-semibold tabular-nums">{euroK(caProjeteErp.caProjeteMoisHt)} HT</span>
+            <span className="font-semibold tabular-nums">
+              {euroK(caProjeteErp.caProjeteMoisHt)} HT
+            </span>
             <span className="text-muted-foreground">
               · {caProjeteErp.nbProjets} chantier{caProjeteErp.nbProjets > 1 ? "s" : ""}
               {stats?.caMensuelSource === "erp" ? " · alimente la projection" : ""}
             </span>
-            <a href="/finance/chantiers" className="ml-auto font-medium text-primary hover:underline">
+            <a
+              href="/finance/chantiers"
+              className="ml-auto font-medium text-primary hover:underline"
+            >
               Détail chantiers →
             </a>
           </div>
@@ -1850,10 +1856,7 @@ function GestionTreso() {
         }}
         resume={panelResume}
         seuil={seuil}
-        enveloppes={Object.assign(
-          {},
-          ...entites.map((e) => e.reglages.enveloppes ?? {}),
-        )}
+        enveloppes={Object.assign({}, ...entites.map((e) => e.reglages.enveloppes ?? {}))}
         onSetEnveloppe={setManuelEnveloppe}
         onSetHorsEnveloppe={setHorsEnveloppe}
         onPatchCaProjete={patchCaProjete}

@@ -1,7 +1,12 @@
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { AO_STATUT_STYLES } from "@/lib/aoStatusStyles";
-import { AO_SECTEUR_LABELS, type AppelOffre, type AoSecteurCode, type AoStatut } from "@/lib/commerceTypes";
+import {
+  AO_SECTEUR_LABELS,
+  type AppelOffre,
+  type AoSecteurCode,
+  type AoStatut,
+} from "@/lib/commerceTypes";
 import { daysUntil, formatEuro } from "@/lib/bpuEngine";
 import { cleanDisplaySeparators } from "@/lib/displayText";
 import { cn } from "@/lib/utils";
@@ -120,21 +125,11 @@ export function CommerceAoCard({
 
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p
-            className={cn(
-              "truncate font-semibold leading-snug text-foreground",
-              "text-sm",
-            )}
-          >
+          <p className={cn("truncate font-semibold leading-snug text-foreground", "text-sm")}>
             {primary}
           </p>
           {secondary ? (
-            <p
-              className={cn(
-                "truncate leading-snug text-muted-foreground",
-              "text-xs",
-              )}
-            >
+            <p className={cn("truncate leading-snug text-muted-foreground", "text-xs")}>
               {secondary}
             </p>
           ) : null}
@@ -143,12 +138,7 @@ export function CommerceAoCard({
           ) : null}
         </div>
         {hasAmount ? (
-          <span
-            className={cn(
-              "shrink-0 font-semibold tabular-nums text-foreground/80",
-              "text-sm",
-            )}
-          >
+          <span className={cn("shrink-0 font-semibold tabular-nums text-foreground/80", "text-sm")}>
             {formatEuro(ao.montant_estime)}
           </span>
         ) : null}

@@ -39,12 +39,12 @@ async function currentUserId(): Promise<string | null> {
 export async function appendBudgetEvent(input: {
   kind: BudgetEventKind;
   lineKey: string;
-  accountNumber?: string | null;
-  accountLabel?: string | null;
-  monthKey?: string | null;
+  accountNumber?: string | null | undefined;
+  accountLabel?: string | null | undefined;
+  monthKey?: string | null | undefined;
   amount?: number | null;
   payload?: Record<string, unknown>;
-  societeCode?: string;
+  societeCode?: string | undefined;
 }): Promise<void> {
   try {
     const code = input.societeCode ?? getWriteSocieteCode();
@@ -72,10 +72,10 @@ export async function appendBudgetEvent(input: {
 export async function upsertPnlBudgetLine(input: {
   accountNumber: string;
   accountLabel: string;
-  category?: string | null;
+  category?: string | null | undefined;
   monthKey: string;
   plannedAmount: number;
-  societeCode?: string;
+  societeCode?: string | undefined;
 }): Promise<void> {
   try {
     const code = input.societeCode ?? getWriteSocieteCode();
@@ -101,9 +101,9 @@ export async function upsertPnlBudgetLine(input: {
 /** Après une saisie P&L : journal + ligne + flush snapshot cloud. */
 export function persistPnlForecastEdit(input: {
   lineId: string;
-  accountNumber?: string | null;
-  accountLabel?: string | null;
-  category?: string | null;
+  accountNumber?: string | null | undefined;
+  accountLabel?: string | null | undefined;
+  category?: string | null | undefined;
   monthKey: string;
   amount: number;
   skipFlush?: boolean;
@@ -196,10 +196,10 @@ export function persistPnlCustomLineEdit(input: {
   lineId: string;
   label: string;
   section: "produits" | "charges";
-  accountNumber?: string | null;
-  category?: string | null;
+  accountNumber?: string | null | undefined;
+  category?: string | null | undefined;
   deleted?: boolean;
-  societeCode?: string;
+  societeCode?: string | undefined;
 }): void {
   void appendBudgetEvent({
     kind: input.deleted ? "pnl_custom_line_delete" : "pnl_custom_line",
@@ -220,7 +220,7 @@ export function persistTresoForecastEdit(input: {
   id: string;
   compte?: string | null;
   libelle?: string | null;
-  monthKey?: string | null;
+  monthKey?: string | null | undefined;
   amount?: number | null;
   deleted?: boolean;
   societeCode: string;

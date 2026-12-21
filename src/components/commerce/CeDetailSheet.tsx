@@ -155,9 +155,7 @@ export function CeDetailSheet({
                 <div className="space-y-1 p-3">
                   <input
                     value={form.nom_cible}
-                    onChange={(e) =>
-                      setForm((f) => (f ? { ...f, nom_cible: e.target.value } : f))
-                    }
+                    onChange={(e) => setForm((f) => (f ? { ...f, nom_cible: e.target.value } : f))}
                     placeholder="Raison sociale"
                     className="w-full border-0 bg-transparent text-lg font-semibold leading-snug text-foreground outline-none placeholder:text-muted-foreground/50"
                   />
@@ -176,9 +174,7 @@ export function CeDetailSheet({
                 <ReminderRow icon={Building2} label="Activité">
                   <ReminderField
                     value={form.activite}
-                    onChange={(e) =>
-                      setForm((f) => (f ? { ...f, activite: e.target.value } : f))
-                    }
+                    onChange={(e) => setForm((f) => (f ? { ...f, activite: e.target.value } : f))}
                     placeholder="Métier…"
                   />
                 </ReminderRow>
@@ -219,9 +215,7 @@ export function CeDetailSheet({
                       type="date"
                       value={form.date_echeance_offre}
                       onChange={(e) =>
-                        setForm((f) =>
-                          f ? { ...f, date_echeance_offre: e.target.value } : f,
-                        )
+                        setForm((f) => (f ? { ...f, date_echeance_offre: e.target.value } : f))
                       }
                     />
                   </ReminderRow>
@@ -230,9 +224,7 @@ export function CeDetailSheet({
                   <ReminderSelect
                     value={form.statut}
                     onChange={(e) =>
-                      setForm((f) =>
-                        f ? { ...f, statut: e.target.value as CeStatut } : f,
-                      )
+                      setForm((f) => (f ? { ...f, statut: e.target.value as CeStatut } : f))
                     }
                   >
                     {CE_STATUTS.map((s) => (
@@ -286,9 +278,7 @@ export function CeDetailSheet({
                     value={formatCeAmountDisplay(form.valorisation_estimee)}
                     onChange={(e) =>
                       setForm((f) =>
-                        f
-                          ? { ...f, valorisation_estimee: parseCeAmountInput(e.target.value) }
-                          : f,
+                        f ? { ...f, valorisation_estimee: parseCeAmountInput(e.target.value) } : f,
                       )
                     }
                     placeholder="0"
@@ -300,9 +290,7 @@ export function CeDetailSheet({
                     type="number"
                     inputMode="numeric"
                     value={form.effectif}
-                    onChange={(e) =>
-                      setForm((f) => (f ? { ...f, effectif: e.target.value } : f))
-                    }
+                    onChange={(e) => setForm((f) => (f ? { ...f, effectif: e.target.value } : f))}
                     placeholder="0"
                   />
                 </ReminderRow>
@@ -323,9 +311,7 @@ export function CeDetailSheet({
                     type="date"
                     value={form.date_closing_cible}
                     onChange={(e) =>
-                      setForm((f) =>
-                        f ? { ...f, date_closing_cible: e.target.value } : f,
-                      )
+                      setForm((f) => (f ? { ...f, date_closing_cible: e.target.value } : f))
                     }
                   />
                 </ReminderRow>

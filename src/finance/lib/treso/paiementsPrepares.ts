@@ -47,7 +47,10 @@ function idFacture(inv: SupplierInvoice): string {
 function numeroDansLibelle(number: string | undefined, libelle: string): boolean {
   const compact = (number || "").replace(/[\s\-_/./]/g, "").toLowerCase();
   if (compact.length < 4) return false;
-  return libelle.replace(/[\s\-_/./]/g, "").toLowerCase().includes(compact);
+  return libelle
+    .replace(/[\s\-_/./]/g, "")
+    .toLowerCase()
+    .includes(compact);
 }
 
 type Debit = {

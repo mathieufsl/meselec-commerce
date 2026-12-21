@@ -19,7 +19,13 @@ function boolOrNull(value: unknown): boolean | null {
 }
 
 function mapFactorable(row: Record<string, unknown>): boolean | null {
-  for (const key of ["factorable", "affacturable", "isFactorable", "is_factorable", "factorisable"]) {
+  for (const key of [
+    "factorable",
+    "affacturable",
+    "isFactorable",
+    "is_factorable",
+    "factorisable",
+  ]) {
     const v = boolOrNull(row[key]);
     if (v != null) return v;
   }
@@ -56,9 +62,7 @@ function mapRow(value: unknown): ProjectedCaRow | null {
     joursBudget: finiteOrNull(row["joursBudget"] ?? row["jours_budget"] ?? row["heures_estimees"]),
     joursConsommes: finiteOrNull(row["joursConsommes"] ?? row["jours_consommes"]),
     joursMoCeMois: finiteOrNull(row["joursMoCeMois"] ?? row["jours_mo_ce_mois"]),
-    joursMoMoisSuivant: finiteOrNull(
-      row["joursMoMoisSuivant"] ?? row["jours_mo_mois_suivant"],
-    ),
+    joursMoMoisSuivant: finiteOrNull(row["joursMoMoisSuivant"] ?? row["jours_mo_mois_suivant"]),
   };
 }
 
@@ -118,8 +122,7 @@ export function mapProjectedCaSnapshot(payload: unknown): ProjectedCaSnapshot | 
   if (!chosen) return null;
 
   const rows = chosen.rawRows.map(mapRow).filter((row): row is ProjectedCaRow => row != null);
-  const refreshed =
-    chosen.raw["refreshed_at"] ?? chosen.raw["refreshedAt"] ?? null;
+  const refreshed = chosen.raw["refreshed_at"] ?? chosen.raw["refreshedAt"] ?? null;
   return {
     monthKey: chosen.monthKey,
     refreshedAt: typeof refreshed === "string" ? refreshed : null,
@@ -190,7 +193,8 @@ export function buildProjectPilotageRows(
       grouped.set(row.projectId, project);
     } else {
       if (project.factorable == null && row.factorable != null) project.factorable = row.factorable;
-      if (project.joursBudget == null && row.joursBudget != null) project.joursBudget = row.joursBudget;
+      if (project.joursBudget == null && row.joursBudget != null)
+        project.joursBudget = row.joursBudget;
       if ((row.joursConsommes ?? 0) > project.joursConsommes) {
         project.joursConsommes = row.joursConsommes ?? 0;
       }

@@ -2,18 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AoIdentityCard } from "@/components/commerce/AoIdentityCard";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -150,7 +140,9 @@ export function AoCreateWizard({
               />
             </label>
             <label className="space-y-1 text-sm sm:col-span-2">
-              <span className="text-xs font-medium text-muted-foreground">Donneur d&apos;ordre</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Donneur d&apos;ordre
+              </span>
               <Input
                 list="ao-wizard-donneurs"
                 value={form.donneur_ordre_libre}
@@ -172,7 +164,9 @@ export function AoCreateWizard({
               />
             </label>
             <label className="space-y-1 text-sm sm:col-span-2">
-              <span className="text-xs font-medium text-muted-foreground">Lien de l&apos;annonce</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Lien de l&apos;annonce
+              </span>
               <Input
                 type="url"
                 value={form.annonce_url}
@@ -194,7 +188,9 @@ export function AoCreateWizard({
               />
             </label>
             <label className="space-y-1 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Date limite de dépôt</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Date limite de dépôt
+              </span>
               <Input
                 type="date"
                 value={form.date_limite_depot}
@@ -214,7 +210,9 @@ export function AoCreateWizard({
         return (
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Société d&apos;exploitation *</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Société d&apos;exploitation *
+              </span>
               <select
                 className="flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
                 value={form.societe_attribuee_id}
@@ -229,7 +227,9 @@ export function AoCreateWizard({
               </select>
             </label>
             <label className="space-y-1 text-sm">
-              <span className="text-xs font-medium text-muted-foreground">Montant estimé (€ HT)</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Montant estimé (€ HT)
+              </span>
               <Input
                 type="number"
                 value={form.montant_estime}
@@ -253,8 +253,8 @@ export function AoCreateWizard({
         return (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Vérifiez la fiche d&apos;identité de votre appel d&apos;offres. Vous pourrez la modifier
-              ensuite depuis le détail.
+              Vérifiez la fiche d&apos;identité de votre appel d&apos;offres. Vous pourrez la
+              modifier ensuite depuis le détail.
             </p>
             <AoIdentityCard
               form={form}
@@ -301,7 +301,12 @@ export function AoCreateWizard({
           <ChevronLeft className="mr-1 h-4 w-4" />
           Précédent
         </Button>
-        <Button type="button" className="w-full sm:w-auto" onClick={goNext} disabled={createAo.isPending}>
+        <Button
+          type="button"
+          className="w-full sm:w-auto"
+          onClick={goNext}
+          disabled={createAo.isPending}
+        >
           {createAo.isPending ? (
             <>
               <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />

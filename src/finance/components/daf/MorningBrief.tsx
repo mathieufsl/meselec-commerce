@@ -43,13 +43,7 @@ export function MorningBriefPanel({ items }: { items: MorningBriefItem[] }) {
   );
 }
 
-export function HealthScoreCard({
-  title,
-  score,
-}: {
-  title: string;
-  score: HealthScore;
-}) {
+export function HealthScoreCard({ title, score }: { title: string; score: HealthScore }) {
   return (
     <div
       className={cn(
@@ -103,7 +97,10 @@ export function AlertsPanel({ alerts }: { alerts: DafAlert[] }) {
               <p className="text-sm font-medium">{alert.title}</p>
               <p className="text-xs text-muted-foreground">{alert.detail}</p>
               {alert.href ? (
-                <Link to={alert.href} className="mt-1 inline-flex text-[11px] text-primary hover:underline">
+                <Link
+                  to={alert.href}
+                  className="mt-1 inline-flex text-[11px] text-primary hover:underline"
+                >
                   Ouvrir <ArrowRight className="ml-0.5 h-3 w-3" />
                 </Link>
               ) : null}

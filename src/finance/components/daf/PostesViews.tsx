@@ -5,11 +5,7 @@ import { EmptyState } from "@/finance/components/daf/EmptyState";
 import { editableFieldClassName, ManualEditHint } from "@/finance/components/daf/DataSourceStyles";
 import { RecordCard, RecordCardList, ResponsiveRecords } from "@/finance/components/daf/Mobile";
 import { MoneyText, ReadableTable, StatusPill } from "@/finance/components/daf/ReadableData";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Table,
   TableBody,
@@ -116,13 +112,7 @@ function PayrollTextField({
   );
 }
 
-function PayrollNetField({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (next: number) => void;
-}) {
+function PayrollNetField({ value, onChange }: { value: number; onChange: (next: number) => void }) {
   return (
     <Input
       type="number"
@@ -169,10 +159,7 @@ function PayrollMonthField({
   );
 }
 
-function manualMonthlyValue(
-  line: PayrollLine,
-  monthKey: string,
-): number | undefined {
+function manualMonthlyValue(line: PayrollLine, monthKey: string): number | undefined {
   const monthly = line.monthly;
   if (!monthly || !(monthKey in monthly)) return undefined;
   if (isLegacyZeroMonthlySeed(monthly)) return undefined;
@@ -184,7 +171,7 @@ function withManualMonthAmount(
   monthKey: string,
   amount: number | undefined,
 ): PayrollLine {
-  let monthly = { ...(line.monthly ?? {}) };
+  const monthly = { ...(line.monthly ?? {}) };
   if (isLegacyZeroMonthlySeed(monthly)) {
     for (const k of Object.keys(monthly)) {
       if (/^\d{4}-\d{2}$/.test(k)) delete monthly[k];
@@ -254,7 +241,9 @@ export function PostesSocialView() {
 
   const effectiveFocus = allMonthKeys.includes(focusMonth)
     ? focusMonth
-    : (allMonthKeys.includes(todayKey) ? todayKey : (allMonthKeys[0] ?? todayKey));
+    : allMonthKeys.includes(todayKey)
+      ? todayKey
+      : (allMonthKeys[0] ?? todayKey);
 
   const visibleMonths = useMemo(
     () => monthWindowAround(allMonthKeys, effectiveFocus, 4),
@@ -292,9 +281,7 @@ export function PostesSocialView() {
   function patchPayroll(id: string, patch: Partial<PayrollLine>) {
     setDafStore((s) => ({
       ...s,
-      payrollLines: s.payrollLines.map((line) =>
-        line.id === id ? { ...line, ...patch } : line,
-      ),
+      payrollLines: s.payrollLines.map((line) => (line.id === id ? { ...line, ...patch } : line)),
     }));
   }
 
@@ -811,7 +798,9 @@ export function PostesSocialView() {
                     {(store.socialDebt ?? []).map((d) => (
                       <TableRow key={d.organism}>
                         <TableCell>{d.organism}</TableCell>
-                        <TableCell className="text-right tabular-nums">{fmtEuro(d.amount)}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {fmtEuro(d.amount)}
+                        </TableCell>
                       </TableRow>
                     ))}
                     <TableRow>

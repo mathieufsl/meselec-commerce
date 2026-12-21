@@ -21,7 +21,7 @@ type BudgetSearch = { tab?: "pnl" | "treso" };
 
 export const Route = createFileRoute("/finance/analytique/budget")({
   validateSearch: (search: Record<string, unknown>): BudgetSearch => ({
-    tab: search.tab === "treso" ? "treso" : "pnl",
+    tab: search["tab"] === "treso" ? "treso" : "pnl",
   }),
   component: AnalytiqueBudgetPage,
 });
@@ -114,7 +114,9 @@ function AnalytiqueBudgetPage() {
               today={today}
               onSave={(m) => saveManuel(m)}
               onDelete={(id) => deleteManuel(societeCode, id)}
-              onOpenGrille={() => navigate({ to: "/finance/tresorerie", search: { vue: "grille" } })}
+              onOpenGrille={() =>
+                navigate({ to: "/finance/tresorerie", search: { vue: "grille" } })
+              }
             />
           </div>
         )}

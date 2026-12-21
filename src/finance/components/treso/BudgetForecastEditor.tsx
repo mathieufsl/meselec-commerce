@@ -112,7 +112,12 @@ export function BudgetForecastEditor({
     return Math.abs(ttc) < 0.005 ? "" : String(ttc);
   }
 
-  function commit(rowCompte: string, rowLibelle: string, rowTva: number | undefined, monthKey: string) {
+  function commit(
+    rowCompte: string,
+    rowLibelle: string,
+    rowTva: number | undefined,
+    monthKey: string,
+  ) {
     const id = forecastBudgetId(societeCode, rowCompte, monthKey);
     const raw = drafts[id];
     if (raw == null) return;
@@ -139,8 +144,7 @@ export function BudgetForecastEditor({
       return;
     }
     const tauxTva = rowTva ?? 0;
-    const montantHt =
-      tauxTva > 0 ? Math.round((parsed / (1 + tauxTva)) * 100) / 100 : parsed;
+    const montantHt = tauxTva > 0 ? Math.round((parsed / (1 + tauxTva)) * 100) / 100 : parsed;
     const inferred = inferFluxDepuisCompte(rowCompte);
     const manuel: TresoFluxManuel = {
       id,
@@ -284,12 +288,8 @@ export function BudgetForecastEditor({
                         )}
                         placeholder="—"
                         value={displayValue(id, existing)}
-                        onChange={(e) =>
-                          setDrafts((d) => ({ ...d, [id]: e.target.value }))
-                        }
-                        onBlur={() =>
-                          commit(row.compte!, row.libelle, row.tva, m.key)
-                        }
+                        onChange={(e) => setDrafts((d) => ({ ...d, [id]: e.target.value }))}
+                        onBlur={() => commit(row.compte!, row.libelle, row.tva, m.key)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
                         }}

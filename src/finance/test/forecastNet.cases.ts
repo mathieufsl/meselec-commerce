@@ -21,14 +21,8 @@ export const tests = {
   },
 
   "manuel : override YYYY-MM prioritaire sur netMonthly"() {
-    assert.equal(
-      forecastNetForMonth(line({ monthly: { "2026-10": 1500 } }), "2026-10"),
-      1500,
-    );
-    assert.equal(
-      forecastNetForMonth(line({ monthly: { "2026-10": 1500 } }), "2026-11"),
-      1200,
-    );
+    assert.equal(forecastNetForMonth(line({ monthly: { "2026-10": 1500 } }), "2026-10"), 1500);
+    assert.equal(forecastNetForMonth(line({ monthly: { "2026-10": 1500 } }), "2026-11"), 1200);
   },
 
   "manuel : seed legacy tout à 0 ignoré (repli netMonthly)"() {
@@ -44,10 +38,7 @@ export const tests = {
   },
 
   "manuel : colonne Excel F utilisée si présente"() {
-    assert.equal(
-      forecastNetForMonth(line({ monthly: { "Oct F": 1300 } }), "2026-10"),
-      1300,
-    );
+    assert.equal(forecastNetForMonth(line({ monthly: { "Oct F": 1300 } }), "2026-10"), 1300);
   },
 
   "suivi : clé YYYY-MM, sinon netMonthly"() {

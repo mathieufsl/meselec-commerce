@@ -27,7 +27,7 @@ export type BriefingData = {
     severity: string;
     title: string;
     detail: string;
-    href?: string;
+    href?: string | undefined;
   }>;
   pnl: {
     resultatYtd: number;

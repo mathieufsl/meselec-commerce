@@ -43,7 +43,11 @@ function isCancelled(inv: ClientInvoice): boolean {
 }
 
 /** Clé d’affaire : n° chantier si présent, sinon client. */
-export function chantierKeyFromInvoice(inv: ClientInvoice): { key: string; code: string; label: string } {
+export function chantierKeyFromInvoice(inv: ClientInvoice): {
+  key: string;
+  code: string;
+  label: string;
+} {
   const code = (inv.chantierCode || "").trim();
   const name = (inv.chantier || "").trim();
   const client = (inv.client || "Sans client").trim();
@@ -162,7 +166,13 @@ export function buildResultatSeries(
   planned: Record<string, number>,
   realised: Record<string, number>,
   months: string[],
-): Array<{ monthKey: string; reel: number; budget: number; reelCumul: number; budgetCumul: number }> {
+): Array<{
+  monthKey: string;
+  reel: number;
+  budget: number;
+  reelCumul: number;
+  budgetCumul: number;
+}> {
   let reelCumul = 0;
   let budgetCumul = 0;
   return months.map((monthKey) => {

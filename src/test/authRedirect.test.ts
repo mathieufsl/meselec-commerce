@@ -22,7 +22,9 @@ function memoryStorage() {
 describe("sanitizeRedirectPath", () => {
   it("accepte les chemins internes", () => {
     expect(sanitizeRedirectPath("/commerce/appels-offres")).toBe("/commerce/appels-offres");
-    expect(sanitizeRedirectPath("/commerce/appels-offres/123?tab=docs")).toBe("/commerce/appels-offres/123?tab=docs");
+    expect(sanitizeRedirectPath("/commerce/appels-offres/123?tab=docs")).toBe(
+      "/commerce/appels-offres/123?tab=docs",
+    );
     expect(sanitizeRedirectPath("/commerce/catalogues")).toBe("/commerce/catalogues");
   });
 
@@ -93,7 +95,9 @@ describe("parseOAuthError", () => {
   });
 
   it("retombe sur la description brute pour un code inconnu", () => {
-    const info = parseOAuthError("http://app.test/login?error=weird_thing&error_description=Boom+here");
+    const info = parseOAuthError(
+      "http://app.test/login?error=weird_thing&error_description=Boom+here",
+    );
     expect(info?.code).toBe("weird_thing");
     expect(info?.message).toBe("Boom here");
   });

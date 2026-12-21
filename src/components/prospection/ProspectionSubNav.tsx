@@ -7,7 +7,8 @@ const TABS = [
     to: "/commerce/prospection",
     label: "Liste",
     icon: List,
-    match: (pathname: string) => pathname === "/commerce/prospection" || pathname === "/commerce/prospection/",
+    match: (pathname: string) =>
+      pathname === "/commerce/prospection" || pathname === "/commerce/prospection/",
   },
   {
     to: "/commerce/prospection/cartes",

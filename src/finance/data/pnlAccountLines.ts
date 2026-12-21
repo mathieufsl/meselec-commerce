@@ -14,7 +14,7 @@ function acct(
     sumOf?: string[];
     plannedMonthly?: readonly number[];
     bold?: boolean;
-  }
+  },
 ): PnLLineDefinition {
   const normalized = accountNumber.replace(/\D/g, "");
   const prefixes = options?.accountPrefixes ?? [normalized];
@@ -57,14 +57,30 @@ export const PNL_CLASS_60_LINES: PnLLineDefinition[] = [
     sumOf: ["c604010", "c604011", "c604030", "c604040", "c604020", "c604060", "c604050", "c604070"],
     plannedMonthly: [25390, 25390, 22890, 22890, 22890, 22890, 22890],
   }),
-  acct("c604010", "60401000", "↳ CISSE LAGANE 1", "Coûts directs", 2, 60, { accountPrefixes: ["60401000", "604010000"] }),
-  acct("c604011", "60401100", "↳ CISSE LAGANE 2", "Coûts directs", 2, 60, { accountPrefixes: ["60401100", "604011000"] }),
-  acct("c604030", "60403000", "↳ RIDA BOULTAME", "Coûts directs", 2, 60, { accountPrefixes: ["60403000", "604030000"] }),
-  acct("c604040", "60404000", "↳ URBILIGHT", "Coûts directs", 2, 60, { accountPrefixes: ["60404000", "604040000"] }),
-  acct("c604020", "60402000", "↳ MATHIEU FAESSEL", "Coûts directs", 2, 60, { accountPrefixes: ["60402000", "604020000"] }),
-  acct("c604060", "60406000", "↳ SAID RAHMANI", "Coûts directs", 2, 60, { accountPrefixes: ["60406000", "604060000"] }),
-  acct("c604050", "60405000", "↳ EURL BOULBEN", "Coûts directs", 2, 60, { accountPrefixes: ["60405000", "604050000"] }),
-  acct("c604070", "60407000", "↳ Autre / non catégorisé", "Coûts directs", 2, 60, { accountPrefixes: ["60407000", "604070000"] }),
+  acct("c604010", "60401000", "↳ CISSE LAGANE 1", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60401000", "604010000"],
+  }),
+  acct("c604011", "60401100", "↳ CISSE LAGANE 2", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60401100", "604011000"],
+  }),
+  acct("c604030", "60403000", "↳ RIDA BOULTAME", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60403000", "604030000"],
+  }),
+  acct("c604040", "60404000", "↳ URBILIGHT", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60404000", "604040000"],
+  }),
+  acct("c604020", "60402000", "↳ MATHIEU FAESSEL", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60402000", "604020000"],
+  }),
+  acct("c604060", "60406000", "↳ SAID RAHMANI", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60406000", "604060000"],
+  }),
+  acct("c604050", "60405000", "↳ EURL BOULBEN", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60405000", "604050000"],
+  }),
+  acct("c604070", "60407000", "↳ Autre / non catégorisé", "Coûts directs", 2, 60, {
+    accountPrefixes: ["60407000", "604070000"],
+  }),
   acct("c604100", "604100000", "Prestation sous-traitance", "Coûts directs", 1, 60, {
     sumOf: ["c604110", "c604120", "c604130", "c604140", "c604150"],
   }),
@@ -99,9 +115,17 @@ export const PNL_CLASS_60_LINES: PnLLineDefinition[] = [
 ];
 
 export const PNL_CLASS_61_LINES: PnLLineDefinition[] = [
-  acct("c612210", "612210000", "Crédit bail Jeep Wrangler 60 mois", "Frais de direction exploitation", 1, 61, {
-    plannedMonthly: [1658, 1658, 1658, 1658, 1658, 1658, 1658],
-  }),
+  acct(
+    "c612210",
+    "612210000",
+    "Crédit bail Jeep Wrangler 60 mois",
+    "Frais de direction exploitation",
+    1,
+    61,
+    {
+      plannedMonthly: [1658, 1658, 1658, 1658, 1658, 1658, 1658],
+    },
+  ),
   acct("c613200", "613200000", "Locations immobilières", "Frais généraux", 1, 61, {
     sumOf: ["c613210"],
     plannedMonthly: [2600, 2600, 2600, 2600, 2600, 2600, 2600],
@@ -115,9 +139,17 @@ export const PNL_CLASS_61_LINES: PnLLineDefinition[] = [
     plannedMonthly: [175, 175, 175, 175, 175, 175, 175],
   }),
   acct("c614100", "614100000", "↳ SCI REFT", "Frais généraux", 2, 61),
-  acct("c615500", "615500000", "Entretien réparations biens mobiliers", "Frais de direction exploitation", 1, 61, {
-    plannedMonthly: [69, 69, 69, 69, 69, 69, 69],
-  }),
+  acct(
+    "c615500",
+    "615500000",
+    "Entretien réparations biens mobiliers",
+    "Frais de direction exploitation",
+    1,
+    61,
+    {
+      plannedMonthly: [69, 69, 69, 69, 69, 69, 69],
+    },
+  ),
   acct("c615510", "615510000", "Entretien véhicules", "Frais de direction exploitation", 1, 61, {
     plannedMonthly: [3000, 3000, 3000, 3000, 3000, 3000, 3000],
   }),
@@ -142,7 +174,17 @@ export const PNL_CLASS_62_LINES: PnLLineDefinition[] = [
     plannedMonthly: [1485, 1485, 1485, 1485, 1485, 1485, 1485],
   }),
   acct("c622600", "622600000", "Honoraires", "Frais généraux", 1, 62, {
-    sumOf: ["c622601", "c622602", "c622603", "c622604", "c622605", "c622606", "c622607", "c622608", "c622609"],
+    sumOf: [
+      "c622601",
+      "c622602",
+      "c622603",
+      "c622604",
+      "c622605",
+      "c622606",
+      "c622607",
+      "c622608",
+      "c622609",
+    ],
     plannedMonthly: [5400, 5400, 5400, 5400, 5400, 5400, 5400],
   }),
   acct("c622601", "622601000", "↳ MIALY", "Frais généraux", 2, 62),
@@ -267,23 +309,53 @@ export const PNL_DETAILED_CHARGE_LINES: PnLLineDefinition[] = [
   ...PNL_CLASS_60_LINES,
   classSubtotal(60, CLASS_60_TOP_IDS),
 
-  { id: "grp_class_61", label: "Classe 61 - Services extérieurs A", kind: "section", section: "detail", level: 0 },
+  {
+    id: "grp_class_61",
+    label: "Classe 61 - Services extérieurs A",
+    kind: "section",
+    section: "detail",
+    level: 0,
+  },
   ...PNL_CLASS_61_LINES,
   classSubtotal(61, CLASS_61_TOP_IDS),
 
-  { id: "grp_class_62", label: "Classe 62 - Services extérieurs B", kind: "section", section: "detail", level: 0 },
+  {
+    id: "grp_class_62",
+    label: "Classe 62 - Services extérieurs B",
+    kind: "section",
+    section: "detail",
+    level: 0,
+  },
   ...PNL_CLASS_62_LINES,
   classSubtotal(62, CLASS_62_TOP_IDS),
 
-  { id: "grp_class_63", label: "Classe 63 - Impôts, taxes et versements assimilés", kind: "section", section: "detail", level: 0 },
+  {
+    id: "grp_class_63",
+    label: "Classe 63 - Impôts, taxes et versements assimilés",
+    kind: "section",
+    section: "detail",
+    level: 0,
+  },
   ...PNL_CLASS_63_LINES,
   classSubtotal(63, CLASS_63_TOP_IDS),
 
-  { id: "grp_class_64", label: "Classe 64 - Charges de personnel", kind: "section", section: "detail", level: 0 },
+  {
+    id: "grp_class_64",
+    label: "Classe 64 - Charges de personnel",
+    kind: "section",
+    section: "detail",
+    level: 0,
+  },
   ...PNL_CLASS_64_LINES,
   classSubtotal(64, CLASS_64_TOP_IDS),
 
-  { id: "grp_class_65", label: "Classe 65 - Autres charges de gestion courante", kind: "section", section: "detail", level: 0 },
+  {
+    id: "grp_class_65",
+    label: "Classe 65 - Autres charges de gestion courante",
+    kind: "section",
+    section: "detail",
+    level: 0,
+  },
   ...PNL_CLASS_65_LINES,
   classSubtotal(65, CLASS_65_TOP_IDS),
 ];

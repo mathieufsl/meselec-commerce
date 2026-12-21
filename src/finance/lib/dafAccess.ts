@@ -23,16 +23,10 @@ type DbClient = {
     };
     insert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
     update: (row: Record<string, unknown>) => {
-      eq: (
-        col: string,
-        value: string,
-      ) => Promise<{ error: { message: string } | null }>;
+      eq: (col: string, value: string) => Promise<{ error: { message: string } | null }>;
     };
     delete: () => {
-      eq: (
-        col: string,
-        value: string,
-      ) => Promise<{ error: { message: string } | null }>;
+      eq: (col: string, value: string) => Promise<{ error: { message: string } | null }>;
     };
   };
   functions: {
@@ -61,10 +55,10 @@ function isValidEmail(email: string): boolean {
 
 function mapRow(row: Record<string, unknown>): DafAllowedEmail {
   return {
-    email: String(row.email ?? ""),
-    createdAt: (row.created_at as string | null) ?? null,
-    isAdmin: Boolean(row.is_admin),
-    modules: normalizeModuleGrants(row.modules),
+    email: String(row["email"] ?? ""),
+    createdAt: (row["created_at"] as string | null) ?? null,
+    isAdmin: Boolean(row["is_admin"]),
+    modules: normalizeModuleGrants(row["modules"]),
   };
 }
 
@@ -73,9 +67,9 @@ export async function fetchMyGrants(): Promise<DafGrants> {
   if (error) throw new Error(error.message);
   const raw = (data ?? {}) as Record<string, unknown>;
   return {
-    hasAccess: Boolean(raw.hasAccess),
-    isAdmin: Boolean(raw.isAdmin),
-    modules: normalizeModuleGrants(raw.modules),
+    hasAccess: Boolean(raw["hasAccess"]),
+    isAdmin: Boolean(raw["isAdmin"]),
+    modules: normalizeModuleGrants(raw["modules"]),
   };
 }
 
@@ -86,9 +80,7 @@ export async function listAllowedEmails(): Promise<DafAllowedEmail[]> {
     .order("email", { ascending: true });
   if (error) throw new Error(error.message);
   const rows = Array.isArray(data) ? data : [];
-  return rows
-    .map((row) => mapRow(row as Record<string, unknown>))
-    .filter((r) => r.email);
+  return rows.map((row) => mapRow(row as Record<string, unknown>)).filter((r) => r.email);
 }
 
 export type UpsertAccessInput = {
@@ -104,11 +96,13 @@ export async function addAllowedEmail(
   const email = normalizeEmail(emailRaw);
   if (!isValidEmail(email)) throw new Error("Adresse email invalide.");
   const modules = opts?.modules ?? emptyModuleGrants("editor");
-  const { error } = await db().from("daf_allowed_emails").insert({
-    email,
-    is_admin: Boolean(opts?.isAdmin),
-    modules,
-  });
+  const { error } = await db()
+    .from("daf_allowed_emails")
+    .insert({
+      email,
+      is_admin: Boolean(opts?.isAdmin),
+      modules,
+    });
   if (error) {
     if (/duplicate|unique/i.test(error.message)) {
       throw new Error("Cet email est déjà dans la liste d'accès.");
@@ -124,8 +118,8 @@ export async function updateAllowedEmailAccess(
 ): Promise<void> {
   const email = normalizeEmail(emailRaw);
   const row: Record<string, unknown> = {};
-  if (patch.isAdmin != null) row.is_admin = patch.isAdmin;
-  if (patch.modules) row.modules = patch.modules;
+  if (patch.isAdmin != null) row["is_admin"] = patch.isAdmin;
+  if (patch.modules) row["modules"] = patch.modules;
   if (!Object.keys(row).length) return;
   const { error } = await db().from("daf_allowed_emails").update(row).eq("email", email);
   if (error) throw new Error(error.message);

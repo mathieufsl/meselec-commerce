@@ -107,8 +107,7 @@ function parseStored(raw: string): DafSociete[] | null {
     for (const item of parsed) {
       if (!isRecord(item)) continue;
       const id = typeof item["id"] === "string" ? item["id"] : "";
-      const code =
-        typeof item["code"] === "string" ? normalizeSocieteCode(item["code"]) : "";
+      const code = typeof item["code"] === "string" ? normalizeSocieteCode(item["code"]) : "";
       const nom = typeof item["nom"] === "string" ? item["nom"].trim() : "";
       if (!id || !CODE_RE.test(code) || !nom) continue;
       const groupeRaw = item["groupe"];
@@ -120,8 +119,7 @@ function parseStored(raw: string): DafSociete[] | null {
         id,
         code,
         nom,
-        groupe:
-          typeof groupeRaw === "string" && groupeRaw.trim() ? groupeRaw.trim() : "BTP",
+        groupe: typeof groupeRaw === "string" && groupeRaw.trim() ? groupeRaw.trim() : "BTP",
         siren,
         pennylaneKeyEnv: pennylaneKeyEnvForCode(code),
         actif: item["actif"] !== false,
@@ -153,7 +151,10 @@ if (typeof window !== "undefined") {
 }
 
 export function normalizeSocieteCode(code: string): string {
-  return code.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "");
+  return code
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_]/g, "");
 }
 
 export function pennylaneKeyEnvForCode(code: string): string {
@@ -176,9 +177,7 @@ export function validateSocieteInput(
   if (siren && !/^\d{9}$/.test(siren)) {
     return "SIREN invalide (9 chiffres).";
   }
-  const clash = societesList.find(
-    (s) => s.code === code && s.id !== opts?.excludeId,
-  );
+  const clash = societesList.find((s) => s.code === code && s.id !== opts?.excludeId);
   if (clash) return `Le code ${code} existe déjà.`;
   return null;
 }
@@ -212,7 +211,7 @@ export function addSociete(input: SocieteInput): DafSociete {
     id: crypto.randomUUID(),
     code,
     nom: input.nom.trim(),
-    groupe: (input.groupe?.trim() || "BTP"),
+    groupe: input.groupe?.trim() || "BTP",
     siren: input.siren?.trim() || null,
     pennylaneKeyEnv: pennylaneKeyEnvForCode(code),
     actif: input.actif !== false,
@@ -229,9 +228,7 @@ export function updateSociete(
   if (!current) throw new Error("Société introuvable.");
   const nextNom = patch.nom !== undefined ? patch.nom : current.nom;
   const nextSiren =
-    patch.siren !== undefined
-      ? patch.siren?.trim() || null
-      : current.siren ?? null;
+    patch.siren !== undefined ? patch.siren?.trim() || null : (current.siren ?? null);
   if (nextSiren && nextSiren.length === 9 && !/^\d{9}$/.test(nextSiren)) {
     throw new Error("SIREN invalide (9 chiffres).");
   }
@@ -312,7 +309,9 @@ export const DAF_SOCIETES: DafSociete[] = new Proxy([] as DafSociete[], {
       return list[Number(prop)];
     }
     const value = Reflect.get(list, prop, list);
-    return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(list) : value;
+    return typeof value === "function"
+      ? (value as (...args: unknown[]) => unknown).bind(list)
+      : value;
   },
   set() {
     return false;

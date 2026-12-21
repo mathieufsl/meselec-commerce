@@ -100,9 +100,7 @@ export function buildAgingAnalysis(
 
   const totalAmountTtc = buckets.reduce((s, b) => s + b.amountTtc, 0);
   const totalCount = buckets.reduce((s, b) => s + b.count, 0);
-  const topDebtors = [...byClient.values()]
-    .sort((a, b) => b.amountTtc - a.amountTtc)
-    .slice(0, 5);
+  const topDebtors = [...byClient.values()].sort((a, b) => b.amountTtc - a.amountTtc).slice(0, 5);
 
   return { buckets, totalAmountTtc, totalCount, topDebtors };
 }

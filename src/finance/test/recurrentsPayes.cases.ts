@@ -22,11 +22,7 @@ const loyer = {
   active: true,
 };
 
-function entite(opts?: {
-  bankDate?: string;
-  bankAmount?: number;
-  decale?: boolean;
-}): EntiteInput {
+function entite(opts?: { bankDate?: string; bankAmount?: number; decale?: boolean }): EntiteInput {
   const mk = "2026-11";
   const recId = `rec:TEST:${loyer.id}@${mk}`;
   return {
@@ -56,12 +52,7 @@ export const tests = {
   "détecte le loyer SCI REFT déjà débité en banque"() {
     const used = new Set<string>();
     assert.equal(
-      recurrentDejaPayeEnBanque(
-        loyer,
-        "2026-11",
-        entite().store.bankTransactions,
-        used,
-      ),
+      recurrentDejaPayeEnBanque(loyer, "2026-11", entite().store.bankTransactions, used),
       true,
     );
     assert.equal(used.has("loy-nov"), true);
@@ -83,9 +74,7 @@ export const tests = {
   "loyer payé + décalé : plus dans le prévisionnel du mois"() {
     const ctx = buildTresoContext(TODAY);
     const model = buildTresoModel([entite({ decale: true })], ctx);
-    const nov = model.baseFlux.filter(
-      (f) => f.source === "recurrent" && f.id.includes("@2026-11"),
-    );
+    const nov = model.baseFlux.filter((f) => f.source === "recurrent" && f.id.includes("@2026-11"));
     assert.equal(nov.length, 0, `novembre encore prévu : ${nov.map((f) => f.id).join(", ")}`);
     assert.ok(
       model.baseFlux.some((f) => f.source === "banque" && /sci\s*reft/i.test(f.libelle)),
@@ -98,9 +87,7 @@ export const tests = {
     const model = buildTresoModel([entite()], ctx);
     const dec = model.baseFlux.filter(
       (f) =>
-        f.source === "recurrent" &&
-        /sci\s*reft/i.test(f.libelle) &&
-        f.date.startsWith("2026-12"),
+        f.source === "recurrent" && /sci\s*reft/i.test(f.libelle) && f.date.startsWith("2026-12"),
     );
     assert.ok(dec.length >= 1, "décembre doit rester");
   },

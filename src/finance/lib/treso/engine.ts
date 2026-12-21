@@ -23,10 +23,7 @@ import {
   monthEndIso,
   monthStartIso,
 } from "@/finance/lib/treso/dates";
-import {
-  demandesAProjeter,
-  statutDemandeAchat,
-} from "@/finance/lib/treso/demandesAchat";
+import { demandesAProjeter, statutDemandeAchat } from "@/finance/lib/treso/demandesAchat";
 import {
   achatsEngagesParMois,
   categorieFactureFournisseur,
@@ -254,10 +251,7 @@ export function netsDejaPayes(
   const lignesDuMois = store.payrollLines.filter((l) => ids.has(l.id));
   const salarieDuCompte = new Map(
     [
-      ...associerComptesSalaries(
-        lignesDuMois.length ? lignesDuMois : store.payrollLines,
-        comptes,
-      ),
+      ...associerComptesSalaries(lignesDuMois.length ? lignesDuMois : store.payrollLines, comptes),
     ].map(([id, c]) => [c.numero, id]),
   );
   for (const tx of store.bankTransactions ?? []) {
@@ -457,11 +451,7 @@ function pushFlux(
     chantier: adj?.chantier ?? draft.chantier,
     ajuste: Boolean(
       adj &&
-        (adj.date ||
-          adj.montant != null ||
-          adj.statut ||
-          adj.categorie ||
-          adj.affacture != null),
+      (adj.date || adj.montant != null || adj.statut || adj.categorie || adj.affacture != null),
     ),
   });
 }
@@ -521,7 +511,7 @@ function pushFactorReceipt(
     htRatio: number;
     categorie: FluxCategorie;
     /** Dépôt factor validé (ISO) → avance à dépôt + délai réglages. */
-    depotFactorLe?: string | null;
+    depotFactorLe?: string | null | undefined;
   },
 ) {
   const r = e.reglages;
@@ -631,7 +621,7 @@ function pushClientReceipt(
     affacture: boolean;
     statut: FluxStatut;
     /** Dépôt factor validé (override Clients). */
-    depotFactorLe?: string | null;
+    depotFactorLe?: string | null | undefined;
     /** Force la date d'encaissement (CA projeté chantier, etc.). */
     dateEncaissementForce?: string | null;
   },
@@ -1108,9 +1098,7 @@ export function buildEntiteFlux(e: EntiteInput, ctx: TresoContext): TresoFlux[] 
         ? true
         : ov?.modeEncaissement === "banque"
           ? false
-          : Boolean(inv.factored) ||
-            clientAffacture(inv.client, r) ||
-            modeleFactureFactor(inv, r);
+          : Boolean(inv.factored) || clientAffacture(inv.client, r) || modeleFactureFactor(inv, r);
     // Avance déjà reçue (case cochée ou factorCollected) alors que Pennylane
     // affiche encore le TTC entier → ne garder que la retenue dans le prévisionnel.
     if (affacture) {
@@ -1299,9 +1287,7 @@ export function buildEntiteFlux(e: EntiteInput, ctx: TresoContext): TresoFlux[] 
       const date = `${mk}-${String(day).padStart(2, "0")}`;
       const id = `rec:${e.code}:${p.id}@${mk}`;
       if (!shouldEmitScheduledFlux(date, ctx.today, e.ajustements[id])) continue;
-      if (
-        recurrentDejaPayeEnBanque(p, mk, e.store.bankTransactions, recurrentsPayesTx)
-      ) {
+      if (recurrentDejaPayeEnBanque(p, mk, e.store.bankTransactions, recurrentsPayesTx)) {
         continue;
       }
       pushFlux(
@@ -1511,10 +1497,7 @@ export function buildEntiteFlux(e: EntiteInput, ctx: TresoContext): TresoFlux[] 
   for (const m of e.manuels) {
     if (!isValidIso(m.date)) continue;
     const fromForecast = m.id.startsWith("fcst:");
-    if (
-      paieGereeParMoteur &&
-      (m.categorie === "salaires" || m.categorie === "charges_sociales")
-    ) {
+    if (paieGereeParMoteur && (m.categorie === "salaires" || m.categorie === "charges_sociales")) {
       continue;
     }
     if (
@@ -1603,12 +1586,7 @@ export function buildEntiteFlux(e: EntiteInput, ctx: TresoContext): TresoFlux[] 
         if (!(ttc > 0.005)) continue;
         const id = fluxIdCaProjete(e.code, p.id, monthKey);
         const affacture = affactureCaProjete(p, r);
-        const dateForce = dateEncaissementCaProjete(
-          p.id,
-          monthKey,
-          r,
-          delaiForType(typeClient, r),
-        );
+        const dateForce = dateEncaissementCaProjete(p.id, monthKey, r, delaiForType(typeClient, r));
         pushClientReceipt(out, e, ctx, {
           id,
           source: "projection",
@@ -1683,9 +1661,7 @@ export function buildEntiteFlux(e: EntiteInput, ctx: TresoContext): TresoFlux[] 
     const achatsProjetes = (mk: string, estimation: number) =>
       Math.max(
         0,
-        estimation -
-          (achatsEngagesParMoisMap.get(mk) ?? 0) -
-          (enveloppePrevuParMois.get(mk) ?? 0),
+        estimation - (achatsEngagesParMoisMap.get(mk) ?? 0) - (enveloppePrevuParMois.get(mk) ?? 0),
       );
     // Achats liés à la facturation réelle du mois en cours.
     const caMoisCourant = e.store.clientInvoices

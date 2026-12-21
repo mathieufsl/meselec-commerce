@@ -226,9 +226,7 @@ function ChantiersPage() {
                   cell: (row) => {
                     const name = row.client.trim();
                     if (!name) {
-                      return (
-                        <span className="text-[11px] text-muted-foreground">Sans client</span>
-                      );
+                      return <span className="text-[11px] text-muted-foreground">Sans client</span>;
                     }
                     const factor = clientAffacture(name, reglages);
                     const erpHint =
@@ -254,9 +252,7 @@ function ChantiersPage() {
                             type="button"
                             className={cn(
                               "rounded px-2 py-0.5 text-[11px] font-medium",
-                              factor
-                                ? "bg-card text-[#7c3aed] shadow-sm"
-                                : "text-muted-foreground",
+                              factor ? "bg-card text-[#7c3aed] shadow-sm" : "text-muted-foreground",
                             )}
                             onClick={() => setClientFactorable(name, true)}
                           >
@@ -330,7 +326,9 @@ function ChantiersPage() {
                 variant="outline"
                 size="sm"
                 disabled={busy}
-                onClick={() => void runSync([societeCode], { mode: "light", sources: ["chantiers"] })}
+                onClick={() =>
+                  void runSync([societeCode], { mode: "light", sources: ["chantiers"] })
+                }
               >
                 {busy ? "Sync…" : "Sync CA projeté"}
               </Button>

@@ -18,7 +18,12 @@ import { EmptyState } from "@/finance/components/daf/EmptyState";
 import { EmissionPeriodPicker } from "@/finance/components/daf/EmissionPeriodPicker";
 import { PennylaneBadge } from "@/finance/components/daf/DataSourceStyles";
 import { KpiStrip } from "@/finance/components/daf/AppShell";
-import { InvoiceListItem, MetaField, MoneyText, StatusPill } from "@/finance/components/daf/ReadableData";
+import {
+  InvoiceListItem,
+  MetaField,
+  MoneyText,
+  StatusPill,
+} from "@/finance/components/daf/ReadableData";
 import {
   Sheet,
   SheetContent,
@@ -148,8 +153,7 @@ export function ClientInvoicesWorkspace() {
   const collections = useMemo(() => buildCollectionCalendar(store), [store]);
   const dso = useMemo(() => buildDso(store), [store]);
   /** Tableau : soldées masquées par défaut (open=0 pour les réafficher). */
-  const hideSoldees =
-    search.open === "1" || (viewMode === "tableau" && search.open !== "0");
+  const hideSoldees = search.open === "1" || (viewMode === "tableau" && search.open !== "0");
 
   const baseFiltered = useMemo(
     () => store.clientInvoices.filter((inv) => invoiceMatchesClientsFilter(inv, search)),
@@ -221,9 +225,7 @@ export function ClientInvoicesWorkspace() {
   /** KPIs / onglets : hors factures exclues (sauf si on les réaffiche). */
   const vuesActives = useMemo(
     () =>
-      showExclues
-        ? vues
-        : vues.filter((v) => !store.clientInvoiceOverrides?.[v.inv.id]?.exclu),
+      showExclues ? vues : vues.filter((v) => !store.clientInvoiceOverrides?.[v.inv.id]?.exclu),
     [vues, showExclues, store.clientInvoiceOverrides],
   );
 
@@ -350,14 +352,11 @@ export function ClientInvoicesWorkspace() {
     return { aEncaisser, ttc, count: n };
   }, [tableRows, checkedIds, checkedSet]);
 
-  const allVisibleChecked =
-    tableRows.length > 0 && tableRows.every((r) => checkedSet.has(r.id));
+  const allVisibleChecked = tableRows.length > 0 && tableRows.every((r) => checkedSet.has(r.id));
   const someVisibleChecked = tableRows.some((r) => checkedSet.has(r.id));
 
   function toggleChecked(id: string) {
-    setCheckedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+    setCheckedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   function toggleCheckAllVisible() {
@@ -487,7 +486,11 @@ export function ClientInvoicesWorkspace() {
     });
   }
 
-  function patchOverride(invId: string, patch: Partial<ClientInvoiceOverride>, clearKeys: (keyof ClientInvoiceOverride)[] = []) {
+  function patchOverride(
+    invId: string,
+    patch: Partial<ClientInvoiceOverride>,
+    clearKeys: (keyof ClientInvoiceOverride)[] = [],
+  ) {
     setDafStore((s) => {
       const prev = s.clientInvoiceOverrides?.[invId] ?? {};
       const next: ClientInvoiceOverride = { ...prev, ...patch };
@@ -528,12 +531,12 @@ export function ClientInvoicesWorkspace() {
 
   const hasDateFilters = Boolean(
     search.dueFrom ||
-      search.dueTo ||
-      search.issuedFrom ||
-      search.issuedTo ||
-      search.encFrom ||
-      search.encTo ||
-      search.dueMonth,
+    search.dueTo ||
+    search.issuedFrom ||
+    search.issuedTo ||
+    search.encFrom ||
+    search.encTo ||
+    search.dueMonth,
   );
 
   const fiscalSettings = {
@@ -918,9 +921,7 @@ export function ClientInvoicesWorkspace() {
                   type="date"
                   className="h-8 text-xs"
                   value={search.issuedFrom ?? ""}
-                  onChange={(e) =>
-                    patchSearch({ issuedFrom: e.target.value || undefined })
-                  }
+                  onChange={(e) => patchSearch({ issuedFrom: e.target.value || undefined })}
                 />
               </label>
               <label className="space-y-1 text-[11px]">
@@ -1069,9 +1070,7 @@ export function ClientInvoicesWorkspace() {
                               {r.inv.client || "Client"}
                             </p>
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                              {store.clientInvoiceOverrides?.[r.id]?.exclu
-                                ? "Exclue · "
-                                : ""}
+                              {store.clientInvoiceOverrides?.[r.id]?.exclu ? "Exclue · " : ""}
                               {r.mode === "factor" ? "Factor" : "Banque"}
                               {r.inv.number ? ` · ${r.inv.number}` : ""}
                               {r.note ? ` · ${r.note}` : ""}
@@ -1163,10 +1162,7 @@ export function ClientInvoicesWorkspace() {
           </div>
 
           <Sheet open={tableSheetOpen} onOpenChange={setTableSheetOpen}>
-            <SheetContent
-              side="right"
-              className="w-full overflow-y-auto p-0 sm:max-w-md"
-            >
+            <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-md">
               {selected && selectedVue ? (
                 <>
                   <SheetHeader className="border-b border-border/60 px-4 py-4 text-left">
@@ -1199,7 +1195,9 @@ export function ClientInvoicesWorkspace() {
           <section className="flex min-h-[320px] flex-col border-b border-border/70 lg:min-h-0 lg:border-b-0 lg:border-r">
             <ul className="min-h-0 flex-1 overflow-y-auto">
               {list.length === 0 ? (
-                <li className="p-4 text-xs text-muted-foreground">Aucune facture pour ce filtre.</li>
+                <li className="p-4 text-xs text-muted-foreground">
+                  Aucune facture pour ce filtre.
+                </li>
               ) : (
                 list.map((v) => (
                   <li key={v.inv.id}>
@@ -1332,7 +1330,7 @@ function InvoiceDetailPanel({
             limit: 4,
           })
         : [],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- store.bankTransactions identity
+
     [selected, selectedVue.mode, store.bankTransactions, reglagesTreso],
   );
   const virementLie = useMemo(() => {
@@ -1352,9 +1350,7 @@ function InvoiceDetailPanel({
     <div className="space-y-5 p-4">
       <div>
         <MoneyText
-          value={
-            selectedVue.aEncaisserNous > 0 ? selectedVue.aEncaisserNous : selectedVue.totalTtc
-          }
+          value={selectedVue.aEncaisserNous > 0 ? selectedVue.aEncaisserNous : selectedVue.totalTtc}
           size={compact ? "lg" : "xl"}
         />
         <p className="mt-1 text-xs text-muted-foreground">
@@ -1474,15 +1470,10 @@ function InvoiceDetailPanel({
                         store.clientInvoiceOverrides?.[selected.id]?.depotFactorLe ??
                         auto?.date ??
                         iso,
-                      ...(auto
-                        ? { avanceFactorBankTxId: auto.txId }
-                        : {}),
+                      ...(auto ? { avanceFactorBankTxId: auto.txId } : {}),
                     });
                   } else
-                    onPatchOverride(selected.id, {}, [
-                      "avanceFactorRecue",
-                      "avanceFactorBankTxId",
-                    ]);
+                    onPatchOverride(selected.id, {}, ["avanceFactorRecue", "avanceFactorBankTxId"]);
                 }}
               />
               <span>
@@ -1539,8 +1530,8 @@ function InvoiceDetailPanel({
             ) : selectedVue.mode === "factor" &&
               !store.clientInvoiceOverrides?.[selected.id]?.avanceFactorRecue ? (
               <p className="text-[10px] text-muted-foreground">
-                Aucun crédit banque ≈ avance trouvé (libellé factor / client). Sync banque ou
-                coche manuellement.
+                Aucun crédit banque ≈ avance trouvé (libellé factor / client). Sync banque ou coche
+                manuellement.
               </p>
             ) : null}
           </div>
@@ -1582,9 +1573,7 @@ function InvoiceDetailPanel({
                 <MoneyText value={selectedVue.retenueTheorique} />
               </dd>
               <dt className="text-muted-foreground">Libération estimée</dt>
-              <dd className="text-right">
-                {fmtDateFr(selectedVue.dateLiberationEstimee) || "—"}
-              </dd>
+              <dd className="text-right">{fmtDateFr(selectedVue.dateLiberationEstimee) || "—"}</dd>
             </>
           ) : null}
         </dl>

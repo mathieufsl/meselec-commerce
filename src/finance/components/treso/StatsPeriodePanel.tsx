@@ -127,10 +127,7 @@ export function StatsPeriodePanel({
     [fluxFiltres, timeline, debutEff, finEff],
   );
 
-  const detailSorted = useMemo(
-    () => (detail ? sortFlux(detail.flux) : []),
-    [detail],
-  );
+  const detailSorted = useMemo(() => (detail ? sortFlux(detail.flux) : []), [detail]);
 
   function appliquerPreset(id: string) {
     const preset = PRESETS.find((p) => p.id === id);
@@ -352,8 +349,7 @@ export function StatsPeriodePanel({
                           showDetail(
                             `Encaissements · ${m.label}`,
                             resume.flux.filter(
-                              (f) =>
-                                f.sens === "entree" && f.date >= m.debut && f.date <= m.fin,
+                              (f) => f.sens === "entree" && f.date >= m.debut && f.date <= m.fin,
                             ),
                           )
                         }
@@ -368,8 +364,7 @@ export function StatsPeriodePanel({
                           showDetail(
                             `Décaissements · ${m.label}`,
                             resume.flux.filter(
-                              (f) =>
-                                f.sens === "sortie" && f.date >= m.debut && f.date <= m.fin,
+                              (f) => f.sens === "sortie" && f.date >= m.debut && f.date <= m.fin,
                             ),
                           )
                         }
@@ -398,9 +393,7 @@ export function StatsPeriodePanel({
                 <ul className="overflow-hidden rounded-lg border border-border/70">
                   {resume.categories.slice(0, 12).map((c) => {
                     const title = CATEGORY_BY_ID[c.categorie]?.label ?? c.categorie;
-                    const active =
-                      detail?.title === title &&
-                      detail.flux.length === c.flux.length;
+                    const active = detail?.title === title && detail.flux.length === c.flux.length;
                     return (
                       <li key={`${c.sens}-${c.categorie}`} className="last:border-b-0">
                         <button
@@ -419,9 +412,7 @@ export function StatsPeriodePanel({
                               }}
                             />
                             {title}
-                            <span className="ml-1 text-muted-foreground">
-                              · {c.flux.length}
-                            </span>
+                            <span className="ml-1 text-muted-foreground">· {c.flux.length}</span>
                           </span>
                           <span
                             className={cn(
@@ -516,11 +507,7 @@ export function StatsPeriodePanel({
             className="w-full gap-2"
             disabled={!resume.entrees}
             onClick={() => {
-              const { count, total } = exportEncaissementsExcel(
-                resume.flux,
-                debutEff,
-                finEff,
-              );
+              const { count, total } = exportEncaissementsExcel(resume.flux, debutEff, finEff);
               toast.success("Encaissements exportés", {
                 description: `${count} flux · ${euroK(total)} · ${debutEff} → ${finEff}`,
               });

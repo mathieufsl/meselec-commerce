@@ -19,7 +19,7 @@ export function MoneyText({
   size = "sm",
 }: {
   value: number;
-  className?: string;
+  className?: string | undefined;
   muted?: boolean;
   size?: "sm" | "md" | "lg" | "xl";
 }) {
@@ -45,7 +45,13 @@ export function MoneyText({
   );
 }
 
-export function DateText({ value, className }: { value?: string | null | undefined; className?: string }) {
+export function DateText({
+  value,
+  className,
+}: {
+  value?: string | null | undefined;
+  className?: string;
+}) {
   const label = fmtDateFr(value);
   if (!label) return null;
   return <span className={cn("text-[11px] text-muted-foreground", className)}>{label}</span>;
@@ -58,7 +64,7 @@ export function StatusPill({
 }: {
   label: string;
   toneClass?: string | undefined;
-  className?: string;
+  className?: string | undefined;
 }) {
   if (!label) return null;
   return (
@@ -85,7 +91,7 @@ type Col<T> = {
   id: string;
   header: string;
   align?: "left" | "right";
-  className?: string;
+  className?: string | undefined;
   cell: (row: T) => ReactNode;
   /** Masquer la colonne si aucune ligne n’a de valeur utile. */
   hideIfEmpty?: (row: T) => unknown;

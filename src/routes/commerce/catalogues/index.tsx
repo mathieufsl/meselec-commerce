@@ -99,114 +99,116 @@ function CataloguesPage() {
       title="Catalogues BPU / DPGF"
       actions={
         canEdit ? (
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetTrigger asChild>
-            <Button size="sm" variant="outline" className="gap-2">
-              <Pencil className="h-4 w-4" />
-              Modifier
-            </Button>
-          </SheetTrigger>
-          <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-            <SheetHeader>
-              <SheetTitle>Gestion des catalogues</SheetTitle>
-              <SheetDescription>
-                Création et imports — réservé aux mises à jour ponctuelles.
-              </SheetDescription>
-            </SheetHeader>
-            <div className="mt-6 space-y-6">
-              <Panel title="Nouveau catalogue">
-                <div className="flex flex-wrap gap-2">
-                  <Input
-                    placeholder="Nom du catalogue"
-                    value={form.nom}
-                    onChange={(e) => setForm((f) => ({ ...f, nom: e.target.value }))}
-                    className="min-w-[200px] flex-1"
+          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+            <SheetTrigger asChild>
+              <Button size="sm" variant="outline" className="gap-2">
+                <Pencil className="h-4 w-4" />
+                Modifier
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+              <SheetHeader>
+                <SheetTitle>Gestion des catalogues</SheetTitle>
+                <SheetDescription>
+                  Création et imports — réservé aux mises à jour ponctuelles.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="mt-6 space-y-6">
+                <Panel title="Nouveau catalogue">
+                  <div className="flex flex-wrap gap-2">
+                    <Input
+                      placeholder="Nom du catalogue"
+                      value={form.nom}
+                      onChange={(e) => setForm((f) => ({ ...f, nom: e.target.value }))}
+                      className="min-w-[200px] flex-1"
+                    />
+                    <select
+                      className="h-9 rounded-md border px-2 text-sm"
+                      value={form.type}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, type: e.target.value as "bpu" | "dpgf" }))
+                      }
+                    >
+                      <option value="bpu">BPU</option>
+                      <option value="dpgf">DPGF</option>
+                    </select>
+                    <select
+                      className="h-9 rounded-md border px-2 text-sm"
+                      value={form.secteur}
+                      onChange={(e) =>
+                        setForm((f) => ({
+                          ...f,
+                          secteur: e.target.value as "EP" | "Tertiaire" | "Enedis",
+                        }))
+                      }
+                    >
+                      <option value="EP">EP</option>
+                      <option value="Tertiaire">Tertiaire</option>
+                      <option value="Enedis">Enedis</option>
+                    </select>
+                    <Button size="sm" onClick={() => void createCatalogue()}>
+                      Créer
+                    </Button>
+                  </div>
+                </Panel>
+
+                <Panel title="Import Excel">
+                  <select
+                    className="mb-3 h-9 w-full rounded-md border px-2 text-sm"
+                    value={importCatalogueId}
+                    onChange={(e) => setImportCatalogueId(e.target.value)}
+                  >
+                    <option value="">Catalogue cible</option>
+                    {catalogues.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nom}
+                      </option>
+                    ))}
+                  </select>
+                  <BpuExcelImportPanel
+                    disabled={!importCatalogueId}
+                    onImport={async (result) => {
+                      if (!importCatalogueId) return;
+                      await importExcelToCatalogue(
+                        importCatalogueId,
+                        catalogueRowsOnly(result.catalogueRows),
+                        result.meta.fileName ?? "import.xlsx",
+                      );
+                    }}
                   />
+                </Panel>
+
+                <Panel title="Import CSV / TSV">
                   <select
-                    className="h-9 rounded-md border px-2 text-sm"
-                    value={form.type}
-                    onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as "bpu" | "dpgf" }))}
+                    className="mb-2 h-9 w-full rounded-md border px-2 text-sm"
+                    value={importCatalogueId}
+                    onChange={(e) => setImportCatalogueId(e.target.value)}
                   >
-                    <option value="bpu">BPU</option>
-                    <option value="dpgf">DPGF</option>
+                    <option value="">Catalogue cible</option>
+                    {catalogues.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nom}
+                      </option>
+                    ))}
                   </select>
-                  <select
-                    className="h-9 rounded-md border px-2 text-sm"
-                    value={form.secteur}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        secteur: e.target.value as "EP" | "Tertiaire" | "Enedis",
-                      }))
-                    }
+                  <Textarea
+                    rows={6}
+                    placeholder="numero_prix;designation;unite;pu_ht"
+                    value={importText}
+                    onChange={(e) => setImportText(e.target.value)}
+                  />
+                  <Button
+                    className="mt-2"
+                    size="sm"
+                    onClick={() => void runTextImport()}
+                    disabled={importBpu.isPending}
                   >
-                    <option value="EP">EP</option>
-                    <option value="Tertiaire">Tertiaire</option>
-                    <option value="Enedis">Enedis</option>
-                  </select>
-                  <Button size="sm" onClick={() => void createCatalogue()}>
-                    Créer
+                    Importer
                   </Button>
-                </div>
-              </Panel>
-
-              <Panel title="Import Excel">
-                <select
-                  className="mb-3 h-9 w-full rounded-md border px-2 text-sm"
-                  value={importCatalogueId}
-                  onChange={(e) => setImportCatalogueId(e.target.value)}
-                >
-                  <option value="">Catalogue cible</option>
-                  {catalogues.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nom}
-                    </option>
-                  ))}
-                </select>
-                <BpuExcelImportPanel
-                  disabled={!importCatalogueId}
-                  onImport={async (result) => {
-                    if (!importCatalogueId) return;
-                    await importExcelToCatalogue(
-                      importCatalogueId,
-                      catalogueRowsOnly(result.catalogueRows),
-                      result.meta.fileName ?? "import.xlsx",
-                    );
-                  }}
-                />
-              </Panel>
-
-              <Panel title="Import CSV / TSV">
-                <select
-                  className="mb-2 h-9 w-full rounded-md border px-2 text-sm"
-                  value={importCatalogueId}
-                  onChange={(e) => setImportCatalogueId(e.target.value)}
-                >
-                  <option value="">Catalogue cible</option>
-                  {catalogues.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nom}
-                    </option>
-                  ))}
-                </select>
-                <Textarea
-                  rows={6}
-                  placeholder="numero_prix;designation;unite;pu_ht"
-                  value={importText}
-                  onChange={(e) => setImportText(e.target.value)}
-                />
-                <Button
-                  className="mt-2"
-                  size="sm"
-                  onClick={() => void runTextImport()}
-                  disabled={importBpu.isPending}
-                >
-                  Importer
-                </Button>
-              </Panel>
-            </div>
-          </SheetContent>
-        </Sheet>
+                </Panel>
+              </div>
+            </SheetContent>
+          </Sheet>
         ) : (
           <span className="text-xs text-muted-foreground">Lecture seule</span>
         )
@@ -235,15 +237,19 @@ function CataloguesPage() {
                 key={c.id}
                 type="button"
                 onClick={() =>
-                  navigate({ to: "/commerce/catalogues/$catalogueId", params: { catalogueId: c.id } })
+                  navigate({
+                    to: "/commerce/catalogues/$catalogueId",
+                    params: { catalogueId: c.id },
+                  })
                 }
                 className="flex min-h-[60px] w-full items-center gap-3 px-3.5 py-3 text-left active:bg-muted/50"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{c.nom}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {[c.type?.toUpperCase(), c.secteur, c.source_fichier].filter(Boolean).join(" · ") ||
-                      ""}
+                    {[c.type?.toUpperCase(), c.secteur, c.source_fichier]
+                      .filter(Boolean)
+                      .join(" · ") || ""}
                   </p>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -268,7 +274,10 @@ function CataloguesPage() {
                   key={c.id}
                   className="cursor-pointer hover:bg-muted/40"
                   onClick={() =>
-                    navigate({ to: "/commerce/catalogues/$catalogueId", params: { catalogueId: c.id } })
+                    navigate({
+                      to: "/commerce/catalogues/$catalogueId",
+                      params: { catalogueId: c.id },
+                    })
                   }
                 >
                   <TableCell className="font-semibold">{c.nom}</TableCell>
@@ -283,7 +292,6 @@ function CataloguesPage() {
           </Table>
         </div>
       </Panel>
-
     </AppShell>
   );
 }

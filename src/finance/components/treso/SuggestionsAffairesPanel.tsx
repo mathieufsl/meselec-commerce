@@ -114,8 +114,7 @@ function LigneSuggestion({
       pipelineAccepte: true,
       affacture: s.affacture,
       dateEncaissement: dateEnc,
-      pipelineMontantHt:
-        Math.abs(montant - s.montantCalculeHt) < 0.005 ? null : montant,
+      pipelineMontantHt: Math.abs(montant - s.montantCalculeHt) < 0.005 ? null : montant,
     });
   };
   const refuser = () =>
@@ -227,10 +226,7 @@ function LigneSuggestion({
           <Input
             type="date"
             required
-            className={cn(
-              "h-8 text-sm",
-              dateManquante && "border-error ring-1 ring-error/40",
-            )}
+            className={cn("h-8 text-sm", dateManquante && "border-error ring-1 ring-error/40")}
             value={dateEnc}
             onChange={(e) => {
               setDateEnc(e.target.value);

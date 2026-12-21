@@ -41,14 +41,8 @@ export const tests = {
   "hypothèse fournisseurs = enveloppe par défaut"() {
     assert.equal(estEnveloppeManuel(manuel({}), undefined), true);
     assert.equal(estEnveloppeManuel(manuel({ statut: "certain" }), undefined), false);
-    assert.equal(
-      estEnveloppeManuel(manuel({ statut: "certain" }), { m1: true }),
-      true,
-    );
-    assert.equal(
-      estEnveloppeManuel(manuel({}), { m1: false }),
-      false,
-    );
+    assert.equal(estEnveloppeManuel(manuel({ statut: "certain" }), { m1: true }), true);
+    assert.equal(estEnveloppeManuel(manuel({}), { m1: false }), false);
   },
 
   "30k enveloppe − 18k DA = 12k reliquat"() {

@@ -1,9 +1,5 @@
 import { defaultStoreForCode } from "@/finance/lib/dafTypes";
-import {
-  buildEntiteFlux,
-  buildTresoContext,
-  type EntiteInput,
-} from "@/finance/lib/treso/engine";
+import { buildEntiteFlux, buildTresoContext, type EntiteInput } from "@/finance/lib/treso/engine";
 import { DEFAULT_TRESO_REGLAGES } from "@/finance/lib/treso/types";
 import { assert, procheDe } from "./assert";
 
@@ -22,10 +18,7 @@ function entite(patch: Partial<EntiteInput> = {}): EntiteInput {
 
 function chargesDuMois(flux: ReturnType<typeof buildEntiteFlux>, mk: string) {
   return flux.filter(
-    (f) =>
-      f.source === "social" &&
-      f.categorie === "charges_sociales" &&
-      f.id.includes(`@${mk}`),
+    (f) => f.source === "social" && f.categorie === "charges_sociales" && f.id.includes(`@${mk}`),
   );
 }
 
@@ -34,9 +27,7 @@ export const tests = {
     const store = defaultStoreForCode("MESELEC");
     const e = entite({ code: "MESELEC", store });
     const flux = buildEntiteFlux(e, buildTresoContext(TODAY));
-    const charges = flux.filter(
-      (f) => f.source === "social" && f.categorie === "charges_sociales",
-    );
+    const charges = flux.filter((f) => f.source === "social" && f.categorie === "charges_sociales");
     assert.ok(charges.length > 0, "au moins une charge");
     for (const f of charges) {
       assert.ok(

@@ -97,7 +97,11 @@ export const tests = {
 
   "mapSuiviPayrollLines : charges = chargé − net (pas le theo plat)"() {
     const [line] = mapSuiviPayrollLines(payloadBader());
-    procheDe(line?.chargesMonthly?.["2026-10"] ?? 0, Math.round((1241 * 0.7) * 100) / 100, "charges oct");
+    procheDe(
+      line?.chargesMonthly?.["2026-10"] ?? 0,
+      Math.round(1241 * 0.7 * 100) / 100,
+      "charges oct",
+    );
   },
 
   "mergeSuiviPayrollLines : conserve les saisies manuelles et remplace le Suivi"() {

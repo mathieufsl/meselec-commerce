@@ -188,7 +188,7 @@ export const tests = {
         statut: "probable" as const,
         paiementPrepare: true,
       },
-    ] satisfies TresoFlux[];
+    ] as TresoFlux[];
     const c = controleDoublonsDemandeFacture(entite(store()), flux);
     assert.equal(c?.niveau, "attention");
     assert.equal(c?.items?.length, 1);

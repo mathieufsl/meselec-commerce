@@ -47,7 +47,5 @@ export function formatContributionHint(
   rows: SocieteContribution[],
   field: "caShare" | "chargesShare" | "tresoShare",
 ): string {
-  return rows
-    .map((r) => `${r.code}: ${Math.round(r[field] * 100)}%`)
-    .join(" · ");
+  return rows.map((r) => `${r.code}: ${Math.round(r[field] * 100)}%`).join(" · ");
 }

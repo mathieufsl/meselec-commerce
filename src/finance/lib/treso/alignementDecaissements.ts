@@ -35,7 +35,9 @@ const DEDUPE_LIBRES: Array<{
   },
   {
     alignId: "align:MESELEC:boulben:2026-12",
-    test: (l, ht) => /eurl\s*boulben|boulben\s*\(déc|boulben\s*\(presta/i.test(l) || ( /boulben/i.test(l) && Math.abs(ht - 6_900) < 1),
+    test: (l, ht) =>
+      /eurl\s*boulben|boulben\s*\(déc|boulben\s*\(presta/i.test(l) ||
+      (/boulben/i.test(l) && Math.abs(ht - 6_900) < 1),
     label: "EURL Boulben",
   },
   {
@@ -60,7 +62,8 @@ const DEDUPE_LIBRES: Array<{
   },
   {
     alignId: "align:MESELEC:sal-ext:boulben:2026-12",
-    test: (l, ht) => /salaire\s*externe.*(?:arnaud\s*)?boulben/i.test(l) && Math.abs(ht - 1_000) < 1,
+    test: (l, ht) =>
+      /salaire\s*externe.*(?:arnaud\s*)?boulben/i.test(l) && Math.abs(ht - 1_000) < 1,
     label: "Salaire externe Arnaud",
   },
   {
@@ -104,11 +107,7 @@ export function applyDecaissementAlignement(code = "MESELEC"): AlignementChange[
       });
     } else if (after.get(m.id)) {
       const prev = before.get(m.id)!;
-      if (
-        prev.montantHt !== m.montantHt ||
-        prev.date !== m.date ||
-        prev.statut !== m.statut
-      ) {
+      if (prev.montantHt !== m.montantHt || prev.date !== m.date || prev.statut !== m.statut) {
         changes.push({
           kind: "maj",
           label: m.libelle,

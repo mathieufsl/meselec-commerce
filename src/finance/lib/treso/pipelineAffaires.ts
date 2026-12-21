@@ -105,21 +105,16 @@ export type SuggestionPipelineAffaire = {
 };
 
 /** Titre lisible : nom client / lieu, pas seulement le n° d'affaire. */
-export function nomAffairePipeline(p: {
-  label: string;
-  client: string;
-  lieu?: string | null;
-}): { titre: string; sousTitre: string } {
+export function nomAffairePipeline(p: { label: string; client: string; lieu?: string | null }): {
+  titre: string;
+  sousTitre: string;
+} {
   const code = (p.label || "").trim();
   const client = (p.client || "").trim();
   const lieu = (p.lieu || "").trim();
   const nom =
-    client && client.toLocaleLowerCase("fr") !== "sans client"
-      ? client
-      : lieu || code || "Affaire";
-  const bits = [code && code !== nom ? code : "", lieu && lieu !== nom ? lieu : ""].filter(
-    Boolean,
-  );
+    client && client.toLocaleLowerCase("fr") !== "sans client" ? client : lieu || code || "Affaire";
+  const bits = [code && code !== nom ? code : "", lieu && lieu !== nom ? lieu : ""].filter(Boolean);
   return { titre: nom, sousTitre: bits.join(" · ") };
 }
 

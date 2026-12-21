@@ -138,10 +138,11 @@ export const tests = {
   },
 
   "soldée si reste nul"() {
-    const v = vueRecouvrement(
-      inv({ id: "4", status: "paye", remainingAmountTtc: 0 }),
-      { today: "2026-02-01", forceMode: "banque", reglages },
-    );
+    const v = vueRecouvrement(inv({ id: "4", status: "paye", remainingAmountTtc: 0 }), {
+      today: "2026-02-01",
+      forceMode: "banque",
+      reglages,
+    });
     assert.equal(v.statut, "soldee");
     assert.equal(v.aEncaisserNous, 0);
     assert.equal(montantDehors(v), 0);

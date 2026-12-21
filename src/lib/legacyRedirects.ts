@@ -4,7 +4,14 @@
  * - RMSFin servait les siennes à la racine de son domaine : si un jour ce domaine pointe ici,
  *   /tresorerie, /chantiers, … passent sous /finance.
  */
-const COMMERCE_PREFIXES = ["appels-offres", "veille", "ce", "catalogues", "fournisseurs", "prospection"];
+const COMMERCE_PREFIXES = [
+  "appels-offres",
+  "veille",
+  "ce",
+  "catalogues",
+  "fournisseurs",
+  "prospection",
+];
 const FINANCE_PREFIXES = [
   "tresorerie",
   "chantiers",

@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 const STEPS = [
   { icon: Building2, title: "Choisir la société", body: "Sélecteur en haut de page." },
   { icon: RefreshCw, title: "Sync Pennylane", body: "Bouton Actualiser ou Réglages." },
-  { icon: ShieldCheck, title: "Paie & prélèvements", body: "Menu Factures → Social / Prélèvements." },
+  {
+    icon: ShieldCheck,
+    title: "Paie & prélèvements",
+    body: "Menu Factures → Social / Prélèvements.",
+  },
   { icon: LineChart, title: "Contrôler les chiffres", body: "Accueil, Situation, Prévisions." },
 ] as const;
 

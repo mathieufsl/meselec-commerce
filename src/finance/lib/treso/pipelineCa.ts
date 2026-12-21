@@ -52,8 +52,7 @@ export function caCouvertParMois(input: {
     if (s === "cancelled" || s === "canceled" || s === "annule" || s === "annulée") continue;
     const mois = (inv.date || "").slice(0, 7);
     const ttc =
-      inv.amountTtc ??
-      (inv.amountHt != null ? inv.amountHt * (1 + (input.tvaRate ?? 0.2)) : 0);
+      inv.amountTtc ?? (inv.amountHt != null ? inv.amountHt * (1 + (input.tvaRate ?? 0.2)) : 0);
     add(out, mois, ttc);
   }
   return out;
@@ -83,9 +82,6 @@ export function libellePipeline(meta: EnveloppeMeta, base: string): string {
 }
 
 /** CA de projection restant après déduction des manuels pipeline du mois. */
-export function caProjectionNet(
-  estimationTtc: number,
-  pipelinePrevuMois: number,
-): number {
+export function caProjectionNet(estimationTtc: number, pipelinePrevuMois: number): number {
   return Math.max(0, round2(estimationTtc - pipelinePrevuMois));
 }

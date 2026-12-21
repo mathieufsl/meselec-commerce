@@ -46,7 +46,9 @@ export function DafKpiBrick({
             <p className="mb-0.5 truncate text-xs font-medium leading-tight text-muted-foreground">
               {title}
             </p>
-            <p className="text-lg font-bold leading-tight tracking-tight text-foreground">{value}</p>
+            <p className="text-lg font-bold leading-tight tracking-tight text-foreground">
+              {value}
+            </p>
             {hint ? <p className="mt-0.5 text-[10px] text-muted-foreground">{hint}</p> : null}
           </div>
           <div

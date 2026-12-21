@@ -2,7 +2,13 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { CartesianGrid, Legend, Line, LineChart, XAxis, YAxis } from "recharts";
-import { AppShell, KpiStrip, Panel, StickyTable, amountTone } from "@/finance/components/daf/AppShell";
+import {
+  AppShell,
+  KpiStrip,
+  Panel,
+  StickyTable,
+  amountTone,
+} from "@/finance/components/daf/AppShell";
 import { ColumnPicker, RecordCardList, ResponsiveRecords } from "@/finance/components/daf/Mobile";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
@@ -195,9 +201,27 @@ function ForecastPage() {
               />
               <ChartTooltip content={<ChartTooltipContent />} />
               <Legend />
-              <Line type="monotone" dataKey="base" stroke="var(--color-base)" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="prudent" stroke="var(--color-prudent)" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="stress" stroke="var(--color-stress)" strokeWidth={2} dot={false} />
+              <Line
+                type="monotone"
+                dataKey="base"
+                stroke="var(--color-base)"
+                strokeWidth={2}
+                dot={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="prudent"
+                stroke="var(--color-prudent)"
+                strokeWidth={2}
+                dot={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="stress"
+                stroke="var(--color-stress)"
+                strokeWidth={2}
+                dot={false}
+              />
             </LineChart>
           </ChartContainer>
         </Panel>
@@ -206,7 +230,9 @@ function ForecastPage() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {weekly.map((w) => (
               <div key={w.id} className="rounded-lg border border-border/60 px-3 py-2">
-                <p className="text-[10px] font-semibold uppercase text-muted-foreground">{w.label}</p>
+                <p className="text-[10px] font-semibold uppercase text-muted-foreground">
+                  {w.label}
+                </p>
                 <p className="text-sm font-semibold tabular-nums">{fmtEuro(w.total)}</p>
                 <p className="text-[11px] text-muted-foreground">{w.items.length} postes</p>
               </div>

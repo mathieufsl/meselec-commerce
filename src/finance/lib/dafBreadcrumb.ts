@@ -1,4 +1,8 @@
-import { ANALYTIQUE_SECTIONS, isAnalytiquePath, analytiqueSectionFromPath } from "@/finance/lib/analytiqueNav";
+import {
+  ANALYTIQUE_SECTIONS,
+  isAnalytiquePath,
+  analytiqueSectionFromPath,
+} from "@/finance/lib/analytiqueNav";
 import { POSTES_SECTIONS, isPostesPath, postesSectionFromPath } from "@/finance/lib/postesNav";
 
 export type DafBreadcrumbItem = {
@@ -8,9 +12,21 @@ export type DafBreadcrumbItem = {
 
 const TOP_LEVEL: Array<{ match: (pathname: string) => boolean; label: string; to: string }> = [
   { match: (p) => p === "/finance" || p === "/finance/", label: "Accueil", to: "/finance" },
-  { match: (p) => p === "/finance/tresorerie" || p.startsWith("/finance/tresorerie/"), label: "Gestion tréso", to: "/finance/tresorerie" },
-  { match: (p) => p === "/finance/chantiers" || p.startsWith("/finance/chantiers/"), label: "Chantiers", to: "/finance/chantiers" },
-  { match: (p) => p === "/finance/reglages" || p.startsWith("/admin/"), label: "Réglages", to: "/finance/reglages" },
+  {
+    match: (p) => p === "/finance/tresorerie" || p.startsWith("/finance/tresorerie/"),
+    label: "Gestion tréso",
+    to: "/finance/tresorerie",
+  },
+  {
+    match: (p) => p === "/finance/chantiers" || p.startsWith("/finance/chantiers/"),
+    label: "Chantiers",
+    to: "/finance/chantiers",
+  },
+  {
+    match: (p) => p === "/finance/reglages" || p.startsWith("/admin/"),
+    label: "Réglages",
+    to: "/finance/reglages",
+  },
 ];
 
 export function buildDafBreadcrumb(pathname: string): DafBreadcrumbItem[] {

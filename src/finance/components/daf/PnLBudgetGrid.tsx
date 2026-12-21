@@ -28,7 +28,12 @@ import { cn } from "@/lib/utils";
 import type { PnlCustomLine } from "@/finance/lib/dafTypes";
 
 function parseForecastAmount(raw: string): number | null {
-  const s = raw.trim().replace(/\s/g, "").replace(/\u00a0/g, "").replace(/€/g, "").replace(",", ".");
+  const s = raw
+    .trim()
+    .replace(/\s/g, "")
+    .replace(/\u00a0/g, "")
+    .replace(/€/g, "")
+    .replace(",", ".");
   if (!s) return 0;
   const n = Number(s);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
@@ -122,11 +127,7 @@ function fmtCell(n: number): string {
   return n === 0 ? "" : fmtEuro(n);
 }
 
-export function PnLBudgetGrid({
-  title = "P&L Budget",
-}: {
-  title?: string;
-}) {
+export function PnLBudgetGrid({ title = "P&L Budget" }: { title?: string }) {
   const store = useDafStore();
   const { selectedSocieteIds, isConsolidated } = useCompanySelection();
   const { busy, runSync, dialog } = usePennylaneSyncWithProgress();
@@ -176,10 +177,7 @@ export function PnLBudgetGrid({
     return () => mq.removeEventListener("change", maj);
   }, []);
 
-  const searchFiltered = useMemo(
-    () => filterPnLLines(lines, searchQuery),
-    [lines, searchQuery],
-  );
+  const searchFiltered = useMemo(() => filterPnLLines(lines, searchQuery), [lines, searchQuery]);
 
   const filteredLines = useMemo(() => {
     if (collapsedParents.size === 0) return searchFiltered;
@@ -536,12 +534,12 @@ export function PnLBudgetGrid({
             {filteredLines.map((row) => {
               if (row.kind === "section") {
                 return (
-                  <tr key={row.id} className="border-b border-[var(--daf-border)] bg-[var(--daf-row)]">
+                  <tr
+                    key={row.id}
+                    className="border-b border-[var(--daf-border)] bg-[var(--daf-row)]"
+                  >
                     <td
-                      className={cn(
-                        "sticky left-0 z-[10] bg-[var(--daf-row)]",
-                        STICKY_SHADOW,
-                      )}
+                      className={cn("sticky left-0 z-[10] bg-[var(--daf-row)]", STICKY_SHADOW)}
                       style={{ width: ACCOUNT_W, maxWidth: ACCOUNT_W }}
                     />
                     <td
@@ -553,10 +551,7 @@ export function PnLBudgetGrid({
                     >
                       {row.label}
                     </td>
-                    <td
-                      colSpan={months.length * 2 + 2}
-                      className="bg-[var(--daf-row)]"
-                    />
+                    <td colSpan={months.length * 2 + 2} className="bg-[var(--daf-row)]" />
                   </tr>
                 );
               }
@@ -566,8 +561,7 @@ export function PnLBudgetGrid({
               const collapsed = collapsedParents.has(row.id);
               const sub = isSubAccount(row);
               const parent = isParentAccount(row);
-              const isHeader =
-                row.kind === "kpi" || row.kind === "subtotal" || Boolean(row.bold);
+              const isHeader = row.kind === "kpi" || row.kind === "subtotal" || Boolean(row.bold);
               const muted = parent || isHeader;
               const editable = canEditForecast(row);
               const kind = lineKind(row);
@@ -668,9 +662,7 @@ export function PnLBudgetGrid({
                         </div>
                         {showCategory || isPnlCustomLineId(row.id) ? (
                           <p className="truncate text-[9px] text-[var(--daf-muted)]">
-                            {isPnlCustomLineId(row.id)
-                              ? "Hors mapping"
-                              : row.category}
+                            {isPnlCustomLineId(row.id) ? "Hors mapping" : row.category}
                           </p>
                         ) : null}
                       </div>
@@ -775,8 +767,8 @@ function ForecastCell({
 }: {
   value: number;
   editable: boolean;
-  strong?: boolean;
-  onChange?: (v: number) => void;
+  strong?: boolean | undefined;
+  onChange?: ((v: number) => void) | undefined;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -831,9 +823,7 @@ function ForecastCell({
           {amount === 0 ? "—" : fmtEuro(amount)}
         </button>
       ) : (
-        <span className="inline-block min-w-[6.75rem] px-1.5 text-[12px]">
-          {fmtCell(amount)}
-        </span>
+        <span className="inline-block min-w-[6.75rem] px-1.5 text-[12px]">{fmtCell(amount)}</span>
       )}
     </td>
   );
@@ -850,22 +840,19 @@ function MonthCells({
   planned: number;
   realised: number;
   editable: boolean;
-  onChange?: (v: number) => void;
-  strong?: boolean;
+  onChange?: ((v: number) => void) | undefined;
+  strong?: boolean | undefined;
   kind: "charge" | "revenue" | "result";
 }) {
   return (
     <>
-      <ForecastCell
-        value={planned}
-        editable={editable}
-        strong={strong}
-        onChange={onChange}
-      />
+      <ForecastCell value={planned} editable={editable} strong={strong} onChange={onChange} />
       <td
         className={cn(
           "border-l border-[var(--daf-border)] px-1.5 py-0.5 text-right font-[family-name:var(--daf-mono)] text-[12px] tabular-nums leading-tight text-[var(--daf-realised)]",
-          strong ? "bg-[var(--daf-realised-soft-strong)] font-semibold" : "bg-[var(--daf-realised-soft)]",
+          strong
+            ? "bg-[var(--daf-realised-soft-strong)] font-semibold"
+            : "bg-[var(--daf-realised-soft)]",
           varianceBg(realised, planned, kind),
           realised === 0 && "text-[var(--daf-muted)]/50",
         )}

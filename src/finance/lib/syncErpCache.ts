@@ -1,7 +1,12 @@
 import { fetchPennylaneBridge } from "@/finance/lib/erpBridge";
 import { upsertBfrHistory } from "@/finance/lib/bfrCalculation";
 import { getDafStoreForCode, setDafStoreForCode } from "@/finance/lib/dafStore";
-import type { ClientInvoice, DemandeAchat, PayrollLine, SupplierInvoice } from "@/finance/lib/dafTypes";
+import type {
+  ClientInvoice,
+  DemandeAchat,
+  PayrollLine,
+  SupplierInvoice,
+} from "@/finance/lib/dafTypes";
 import {
   mapSuiviPayrollLines,
   mergeSuiviPayrollLines,
@@ -12,7 +17,10 @@ import {
   mapSuiviDemandesAchat,
   type SuiviDemandesAchat,
 } from "@/finance/lib/treso/demandesAchat";
-import { buildPennylaneHydrationPatch, mapPennylaneSupplierInvoices } from "@/finance/lib/pennylaneMap";
+import {
+  buildPennylaneHydrationPatch,
+  mapPennylaneSupplierInvoices,
+} from "@/finance/lib/pennylaneMap";
 import { mergeSupplierInvoices } from "@/finance/lib/supplierInvoiceState";
 import { mapProjectedCaSnapshot } from "@/finance/lib/projectedCa";
 import { getSocietes } from "@/finance/lib/societes";

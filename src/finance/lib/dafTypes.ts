@@ -34,7 +34,7 @@ export type DafSettings = {
 
 export type ClientInvoiceOverride = {
   expectedDate?: string;
-  note?: string;
+  note?: string | undefined;
   /** Force banque vs factor (prioritaire sur clients affacturés / Pennylane). */
   modeEncaissement?: "banque" | "factor";
   /**
@@ -46,7 +46,7 @@ export type ClientInvoiceOverride = {
    * Date (YYYY-MM-DD) à laquelle la facture a été validée comme déposée chez le factor.
    * L'avance est alors prévue à J+affacturageDelaiJours (réglages, défaut 2).
    */
-  depotFactorLe?: string;
+  depotFactorLe?: string | undefined;
   /**
    * Crédit banque Pennylane associé à l'avance factor (preuve du virement).
    * Renseigné quand on coche « Avance factor reçue » en choisissant un virement.
@@ -100,7 +100,7 @@ export type PayrollLine = {
   exitDate?: string;
   netMonthly: number;
   /** Colonnes Excel (« Juin F »…) ou mois YYYY-MM (Suivi). */
-  monthly?: Record<string, number>;
+  monthly?: Record<string, number> | undefined;
   /** Charges sociales hors net par mois YYYY-MM (chargé Suivi − net). */
   chargesMonthly?: Record<string, number>;
   /** "suivi" = masse salariale RH de MESELEC Suivi, remplacée à chaque sync. */
@@ -232,8 +232,8 @@ export type ClientInvoice = {
   /** Id Pennylane brut (sans préfixe société en vue consolidée). */
   pennylaneId?: string;
   societeCode?: string;
-  chantierCode?: string;
-  chantier?: string;
+  chantierCode?: string | undefined;
+  chantier?: string | undefined;
   status?: "paye" | "paye_partiel" | "a_venir" | "en_retard" | "garantie" | string;
   statusLabel?: string;
   number?: string;
@@ -248,13 +248,13 @@ export type ClientInvoice = {
   dueDate?: string;
   /** Id modèle de facture Pennylane (`customer_invoice_template.id`). */
   invoiceTemplateId?: number;
-  factored?: boolean;
-  factorCollected?: number;
-  factorFees?: number;
-  garantie20?: number;
-  paymentDateDirect?: string;
-  paymentDateFactor80?: string;
-  paymentDateGarantieRelease?: string;
+  factored?: boolean | undefined;
+  factorCollected?: number | undefined;
+  factorFees?: number | undefined;
+  garantie20?: number | undefined;
+  paymentDateDirect?: string | undefined;
+  paymentDateFactor80?: string | undefined;
+  paymentDateGarantieRelease?: string | undefined;
   contact?: string;
   relanceDate?: string;
   paymentConfirmed?: string;
@@ -408,7 +408,7 @@ export type DafStore = {
   /** Dernière sync (légère ou complète). */
   lastSyncAt?: string;
   /** Dernière sync complète (fournisseurs + balance). */
-  lastFullSyncAt?: string;
+  lastFullSyncAt?: string | undefined;
   /** Dernière récupération des factures fournisseurs (complète ou récentes / ouvertes). */
   supplierSyncedAt?: string | undefined;
   /** Dernière récupération de la masse salariale Suivi (payrollLines source "suivi"). */

@@ -4,7 +4,9 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 type ProspectionRoute = "/commerce/prospection/" | "/commerce/prospection/cartes";
 
 function prospectionRouteFromPath(pathname: string): ProspectionRoute {
-  return pathname.startsWith("/commerce/prospection/cartes") ? "/commerce/prospection/cartes" : "/commerce/prospection/";
+  return pathname.startsWith("/commerce/prospection/cartes")
+    ? "/commerce/prospection/cartes"
+    : "/commerce/prospection/";
 }
 
 export function useProspectionSearchParams() {

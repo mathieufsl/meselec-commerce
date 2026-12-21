@@ -34,10 +34,7 @@ export function buildDafPipeline(
 }
 
 /** P&L avec overrides social fusionnés (remplace buildPnLReport direct). */
-export function buildPnLReportForStore(
-  store: DafStore,
-  displayMonths?: string[],
-) {
+export function buildPnLReportForStore(store: DafStore, displayMonths?: string[]) {
   const months = displayMonths ?? getPnlBudgetMonths(store.settings);
   const overrides = mergeSocialIntoStoreOverrides(store, months);
   return buildPnLReport(

@@ -1,7 +1,11 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/finance/components/daf/AppShell";
 import { SectionTabsBar, sectionTabClass } from "@/finance/components/daf/Mobile";
-import { POSTES_DEFAULT_HREF, POSTES_SECTIONS, postesSectionFromPath } from "@/finance/lib/postesNav";
+import {
+  POSTES_DEFAULT_HREF,
+  POSTES_SECTIONS,
+  postesSectionFromPath,
+} from "@/finance/lib/postesNav";
 
 export const Route = createFileRoute("/finance/postes")({
   beforeLoad: ({ location }) => {
@@ -16,7 +20,8 @@ function PostesLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const section = postesSectionFromPath(pathname);
   const fillViewport =
-    pathname.startsWith("/finance/postes/clients") || pathname.startsWith("/finance/postes/virements");
+    pathname.startsWith("/finance/postes/clients") ||
+    pathname.startsWith("/finance/postes/virements");
 
   return (
     <AppShell

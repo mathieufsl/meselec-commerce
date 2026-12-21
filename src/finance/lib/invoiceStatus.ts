@@ -70,7 +70,13 @@ export function clientsInvoiceSearch(opts: {
 }
 
 export function invoiceMatchesClientsFilter(
-  inv: { client?: string; chantierCode?: string; status?: string; dueDate?: string; date?: string },
+  inv: {
+    client?: string | undefined;
+    chantierCode?: string | undefined;
+    status?: string | undefined;
+    dueDate?: string | undefined;
+    date?: string | undefined;
+  },
   filter: ClientsInvoiceSearch,
 ): boolean {
   if (filter.client) {

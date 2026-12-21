@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { CeMoneyInput } from "@/components/commerce/CeMoneyInput";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -24,11 +14,7 @@ import {
   validateCreateStep,
   type CeCreateFormState,
 } from "@/lib/ceCreateForm";
-import {
-  CE_SITUATION_LABELS,
-  CE_SITUATIONS,
-  type CeSituationJuridique,
-} from "@/lib/commerceTypes";
+import { CE_SITUATION_LABELS, CE_SITUATIONS, type CeSituationJuridique } from "@/lib/commerceTypes";
 import { formatEuro } from "@/lib/bpuEngine";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
@@ -146,7 +132,9 @@ export function CeCreateWizard({
         return (
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1 text-sm sm:col-span-2">
-              <span className="text-xs font-medium text-muted-foreground">Situation juridique *</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Situation juridique *
+              </span>
               <select
                 className="flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
                 value={form.situation_juridique}
@@ -183,10 +171,7 @@ export function CeCreateWizard({
             </label>
             <label className="space-y-1 text-sm">
               <span className="text-xs font-medium text-muted-foreground">CA estimé (€)</span>
-              <CeMoneyInput
-                value={form.ca_estime}
-                onChange={(v) => patch({ ca_estime: v })}
-              />
+              <CeMoneyInput value={form.ca_estime} onChange={(v) => patch({ ca_estime: v })} />
             </label>
             <label className="space-y-1 text-sm">
               <span className="text-xs font-medium text-muted-foreground">EBITDA estimé (€)</span>
@@ -254,9 +239,7 @@ export function CeCreateWizard({
               <RecapItem
                 label="Situation"
                 value={
-                  form.situation_juridique
-                    ? CE_SITUATION_LABELS[form.situation_juridique]
-                    : "—"
+                  form.situation_juridique ? CE_SITUATION_LABELS[form.situation_juridique] : "—"
                 }
               />
               {form.situation_juridique === "redressement" ? (
@@ -277,9 +260,7 @@ export function CeCreateWizard({
               <RecapItem
                 label="Valorisation"
                 value={
-                  form.valorisation_estimee
-                    ? formatEuro(Number(form.valorisation_estimee))
-                    : "—"
+                  form.valorisation_estimee ? formatEuro(Number(form.valorisation_estimee)) : "—"
                 }
               />
               <RecapItem label="Interlocuteur" value={form.interlocuteur || "—"} />

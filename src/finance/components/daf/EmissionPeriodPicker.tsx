@@ -14,8 +14,8 @@ import { isoToday } from "@/finance/lib/treso/dates";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  from?: string;
-  to?: string;
+  from?: string | undefined;
+  to?: string | undefined;
   settings?: FiscalYearBounds | null;
   onChange: (from: string | undefined, to: string | undefined) => void;
   /** Ouvre / focus les champs date personnalisée. */
@@ -36,8 +36,7 @@ export function EmissionPeriodPicker({
   const [open, setOpen] = useState(false);
   const today = isoToday();
   const selected = detectPeriodPreset(from, to, settings, today);
-  const triggerLabel =
-    from && to ? formatPeriodLabel(from, to) : emptyLabel;
+  const triggerLabel = from && to ? formatPeriodLabel(from, to) : emptyLabel;
 
   function selectPreset(id: DatePeriodPresetId) {
     if (id === "personnalisee") {
@@ -96,9 +95,7 @@ export function EmissionPeriodPicker({
                 <span
                   className={cn(
                     "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
-                    isSelected
-                      ? "border-primary bg-primary"
-                      : "border-muted-foreground/50",
+                    isSelected ? "border-primary bg-primary" : "border-muted-foreground/50",
                   )}
                   aria-hidden
                 >
@@ -107,9 +104,7 @@ export function EmissionPeriodPicker({
                   ) : null}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-medium text-foreground">
-                    {opt.label}
-                  </span>
+                  <span className="block text-[13px] font-medium text-foreground">{opt.label}</span>
                   {sub ? (
                     <span className="block text-[11px] text-muted-foreground">{sub}</span>
                   ) : null}

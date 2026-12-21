@@ -1,10 +1,7 @@
 import type { DafStore } from "@/finance/lib/dafTypes";
 import { addMonthsIso, diffDays } from "@/finance/lib/treso/dates";
 import { associerComptesSalaries, comptesSalaries } from "@/finance/lib/treso/comptesSalaries";
-import {
-  montantsSuspectsDoublon,
-  nomsFournisseurProches,
-} from "@/finance/lib/treso/demandesAchat";
+import { montantsSuspectsDoublon, nomsFournisseurProches } from "@/finance/lib/treso/demandesAchat";
 import {
   creancesDouteuses,
   estVirementReserve,
@@ -427,14 +424,9 @@ export function controleDemandesSansFacture(e: EntiteInput, flux: TresoFlux[]): 
  * Demande d'achat encore projetée alors qu'une facture Pennylane du même fournisseur
  * (noms proches) et d'un montant voisin est déjà au prévisionnel : risque de doublon.
  */
-export function controleDoublonsDemandeFacture(
-  e: EntiteInput,
-  flux: TresoFlux[],
-): Controle | null {
+export function controleDoublonsDemandeFacture(e: EntiteInput, flux: TresoFlux[]): Controle | null {
   const das = flux.filter((f) => f.societeCode === e.code && f.source === "demande_achat");
-  const facts = flux.filter(
-    (f) => f.societeCode === e.code && f.source === "facture_fournisseur",
-  );
+  const facts = flux.filter((f) => f.societeCode === e.code && f.source === "facture_fournisseur");
   if (!das.length || !facts.length) return null;
   const used = new Set<string>();
   const items: ControleItem[] = [];
@@ -562,7 +554,11 @@ export function controlePaie(code: string, store: DafStore): Controle | null {
 }
 
 /** CA projeté Suivi manquant alors que la projection d'activité est active. */
-export function controleCaProjete(code: string, store: DafStore, reglages: { projectionActive: boolean }): Controle | null {
+export function controleCaProjete(
+  code: string,
+  store: DafStore,
+  reglages: { projectionActive: boolean },
+): Controle | null {
   if (!reglages.projectionActive) return null;
   if (store.projectedCaSnapshot?.rows?.length) {
     return {

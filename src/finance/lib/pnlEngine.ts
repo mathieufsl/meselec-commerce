@@ -58,17 +58,16 @@ export function customLineToDefinition(line: PnLCustomLineInput): PnLLineDefinit
     section: line.section,
     level: 1,
     category: line.category?.trim() || "Hors mapping",
-    ...(accountNumber
-      ? { accountNumber, accountPrefixes: [accountNumber] }
-      : {}),
+    ...(accountNumber ? { accountNumber, accountPrefixes: [accountNumber] } : {}),
     // Marqueur pour canEditForecast (détail avec plannedMonthly).
     plannedMonthly: [0, 0, 0, 0, 0, 0, 0],
   };
 }
 
-function mergeDefinitionsWithCustoms(
-  customLines: PnLCustomLineInput[] = [],
-): { defs: PnLLineDefinition[]; customIds: Set<string> } {
+function mergeDefinitionsWithCustoms(customLines: PnLCustomLineInput[] = []): {
+  defs: PnLLineDefinition[];
+  customIds: Set<string>;
+} {
   const customDefs = customLines
     .filter((l) => l.id && (l.section === "produits" || l.section === "charges"))
     .map(customLineToDefinition);
@@ -279,7 +278,10 @@ function resolveLineValues(
     realised = sumMonthly(childrenRealised, directRealised, displayMonths);
     if (!def.plannedMonthly && !plannedMap.has(lineId)) {
       planned = childrenPlanned;
-    } else if (customPlanned.total > 0.005 || [...customIds].some((id) => def.sumOf?.includes(id))) {
+    } else if (
+      customPlanned.total > 0.005 ||
+      [...customIds].some((id) => def.sumOf?.includes(id))
+    ) {
       // Totaux template figés : on y ajoute seulement les lignes hors mapping.
       planned = sumMonthly(planned, customPlanned, displayMonths);
     }
@@ -309,7 +311,11 @@ function resolveLineValues(
       defById,
       customIds,
     );
-    planned = sumMonthly(produit.planned, scaleMonthly(charges.planned, -1, displayMonths), displayMonths);
+    planned = sumMonthly(
+      produit.planned,
+      scaleMonthly(charges.planned, -1, displayMonths),
+      displayMonths,
+    );
     realised = sumMonthly(
       produit.realised,
       scaleMonthly(charges.realised, -1, displayMonths),
@@ -343,7 +349,7 @@ export function buildPnLReport(
 
   const plannedMap = new Map<string, PnLMonthlyValues>();
   for (const def of defs) {
-    let planned = fromPlannedArray(def.plannedMonthly, displayMonths);
+    const planned = fromPlannedArray(def.plannedMonthly, displayMonths);
     const lineOverrides = overrides[def.id];
     if (lineOverrides) {
       for (const m of displayMonths) {

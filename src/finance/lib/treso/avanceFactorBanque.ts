@@ -74,7 +74,9 @@ export function candidatsVirementFactor(
     const matchFactor = FACTOR_RE.test(lib);
     const matchClient =
       clientMots.length > 0 &&
-      clientMots.some((n) => libMots.some((m) => m.startsWith(n.slice(0, 5)) || n.startsWith(m.slice(0, 5))));
+      clientMots.some((n) =>
+        libMots.some((m) => m.startsWith(n.slice(0, 5)) || n.startsWith(m.slice(0, 5))),
+      );
     if (!matchFactor && !matchClient) continue;
     out.push({
       txId: tx.id,

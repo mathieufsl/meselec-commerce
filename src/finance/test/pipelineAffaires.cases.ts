@@ -240,10 +240,7 @@ export const tests = {
     };
     // Snapshot déjà en décembre avec du CA projeté pour p1 → caproj s'en charge.
     const emitted = pipelineAffairesAEmettre({
-      snapshot: snap(
-        [project({ caProjeteMoisHt: 5_000, resteAFacturerHt: 7_000 })],
-        "2026-12",
-      ),
+      snapshot: snap([project({ caProjeteMoisHt: 5_000, resteAFacturerHt: 7_000 })], "2026-12"),
       reglages,
       todayMonthKey: "2026-12",
     });

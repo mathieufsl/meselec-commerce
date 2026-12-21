@@ -18,7 +18,7 @@ const r = {
   affacturageFraisFixes: 0,
   affacturageLiberationJours: 30,
   affacturageVersement: "echeance" as const,
-  clientsAffactures: ["EDF"],
+  clientsAffactures: ["EDF"] as unknown as Record<string, boolean>,
 };
 
 function inv(partial: Partial<ClientInvoice> & Pick<ClientInvoice, "id">): ClientInvoice {
@@ -68,7 +68,9 @@ export const tests = {
       clientInvoiceOverrides: { "edf-1": { avanceFactorRecue: true, modeEncaissement: "factor" } },
     });
     const avances = flux.filter((f) => f.categorie === "affacturage");
-    const liberations = flux.filter((f) => f.id.endsWith(":gar") || /libération retenue/i.test(f.libelle));
+    const liberations = flux.filter(
+      (f) => f.id.endsWith(":gar") || /libération retenue/i.test(f.libelle),
+    );
     assert.equal(avances.length, 0, "aucune avance prévue");
     assert.equal(liberations.length, 1, "une libération");
     procheDe(liberations[0]!.montant, 10_661.58 * 0.2, "montant retenue");

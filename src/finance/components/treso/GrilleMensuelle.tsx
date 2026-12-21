@@ -2,7 +2,13 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { addMonthsIso, fmtMois, monthEndIso, monthStartIso, isoToUtc } from "@/finance/lib/treso/dates";
+import {
+  addMonthsIso,
+  fmtMois,
+  monthEndIso,
+  monthStartIso,
+  isoToUtc,
+} from "@/finance/lib/treso/dates";
 import type { FluxCategorie, FluxSens, TresoFlux } from "@/finance/lib/treso/types";
 import type { TresoTimeline } from "@/finance/lib/treso/engine";
 import { euroK } from "@/finance/components/treso/Flottaison";
@@ -604,7 +610,11 @@ export function GrilleMensuelle({
                       {row.libelle}
                     </td>
                     {months.map((m) => (
-                      <td key={m.key} colSpan={2} className="border-l border-border/40 bg-muted/60" />
+                      <td
+                        key={m.key}
+                        colSpan={2}
+                        className="border-l border-border/40 bg-muted/60"
+                      />
                     ))}
                     <td colSpan={2} className="border-l border-border/40 bg-muted/60" />
                   </tr>
@@ -727,8 +737,8 @@ export function GrilleMensuelle({
       </div>
       <p className="text-[10px] text-muted-foreground">
         Flux rattachés : {assignedIds.size}/{flux.length}. Case{" "}
-        <span className="font-semibold text-sky-700">F</span> vide = prévoir une dépense ; F
-        remplie = détail. Scroll vertical = mois collés ; scroll horizontal = libellé collé.
+        <span className="font-semibold text-sky-700">F</span> vide = prévoir une dépense ; F remplie
+        = détail. Scroll vertical = mois collés ; scroll horizontal = libellé collé.
       </p>
     </div>
   );
@@ -756,16 +766,17 @@ function FrBadge({ kind }: { kind: "F" | "R" }) {
 function FragmentHeader({ stickyTopClass }: { stickyTopClass: string }) {
   return (
     <>
-      <th className={cn(stickyTopClass, "w-14 border-l border-sky-900/40 bg-sky-700")} title="Prévu">
-        F
-        <span className="mt-0.5 block text-[8px] font-semibold uppercase opacity-90">Prévu</span>
+      <th
+        className={cn(stickyTopClass, "w-14 border-l border-sky-900/40 bg-sky-700")}
+        title="Prévu"
+      >
+        F<span className="mt-0.5 block text-[8px] font-semibold uppercase opacity-90">Prévu</span>
       </th>
       <th
         className={cn(stickyTopClass, "w-14 border-l border-emerald-900/30 bg-emerald-700")}
         title="Réalisé"
       >
-        R
-        <span className="mt-0.5 block text-[8px] font-semibold uppercase opacity-90">Réel</span>
+        R<span className="mt-0.5 block text-[8px] font-semibold uppercase opacity-90">Réel</span>
       </th>
     </>
   );

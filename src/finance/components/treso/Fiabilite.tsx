@@ -3,7 +3,12 @@ import { AlertTriangle, CheckCircle2, ChevronDown, Plus, RefreshCw, XCircle } fr
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { euroK } from "@/finance/components/treso/Flottaison";
 import { usePennylaneSyncWithProgress } from "@/finance/hooks/usePennylaneSyncWithProgress";
-import type { AjoutFlux, Controle, NiveauControle, RapportFiabilite } from "@/finance/lib/treso/fiabilite";
+import type {
+  AjoutFlux,
+  Controle,
+  NiveauControle,
+  RapportFiabilite,
+} from "@/finance/lib/treso/fiabilite";
 import { cn } from "@/lib/utils";
 
 const PASTILLE: Record<NiveauControle, string> = {
@@ -37,7 +42,7 @@ export function VoyantFiabilite({
       )}
     >
       <span className={cn("h-2 w-2 rounded-full", PASTILLE[rapport.niveau])} />
-      {compact ? (n ? <span className="font-semibold tabular-nums">{n}</span> : null) : label}
+      {compact ? n ? <span className="font-semibold tabular-nums">{n}</span> : null : label}
     </button>
   );
 }

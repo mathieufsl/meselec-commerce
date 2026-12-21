@@ -46,8 +46,19 @@ const NAV: Array<{
   exact?: boolean;
   module: CommerceModule;
 }> = [
-  { to: "/commerce", label: "Vue d'ensemble", icon: LayoutDashboard, exact: true, module: "dashboard" },
-  { to: "/commerce/appels-offres", label: "Appels d'offres", icon: Briefcase, module: "appels_offres" },
+  {
+    to: "/commerce",
+    label: "Vue d'ensemble",
+    icon: LayoutDashboard,
+    exact: true,
+    module: "dashboard",
+  },
+  {
+    to: "/commerce/appels-offres",
+    label: "Appels d'offres",
+    icon: Briefcase,
+    module: "appels_offres",
+  },
   { to: "/commerce/ce", label: "Croissance externe", icon: TrendingUp, module: "ce" },
   { to: "/commerce/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
   { to: "/commerce/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },
@@ -315,7 +326,13 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
     danger?: boolean;
   }> = [
     ...(hasFinance
-      ? [{ label: "Module Finance", icon: Wallet, onClick: () => void navigate({ to: "/finance" }) }]
+      ? [
+          {
+            label: "Module Finance",
+            icon: Wallet,
+            onClick: () => void navigate({ to: "/finance" }),
+          },
+        ]
       : []),
     { label: "Mon profil", icon: User, onClick: () => void navigate({ to: "/profil" }) },
     {

@@ -38,9 +38,7 @@ export function resumeCaProjete(
   if (!projects.length) return null;
   const caProjeteMoisHt = round2(projects.reduce((s, p) => s + p.caProjeteMoisHt, 0));
   const caRealiseMoisHt = round2(projects.reduce((s, p) => s + p.caRealiseMoisHt, 0));
-  const resteAFacturerHt = round2(
-    projects.reduce((s, p) => s + (p.resteAFacturerHt ?? 0), 0),
-  );
+  const resteAFacturerHt = round2(projects.reduce((s, p) => s + (p.resteAFacturerHt ?? 0), 0));
   const caSigneHt = round2(projects.reduce((s, p) => s + (p.caSigneHt ?? 0), 0));
   return {
     monthKey: snapshot.monthKey,
@@ -102,9 +100,7 @@ function normToken(s: string): string {
 }
 
 /** Codes affaire type 103AXI045 extraits de l'id / libellé Suivi. */
-export function codesAffaireProjet(
-  project: Pick<ProjectPilotageRow, "id" | "label">,
-): string[] {
+export function codesAffaireProjet(project: Pick<ProjectPilotageRow, "id" | "label">): string[] {
   const raw = `${project.id} ${project.label}`.toUpperCase();
   const found = raw.match(/\b\d{2,3}[A-Z]{2,4}\d{2,3}\b/g) ?? [];
   const out = new Set<string>();
@@ -130,7 +126,7 @@ function htFacture(inv: ClientInvoice): number {
 
 function blobFacture(inv: ClientInvoice): string {
   return normToken(
-    [inv.chantierCode, inv.chantier, inv.label, inv.number, inv.client].filter(Boolean).join(" "),
+    [inv.chantierCode, inv.chantier, inv.number, inv.client].filter(Boolean).join(" "),
   );
 }
 
@@ -248,10 +244,7 @@ export function paramCaProjete(
   return reglages.caProjeteParams?.[projectId];
 }
 
-function clientAffactureSiDeclare(
-  name: string,
-  reglages: TresoReglages,
-): boolean | null {
+function clientAffactureSiDeclare(name: string, reglages: TresoReglages): boolean | null {
   const n = name.trim();
   if (!n) return null;
   const direct = reglages.clientsAffactures[n];

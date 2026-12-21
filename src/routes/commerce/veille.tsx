@@ -1650,7 +1650,8 @@ function VeillePage() {
           toast.success("Envoyée dans les appels d'offres", {
             action: {
               label: "Ouvrir l'AO",
-              onClick: () => void navigate({ to: "/commerce/appels-offres/$aoId", params: { aoId } }),
+              onClick: () =>
+                void navigate({ to: "/commerce/appels-offres/$aoId", params: { aoId } }),
             },
           }),
         onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Échec de l'import"),
@@ -1724,7 +1725,8 @@ function VeillePage() {
     },
     requalifier,
     ouvrirAo: (a) => {
-      if (a.ao_id) void navigate({ to: "/commerce/appels-offres/$aoId", params: { aoId: a.ao_id } });
+      if (a.ao_id)
+        void navigate({ to: "/commerce/appels-offres/$aoId", params: { aoId: a.ao_id } });
     },
   };
 

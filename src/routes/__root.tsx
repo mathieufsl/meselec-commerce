@@ -95,7 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "RMS" },
       {
         name: "description",
-        content: "Pilotage RMS — commerce (AO, BPU/DPGF, prospection) et finance (trésorerie, analyses)",
+        content:
+          "Pilotage RMS — commerce (AO, BPU/DPGF, prospection) et finance (trésorerie, analyses)",
       },
       { name: "author", content: "MESELEC" },
       { name: "apple-mobile-web-app-capable", content: "yes" },

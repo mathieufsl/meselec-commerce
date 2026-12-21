@@ -106,7 +106,7 @@ export function applyPatternStatuses(
   const confirmed = store.confirmedPatternIds ?? [];
   const ignored = store.ignoredPatternIds ?? [];
   return patterns
-    .map((p) => ({
+    .map((p): DetectedPattern => ({
       ...p,
       status: ignored.includes(p.id)
         ? "ignored"

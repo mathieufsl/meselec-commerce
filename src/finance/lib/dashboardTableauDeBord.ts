@@ -95,8 +95,7 @@ function sumTbPrefix(
   prefix: string | ((n: string) => boolean),
 ): number {
   let total = 0;
-  const match =
-    typeof prefix === "string" ? (n: string) => n.startsWith(prefix) : prefix;
+  const match = typeof prefix === "string" ? (n: string) => n.startsWith(prefix) : prefix;
   for (const month of months) {
     for (const row of store.trialBalanceRowsByMonth[month] ?? []) {
       const n = accountNumberForMapping(row);
@@ -107,7 +106,10 @@ function sumTbPrefix(
   return total;
 }
 
-function buildSortiesFromTb(store: DafStore, months: string[]): { sorties: SortieRow[]; total: number } {
+function buildSortiesFromTb(
+  store: DafStore,
+  months: string[],
+): { sorties: SortieRow[]; total: number } {
   const buckets: Array<{ id: string; label: string; test: (n: string) => boolean }> = [
     { id: "64", label: "Masse salariale", test: (n) => n.startsWith("64") },
     { id: "62", label: "Autres services ext. Cl.62", test: (n) => n.startsWith("62") },
@@ -269,11 +271,7 @@ export function buildTableauDeBordFromPennylane(store: DafStore): TableauDeBord 
   const budgetMasse = plannedYtd("struct_personnel");
   const budgetResultat = plannedYtd("resultat_avant_is");
   const reelResultat = caYtd - chargesKpi;
-  const row = (
-    indicateur: string,
-    reel: number,
-    budget: number | null,
-  ): ReelVsBudgetRow => ({
+  const row = (indicateur: string, reel: number, budget: number | null): ReelVsBudgetRow => ({
     indicateur,
     reel,
     budget,

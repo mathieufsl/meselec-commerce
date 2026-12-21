@@ -177,7 +177,10 @@ export function HomeCockpit({
         <section>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Alertes ({topActions.length})</h2>
-            <Link to="/finance/situation" className="text-[11px] text-muted-foreground hover:underline">
+            <Link
+              to="/finance/situation"
+              className="text-[11px] text-muted-foreground hover:underline"
+            >
               Situation
             </Link>
           </div>
@@ -210,7 +213,10 @@ export function HomeCockpit({
             <div className="rounded-xl border border-border/60 bg-card px-3 py-3">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="text-sm font-semibold">Top CA</h2>
-                <Link to="/finance/chantiers" className="text-[11px] text-muted-foreground hover:underline">
+                <Link
+                  to="/finance/chantiers"
+                  className="text-[11px] text-muted-foreground hover:underline"
+                >
                   Chantiers
                 </Link>
               </div>

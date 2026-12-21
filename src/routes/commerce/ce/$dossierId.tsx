@@ -141,9 +141,7 @@ function CeDetailPage() {
         )
       }
     >
-      {msg ? (
-        <p className="mb-3 rounded-md border bg-muted/40 px-3 py-2 text-sm">{msg}</p>
-      ) : null}
+      {msg ? <p className="mb-3 rounded-md border bg-muted/40 px-3 py-2 text-sm">{msg}</p> : null}
 
       <div className="min-w-0 flex-1 space-y-6 pb-4 lg:space-y-8 lg:pb-12">
         <Panel title="Identification" bodyClassName="space-y-4">
@@ -158,10 +156,7 @@ function CeDetailPage() {
               />
             </Field>
             <Field label="Activité">
-              <Input
-                value={form.activite}
-                onChange={(e) => patch({ activite: e.target.value })}
-              />
+              <Input value={form.activite} onChange={(e) => patch({ activite: e.target.value })} />
             </Field>
             <Field label="Lieu">
               <Input value={form.lieu} onChange={(e) => patch({ lieu: e.target.value })} />
@@ -214,10 +209,7 @@ function CeDetailPage() {
         <Panel title="Chiffres clés" bodyClassName="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field label="CA estimé (€)">
-              <CeMoneyInput
-                value={form.ca_estime}
-                onChange={(v) => patch({ ca_estime: v })}
-              />
+              <CeMoneyInput value={form.ca_estime} onChange={(v) => patch({ ca_estime: v })} />
             </Field>
             <Field label="EBITDA estimé (€)">
               <CeMoneyInput

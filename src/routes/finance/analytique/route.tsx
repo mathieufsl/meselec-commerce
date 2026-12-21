@@ -10,7 +10,10 @@ import {
 
 export const Route = createFileRoute("/finance/analytique")({
   beforeLoad: ({ location }) => {
-    if (location.pathname === "/finance/analytique" || location.pathname === "/finance/analytique/") {
+    if (
+      location.pathname === "/finance/analytique" ||
+      location.pathname === "/finance/analytique/"
+    ) {
       throw redirect({ to: ANALYTIQUE_DEFAULT_HREF });
     }
   },

@@ -127,7 +127,9 @@ export function ProchainsFlux({
             return (
               <li key={j.date} className={cn("px-3", mobile ? "py-2.5" : "py-1.5")}>
                 <div className="flex items-baseline gap-2 text-xs">
-                  <span className={cn("font-semibold", mobile && "text-sm")}>{fmtJour(j.date)}</span>
+                  <span className={cn("font-semibold", mobile && "text-sm")}>
+                    {fmtJour(j.date)}
+                  </span>
                   <span className="ml-auto text-muted-foreground">solde le soir</span>
                   {j.solde != null ? (
                     <span

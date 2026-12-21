@@ -38,10 +38,7 @@ function CatalogueDetailPage() {
   const selectable = filtered.filter(isBpuLigneSelectable);
 
   return (
-    <AppShell
-      title={catalogue?.nom ?? "Catalogue"}
-      back={{ to: "/commerce/catalogues" }}
-    >
+    <AppShell title={catalogue?.nom ?? "Catalogue"} back={{ to: "/commerce/catalogues" }}>
       <Input
         placeholder="Rechercher une ligne…"
         value={q}

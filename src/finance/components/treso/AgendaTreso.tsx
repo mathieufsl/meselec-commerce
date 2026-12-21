@@ -24,7 +24,14 @@ import {
 
 type Periode = "semaine" | "quinzaine" | "mois";
 
-const PERIODES: Array<{ id: Periode; label: string; labelCourt: string; jours: number; lignes: number; h: string }> = [
+const PERIODES: Array<{
+  id: Periode;
+  label: string;
+  labelCourt: string;
+  jours: number;
+  lignes: number;
+  h: string;
+}> = [
   { id: "semaine", label: "1 semaine", labelCourt: "7 j", jours: 7, lignes: 9, h: "min-h-60" },
   { id: "quinzaine", label: "15 jours", labelCourt: "15 j", jours: 14, lignes: 4, h: "min-h-28" },
   { id: "mois", label: "1 mois", labelCourt: "Mois", jours: 0, lignes: 2, h: "min-h-20" },
@@ -107,7 +114,10 @@ function LignesJour({
               weekEnd && "flex-wrap",
             )}
           >
-            <span className="h-2 w-2 shrink-0 rounded-full md:h-1.5 md:w-1.5" style={{ background: cat?.color }} />
+            <span
+              className="h-2 w-2 shrink-0 rounded-full md:h-1.5 md:w-1.5"
+              style={{ background: cat?.color }}
+            />
             <span
               className={cn(
                 "min-w-0 flex-1",
@@ -311,7 +321,9 @@ export function AgendaTreso({
                 active && "bg-primary/10 ring-2 ring-inset ring-primary",
               )}
             >
-              <span className="block text-[11px] text-muted-foreground">{libelleSemaine(lundi)}</span>
+              <span className="block text-[11px] text-muted-foreground">
+                {libelleSemaine(lundi)}
+              </span>
               <span
                 className={cn(
                   "block whitespace-nowrap text-xs font-semibold tabular-nums",
@@ -468,9 +480,7 @@ export function AgendaTreso({
                 )}
               >
                 Autres
-                {categoriesMobile.autres.length > 0
-                  ? ` (${categoriesMobile.autres.length})`
-                  : ""}
+                {categoriesMobile.autres.length > 0 ? ` (${categoriesMobile.autres.length})` : ""}
               </button>
             ) : null}
           </div>
@@ -525,7 +535,9 @@ export function AgendaTreso({
                     <span
                       className={cn(
                         "rounded-md px-2 py-1 text-sm font-semibold tabular-nums",
-                        aujourdhui ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                        aujourdhui
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground",
                       )}
                     >
                       {fmtJourCourt(d)}
@@ -534,7 +546,11 @@ export function AgendaTreso({
                       <span
                         className={cn(
                           "text-sm font-semibold tabular-nums",
-                          net > 0 ? "text-success" : net < 0 ? "text-error" : "text-muted-foreground",
+                          net > 0
+                            ? "text-success"
+                            : net < 0
+                              ? "text-error"
+                              : "text-muted-foreground",
                         )}
                       >
                         {net > 0 ? "+" : net < 0 ? "−" : ""}
@@ -557,12 +573,7 @@ export function AgendaTreso({
                 </span>
                 {lignes.length ? (
                   <span className="flex flex-col gap-1">
-                    <LignesJour
-                      lignes={lignes}
-                      max={5}
-                      onCategorie={onCategorie}
-                      date={d}
-                    />
+                    <LignesJour lignes={lignes} max={5} onCategorie={onCategorie} date={d} />
                   </span>
                 ) : null}
               </button>

@@ -1,13 +1,7 @@
 /** Modules et rôles ACL commerce (alignés RLS). */
 
 export type CommerceModule =
-  | "dashboard"
-  | "appels_offres"
-  | "ce"
-  | "catalogues"
-  | "fournisseurs"
-  | "prospection"
-  | "admin";
+  "dashboard" | "appels_offres" | "ce" | "catalogues" | "fournisseurs" | "prospection" | "admin";
 
 export type CommerceModuleRole = "rien" | "viewer" | "editor";
 

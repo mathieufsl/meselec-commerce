@@ -131,8 +131,7 @@ export function FluxTable({
 
   const cats = draft.sens === "entree" ? CATEGORIES_ENTREE : CATEGORIES_SORTIE;
   const multiSociete = societes.length > 1;
-  const stickyAmt =
-    "sticky right-0 z-[1] bg-card shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.12)]";
+  const stickyAmt = "sticky right-0 z-[1] bg-card shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.12)]";
 
   return (
     <div className="space-y-2">
@@ -302,7 +301,11 @@ export function FluxTable({
               </td>
             </tr>
             {rows.slice(0, limit).map((f) => (
-              <tr key={f.id} className="group cursor-pointer hover:bg-muted/40" onClick={() => onOpen(f)}>
+              <tr
+                key={f.id}
+                className="group cursor-pointer hover:bg-muted/40"
+                onClick={() => onOpen(f)}
+              >
                 <td className="px-2 py-1.5 tabular-nums">
                   {fmtJourCourt(f.date)}
                   {f.date !== f.dateOrigine ? (

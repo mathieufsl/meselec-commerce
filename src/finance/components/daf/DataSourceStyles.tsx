@@ -6,10 +6,7 @@ export function PennylaneBadge({ className }: { className?: string }) {
   return (
     <Badge
       variant="secondary"
-      className={cn(
-        "border border-info/30 bg-info-subtle font-normal text-info",
-        className,
-      )}
+      className={cn("border border-info/30 bg-info-subtle font-normal text-info", className)}
     >
       Sync Pennylane
     </Badge>
@@ -27,12 +24,7 @@ export function SyncedDataBox({
   showBadge?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-xl border border-info/20 bg-info-subtle/40 p-3",
-        className,
-      )}
-    >
+    <div className={cn("rounded-xl border border-info/20 bg-info-subtle/40 p-3", className)}>
       {showBadge ? (
         <div className="mb-2">
           <PennylaneBadge />

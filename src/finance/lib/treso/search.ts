@@ -10,7 +10,10 @@ import {
 } from "@/finance/lib/supplierInvoiceState";
 import { fluxIdCaProjete, resumeCaProjete } from "@/finance/lib/treso/caProjete";
 import { addDaysIso, diffDays, isValidIso } from "@/finance/lib/treso/dates";
-import { etatPaiementsFournisseurs, type ReglementFacture } from "@/finance/lib/treso/paiementsPrepares";
+import {
+  etatPaiementsFournisseurs,
+  type ReglementFacture,
+} from "@/finance/lib/treso/paiementsPrepares";
 import {
   CATEGORY_BY_ID,
   type FluxSens,
@@ -19,13 +22,7 @@ import {
 } from "@/finance/lib/treso/types";
 
 export type RechercheType =
-  | "client"
-  | "fournisseur"
-  | "salarie"
-  | "banque"
-  | "manuel"
-  | "prevision"
-  | "chantier";
+  "client" | "fournisseur" | "salarie" | "banque" | "manuel" | "prevision" | "chantier";
 
 export const RECHERCHE_TYPES: Array<{ id: RechercheType; label: string }> = [
   { id: "client", label: "Clients" },

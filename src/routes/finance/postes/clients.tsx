@@ -34,11 +34,9 @@ export const Route = createFileRoute("/finance/postes/clients")({
     if (ISO_DAY.test(dueFrom)) out.dueFrom = dueFrom;
     const dueTo = typeof search["dueTo"] === "string" ? search["dueTo"].trim() : "";
     if (ISO_DAY.test(dueTo)) out.dueTo = dueTo;
-    const issuedFrom =
-      typeof search["issuedFrom"] === "string" ? search["issuedFrom"].trim() : "";
+    const issuedFrom = typeof search["issuedFrom"] === "string" ? search["issuedFrom"].trim() : "";
     if (ISO_DAY.test(issuedFrom)) out.issuedFrom = issuedFrom;
-    const issuedTo =
-      typeof search["issuedTo"] === "string" ? search["issuedTo"].trim() : "";
+    const issuedTo = typeof search["issuedTo"] === "string" ? search["issuedTo"].trim() : "";
     if (ISO_DAY.test(issuedTo)) out.issuedTo = issuedTo;
     const encFrom = typeof search["encFrom"] === "string" ? search["encFrom"].trim() : "";
     if (ISO_DAY.test(encFrom)) out.encFrom = encFrom;

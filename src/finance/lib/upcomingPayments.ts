@@ -23,7 +23,7 @@ export type UpcomingPayment = {
   dueDate: string;
   nature: UpcomingPaymentNature;
   source: "erp" | "manual" | "pattern" | "override";
-  note?: string;
+  note?: string | undefined;
 };
 
 export type CashPassVerdict = {

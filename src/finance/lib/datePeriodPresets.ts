@@ -33,10 +33,7 @@ function shiftYearMonth(ym: string, years: number): string {
 }
 
 /** Plage jour ISO pour un exercice YYYY-MM → YYYY-MM. */
-export function fiscalYearDayRange(
-  startYm: string,
-  endYm: string,
-): DatePeriodRange | null {
+export function fiscalYearDayRange(startYm: string, endYm: string): DatePeriodRange | null {
   if (!YM.test(startYm) || !YM.test(endYm) || startYm > endYm) return null;
   return {
     from: monthStartIso(`${startYm}-01`),
@@ -51,8 +48,7 @@ export function resolveFiscalYearRange(
 ): DatePeriodRange {
   const start = settings?.fiscalYearStart?.trim();
   const end = settings?.fiscalYearEnd?.trim();
-  const configured =
-    start && end ? fiscalYearDayRange(start, end) : null;
+  const configured = start && end ? fiscalYearDayRange(start, end) : null;
   if (configured) {
     if (which === "courant") return configured;
     return {
@@ -81,13 +77,10 @@ export function formatPeriodLabel(from: string, to: string): string {
 type PresetDef = {
   id: Exclude<DatePeriodPresetId, "personnalisee">;
   label: string;
-  subLabel?: (ctx: {
-    today: string;
-    settings?: FiscalYearBounds | null;
-  }) => string;
+  subLabel?: (ctx: { today: string; settings?: FiscalYearBounds | null | undefined }) => string;
   range: (ctx: {
     today: string;
-    settings?: FiscalYearBounds | null;
+    settings?: FiscalYearBounds | null | undefined;
   }) => DatePeriodRange;
 };
 

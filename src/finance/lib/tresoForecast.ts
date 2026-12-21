@@ -3,7 +3,10 @@ import type { ClientInvoice, DafStore } from "@/finance/lib/dafTypes";
 import { getPnlBudgetMonths } from "@/finance/data/pnlTemplate";
 import { addMonthsKey, currentMonthKey, monthKeysFrom } from "@/finance/lib/format";
 import { buildPnLReport, monthTotalThrough, ytdThroughMonth } from "@/finance/lib/pnlEngine";
-import { mergeSocialIntoStoreOverrides, socialDisbursementsForMonth } from "@/finance/lib/socialEngine";
+import {
+  mergeSocialIntoStoreOverrides,
+  socialDisbursementsForMonth,
+} from "@/finance/lib/socialEngine";
 import { buildSupplierSchedule } from "@/finance/lib/supplierSchedule";
 
 export type TresoMonthRow = {

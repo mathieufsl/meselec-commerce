@@ -31,6 +31,8 @@ import { DafProfileMenu } from "@/finance/components/daf/DafProfileMenu";
 import { CompanySwitcher } from "@/finance/components/daf/CompanySwitcher";
 import { ModuleReadOnlyBanner } from "@/finance/components/daf/ModuleAccess";
 import { MeselecAppLogoSwitcher } from "@/components/MeselecAppLogoSwitcher";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/hooks/useAppAccess";
 import { SetupProgressBar } from "@/finance/components/daf/SetupProgress";
 import { useDailyPennylaneSync } from "@/finance/hooks/useDailyPennylaneSync";
 import { useDafPermissions } from "@/finance/hooks/useDafPermissions";
@@ -57,7 +59,7 @@ import {
 const SIDEBAR_COLLAPSED_KEY = "meselec-finance-sidebar-collapsed";
 
 const NAV: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }> = [
-  { to: "/", label: "Accueil", icon: LayoutDashboard, exact: true },
+  { to: "/finance", label: "Accueil", icon: LayoutDashboard, exact: true },
   { to: "/finance/tresorerie", label: "Gestion tréso", icon: Waves },
   { to: "/finance/chantiers", label: "Chantiers", icon: HardHat },
   { to: "/finance/reglages", label: "Réglages", icon: Settings },
@@ -81,7 +83,7 @@ function isAnalysesMenuPath(pathname: string): boolean {
 
 /** Raccourcis pouce : les 5 pages du quotidien. Le ☰ couvre le reste. */
 const MOBILE_NAV: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }> = [
-  { to: "/", label: "Accueil", icon: LayoutDashboard, exact: true },
+  { to: "/finance", label: "Accueil", icon: LayoutDashboard, exact: true },
   { to: "/finance/tresorerie", label: "Tréso", icon: Waves },
   { to: "/finance/chantiers", label: "Chantiers", icon: HardHat },
   { to: POSTES_DEFAULT_HREF, label: "Factures", icon: Wallet },
@@ -244,13 +246,32 @@ function DafBreadcrumb({ pathname }: { pathname: string }) {
   );
 }
 
+/** Bascule clair/sombre persistée (thème commun à toute l'appli). */
+function useToggleTheme() {
+  const { resolvedTheme, setTheme } = useTheme();
+  return () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
+}
+
 function MobileNavSheet({ pathname }: { pathname: string }) {
+  const toggleTheme = useToggleTheme();
+  const { hasCommerce } = useAppAccess();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { canRead } = useDafPermissions();
 
   // Pas de Accueil / Tréso / Chantiers ici : déjà dans la barre du bas.
   const groups: Array<{ title: string; items: Array<{ to: string; label: string }> }> = [
+    ...(hasCommerce
+      ? [
+          {
+            title: "Modules",
+            items: [
+              { to: "/", label: "Accueil RMS" },
+              { to: "/commerce", label: "Commerce" },
+            ],
+          },
+        ]
+      : []),
     ...(canRead("postes")
       ? [
           {
@@ -302,7 +323,10 @@ function MobileNavSheet({ pathname }: { pathname: string }) {
               </p>
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
-                  const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+                  const active =
+                    item.to === "/finance"
+                      ? pathname === "/finance" || pathname === "/finance/"
+                      : pathname.startsWith(item.to);
                   return (
                     <li key={item.to}>
                       <Link
@@ -325,11 +349,7 @@ function MobileNavSheet({ pathname }: { pathname: string }) {
           ))}
 
           <div className="flex gap-2 border-t border-border/60 pt-4">
-            <Button
-              variant="outline"
-              className="h-11 flex-1"
-              onClick={() => document.documentElement.classList.toggle("dark")}
-            >
+            <Button variant="outline" className="h-11 flex-1" onClick={toggleTheme}>
               <Sun className="mr-2 h-4 w-4" /> Thème
             </Button>
             <Button
@@ -372,6 +392,7 @@ export function AppShell({
   const [analytiqueOpen, setAnalytiqueOpen] = useState(() => isAnalysesMenuPath(pathname));
   const store = useDafStore();
   const { canRead } = useDafPermissions();
+  const toggleTheme = useToggleTheme();
   useDailyPennylaneSync();
 
   const showModule = (module: DafModuleId | null) => (module ? canRead(module) : true);
@@ -487,7 +508,9 @@ export function AppShell({
                         icon={item.icon}
                         active={active}
                         collapsed={collapsed}
-                        badge={item.to === "/" && situationBadge > 0 ? situationBadge : undefined}
+                        badge={
+                          item.to === "/finance" && situationBadge > 0 ? situationBadge : undefined
+                        }
                       />
                     );
                   })}
@@ -530,8 +553,10 @@ export function AppShell({
                           label={item.label}
                           active={
                             item.to === "/finance/situation"
-                              ? pathname === "/finance/situation" || pathname.startsWith("/finance/situation/")
-                              : pathname === "/finance/forecast" || pathname.startsWith("/finance/forecast/")
+                              ? pathname === "/finance/situation" ||
+                                pathname.startsWith("/finance/situation/")
+                              : pathname === "/finance/forecast" ||
+                                pathname.startsWith("/finance/forecast/")
                           }
                         />
                       ))}
@@ -578,7 +603,7 @@ export function AppShell({
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7 text-white/80 hover:bg-white/10 hover:text-white"
-                          onClick={() => document.documentElement.classList.toggle("dark")}
+                          onClick={toggleTheme}
                         >
                           <Sun className="h-3.5 w-3.5" strokeWidth={2.6} />
                         </Button>
@@ -645,7 +670,9 @@ export function AppShell({
                     <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                       Banque
                       {banqueHint.stale ? (
-                        <span className="ml-1 font-normal normal-case text-warning">· à jour ?</span>
+                        <span className="ml-1 font-normal normal-case text-warning">
+                          · à jour ?
+                        </span>
                       ) : null}
                     </p>
                     <p
@@ -667,7 +694,9 @@ export function AppShell({
                       </h1>
                     </div>
                   ) : null}
-                  <CompanySwitcher className={cn("min-w-0", headerSlot ? "flex-1 justify-center" : "shrink-0")} />
+                  <CompanySwitcher
+                    className={cn("min-w-0", headerSlot ? "flex-1 justify-center" : "shrink-0")}
+                  />
                 </div>
                 {actions ? (
                   <div className="scrollbar-none -mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-0.5 [&>*]:shrink-0">
@@ -679,7 +708,10 @@ export function AppShell({
               {/* Desktop : une seule ligne utile */}
               <div className="mx-auto hidden w-full max-w-[1920px] items-center gap-4 lg:flex">
                 {headerSlot ? (
-                  <div id="daf-header-slot" className="relative flex min-w-0 flex-1 items-center overflow-visible" />
+                  <div
+                    id="daf-header-slot"
+                    className="relative flex min-w-0 flex-1 items-center overflow-visible"
+                  />
                 ) : (
                   <div className="min-w-0 flex-1">
                     <DafBreadcrumb pathname={pathname} />
@@ -706,10 +738,7 @@ export function AppShell({
                   )}
                   {actions}
                   <CompanySwitcher compact={headerSlot} />
-                  <DafProfileMenu
-                    className="shrink-0"
-                    {...(headerSlot ? { compact: true } : {})}
-                  />
+                  <DafProfileMenu className="shrink-0" {...(headerSlot ? { compact: true } : {})} />
                 </div>
               </div>
             </header>
@@ -785,9 +814,9 @@ export function Panel({
   title: string;
   children: React.ReactNode;
   actions?: React.ReactNode;
-  className?: string;
-  bodyClassName?: string;
-  description?: string;
+  className?: string | undefined;
+  bodyClassName?: string | undefined;
+  description?: string | undefined;
 }) {
   return (
     <section
@@ -816,7 +845,7 @@ type KpiStripItem = {
   hint?: string | undefined;
   tone?: "default" | "good" | "bad" | "warn";
   /** Variation vs période précédente. format euro = affiche label seul (ex. ↑ +12 k€). */
-  trend?: { value: number; label: string; format?: "pct" | "euro" };
+  trend?: { value: number; label: string; format?: "pct" | "euro" } | undefined;
   /** Mini série (ex. 6 mois) affichée en sparkline. */
   sparkline?: number[];
   /** Lien cliquable (filtre / drill-down). */
@@ -997,7 +1026,7 @@ export function StickyTable({
   maxHeight = "min(70vh, 720px)",
 }: {
   children: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
   maxHeight?: string | number;
 }) {
   return (

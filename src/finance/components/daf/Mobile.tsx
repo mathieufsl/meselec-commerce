@@ -120,7 +120,9 @@ export function RecordCardList({
   empty?: string;
   className?: string;
 }) {
-  const hasChildren = Array.isArray(children) ? children.flat().filter(Boolean).length > 0 : !!children;
+  const hasChildren = Array.isArray(children)
+    ? children.flat().filter(Boolean).length > 0
+    : !!children;
   if (!hasChildren) {
     return (
       <p className="rounded-xl border border-dashed border-border/70 px-3 py-6 text-center text-xs text-muted-foreground">

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   DEFAULT_SOCIETE_ID,
   getSocieteById,
@@ -82,9 +90,7 @@ function setIds(next: string[]) {
     known[0]?.id ??
     DEFAULT_SOCIETE_ID;
   const normalized =
-    next.length === 0
-      ? [fallback]
-      : [...new Set(next)].filter((id) => knownIds.has(id));
+    next.length === 0 ? [fallback] : [...new Set(next)].filter((id) => knownIds.has(id));
   selectedIds = normalized.length > 0 ? normalized : [fallback];
   persist(selectedIds);
   emit();
@@ -128,24 +134,23 @@ export function CompanySelectionProvider({ children }: { children: ReactNode }) 
   const setSelectedSocieteIds = useCallback((ids: string[]) => setIds(ids), []);
 
   const toggleSociete = useCallback((id: string) => {
-    setIds(
-      selectedIds.includes(id)
-        ? selectedIds.filter((x) => x !== id)
-        : [...selectedIds, id],
-    );
+    setIds(selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id]);
   }, []);
 
   const selectSingle = useCallback((id: string) => setIds([id]), []);
   const selectAll = useCallback(
-    () => setIds(getSocietes().filter((s) => s.actif).map((s) => s.id)),
+    () =>
+      setIds(
+        getSocietes()
+          .filter((s) => s.actif)
+          .map((s) => s.id),
+      ),
     [],
   );
   const clearSelection = useCallback(() => setIds([DEFAULT_SOCIETE_ID]), []);
 
   const primarySociete =
-    getSocieteById(selectedSocieteIds[0]!) ??
-    societes.find((s) => s.actif) ??
-    societes[0]!;
+    getSocieteById(selectedSocieteIds[0]!) ?? societes.find((s) => s.actif) ?? societes[0]!;
 
   const value = useMemo<CompanySelectionContextValue>(
     () => ({
