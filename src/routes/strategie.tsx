@@ -1,6 +1,15 @@
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, CloudOff, ExternalLink, History, Loader2, Lock, Target } from "lucide-react";
+import {
+  CheckCircle2,
+  CloudOff,
+  ExternalLink,
+  FileDown,
+  History,
+  Loader2,
+  Lock,
+  Target,
+} from "lucide-react";
 import { AppShell } from "@/components/commerce/AppShell";
 import { CommerceAuthGate } from "@/components/commerce/CommerceAuthGate";
 import { Button } from "@/components/ui/button";
@@ -370,6 +379,25 @@ function StrategiePage() {
             <History className="mr-1.5 h-3.5 w-3.5" />
             Versions
           </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                aria-label="Exporter en PDF"
+                onClick={() =>
+                  iframeRef.current?.contentWindow?.postMessage(
+                    { source: "rms-app", type: "print" },
+                    window.location.origin,
+                  )
+                }
+              >
+                <FileDown className="h-3.5 w-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Exporter en PDF</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="outline" size="icon" className="h-8 w-8" asChild>

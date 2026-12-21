@@ -1,5 +1,6 @@
 /** Sections du modèle « Plan 2026-2032 » (ancres de public/strategie/plan-2026-2032.html). */
 export const STRAT_SECTIONS = [
+  { id: "s-syn", label: "Synthèse" },
   { id: "s-ind", label: "Indicateurs financiers" },
   { id: "s-exp", label: "Exploitation" },
   { id: "s-com", label: "Commerce" },
