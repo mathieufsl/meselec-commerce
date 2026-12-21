@@ -49,10 +49,10 @@ const KIND_LABEL: Record<StratPlanVersion["kind"], string> = {
 
 const KIND_CLASS: Record<StratPlanVersion["kind"], string> = {
   manual:
-    "border-[color:var(--color-primary-border)] bg-[color:var(--color-primary-subtle)] text-[color:var(--color-primary-active)] dark:text-emerald-300",
+    "border-[color:var(--color-primary-border)] bg-[color:var(--color-primary-subtle)] text-[color:var(--color-primary-active)] dark:text-[color:var(--color-primary)]",
   auto: "border-border bg-muted text-muted-foreground",
   restore:
-    "border-[color:var(--color-accent-subtle)] bg-[color:var(--color-accent-subtle)] text-orange-700 dark:text-orange-300",
+    "border-[color:var(--color-accent-subtle)] bg-[color:var(--color-accent-subtle)] text-cyan-800 dark:text-cyan-300",
 };
 
 const dateFmt = (d: Date) =>

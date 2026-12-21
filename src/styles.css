@@ -88,14 +88,14 @@
   --rms-info: #38b6ff;
   --rms-info-subtle: #e4f4ff;
 
-  /* Commerce — primaire vert + accent orange */
-  --color-primary: #04a957;
-  --color-primary-hover: #058d4b;
-  --color-primary-active: #067540;
-  --color-primary-subtle: #e6f6ee;
-  --color-primary-border: #a0debf;
-  --color-accent: #ff7a2e;
-  --color-accent-subtle: #fff2ea;
+  /* Charte RMS (couleurs du logo) — primaire bleu + accent cyan, commune à tous les modules */
+  --color-primary: #1b6fd6;
+  --color-primary-hover: #185eb3;
+  --color-primary-active: #154e94;
+  --color-primary-subtle: #e8f1fb;
+  --color-primary-border: #a8c8ef;
+  --color-accent: #00c4d6;
+  --color-accent-subtle: #e6f9fb;
 
   --shadow-sm: 0 1px 2px rgba(18, 23, 27, 0.06);
   --shadow-md: 0 4px 12px rgba(18, 23, 27, 0.08);
@@ -111,7 +111,7 @@
   --card-foreground: hsl(222 47% 11%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(222 47% 11%);
-  --primary: hsl(221 83% 53%);
+  --primary: var(--color-primary);
   --primary-foreground: #ffffff;
   --secondary: hsl(210 40% 96%);
   --secondary-foreground: hsl(222 47% 11%);
@@ -123,7 +123,7 @@
   --destructive-foreground: #ffffff;
   --border: hsl(214 32% 91%);
   --input: hsl(214 32% 91%);
-  --ring: hsl(221 83% 53%);
+  --ring: var(--color-primary);
 
   --chart-1: var(--color-primary);
   --chart-2: var(--color-accent);
@@ -184,9 +184,13 @@
   --rms-warning-subtle: hsl(38 45% 14%);
   --rms-info-subtle: hsl(205 45% 14%);
 
-  --color-primary-subtle: hsl(152 35% 16%);
-  --color-primary-border: hsl(152 30% 28%);
-  --color-accent-subtle: hsl(24 45% 16%);
+  --color-primary: #4a9ae8;
+  --color-primary-hover: #6bb0f0;
+  --color-primary-active: #1b6fd6;
+  --color-primary-subtle: rgba(27, 111, 214, 0.18);
+  --color-primary-border: rgba(27, 111, 214, 0.35);
+  --color-accent: #33d4e4;
+  --color-accent-subtle: rgba(0, 196, 214, 0.15);
 
   --background: hsl(0 0% 12%);
   --foreground: hsl(0 0% 98%);
@@ -194,7 +198,7 @@
   --card-foreground: hsl(0 0% 98%);
   --popover: hsl(0 0% 15%);
   --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(221 83% 53%);
+  --primary: #1b6fd6;
   --primary-foreground: #ffffff;
   --secondary: hsl(0 0% 19%);
   --secondary-foreground: hsl(0 0% 98%);
@@ -206,7 +210,7 @@
   --destructive-foreground: #ffffff;
   --border: hsl(0 0% 22%);
   --input: hsl(0 0% 22%);
-  --ring: hsl(221 83% 53%);
+  --ring: var(--color-primary);
 
   --sidebar: var(--color-bg);
   --sidebar-foreground: var(--color-text-secondary);
@@ -307,29 +311,6 @@
   --daf-sans: var(--font-sans);
   --daf-display: var(--font-sans);
   --daf-mono: var(--font-mono);
-}
-
-/* Identité Finance : primaire bleu + accent cyan, limitée au shell DAF. */
-.daf-shell {
-  --color-primary: #1b6fd6;
-  --color-primary-hover: #185eb3;
-  --color-primary-active: #154e94;
-  --color-primary-subtle: #e8f1fb;
-  --color-primary-border: #a8c8ef;
-  --color-accent: #00c4d6;
-  --color-accent-subtle: #e6f9fb;
-  --primary: var(--color-primary);
-  --ring: var(--color-primary);
-}
-
-.dark .daf-shell {
-  --color-primary: #4a9ae8;
-  --color-primary-hover: #6bb0f0;
-  --color-primary-active: #1b6fd6;
-  --color-primary-subtle: rgba(27, 111, 214, 0.18);
-  --color-primary-border: rgba(27, 111, 214, 0.35);
-  --color-accent: #33d4e4;
-  --color-accent-subtle: rgba(0, 196, 214, 0.15);
 }
 
 .daf-shell {

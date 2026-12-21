@@ -314,7 +314,7 @@ function StrategiePage() {
       <span
         className={cn(
           base,
-          "border-[color:var(--color-primary-border)] bg-[color:var(--color-primary-subtle)] text-[color:var(--color-primary-active)] dark:text-emerald-300",
+          "border-[color:var(--color-primary-border)] bg-[color:var(--color-primary-subtle)] text-[color:var(--color-primary-active)] dark:text-[color:var(--color-primary)]",
         )}
       >
         <CheckCircle2 className="h-3.5 w-3.5" />
