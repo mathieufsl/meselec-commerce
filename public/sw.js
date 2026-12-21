@@ -9,5 +9,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  event.respondWith(fetch(event.request));
+  const req = event.request;
+  // Les pages doivent toujours arriver fraîches du réseau : sans cela, l'iPhone
+  // garde l'ancienne page en mémoire et continue d'afficher une version périmée.
+  if (req.mode === "navigate") {
+    event.respondWith(fetch(req, { cache: "reload" }));
+    return;
+  }
+  event.respondWith(fetch(req));
 });
