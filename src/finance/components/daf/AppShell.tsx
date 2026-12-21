@@ -1,24 +1,20 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Wallet,
   BarChart3,
-  Settings,
   RotateCw,
   Sun,
   Menu,
-  ChevronDown,
-  PanelLeftClose,
-  PanelLeft,
   HardHat,
   Waves,
   type LucideIcon,
 } from "lucide-react";
+import { AppSidebar, sidebarOffsetClass, useSidebarCollapsed } from "@/components/AppSidebar";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   Sheet,
   SheetContent,
@@ -30,7 +26,6 @@ import {
 import { DafProfileMenu } from "@/finance/components/daf/DafProfileMenu";
 import { CompanySwitcher } from "@/finance/components/daf/CompanySwitcher";
 import { ModuleReadOnlyBanner } from "@/finance/components/daf/ModuleAccess";
-import { MeselecAppLogoSwitcher } from "@/components/MeselecAppLogoSwitcher";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/hooks/useAppAccess";
 import { SetupProgressBar } from "@/finance/components/daf/SetupProgress";
@@ -43,43 +38,18 @@ import { buildDafAlerts } from "@/finance/lib/morningBrief";
 import { anomalyBadgeCount } from "@/finance/lib/anomalyDetection";
 import { buildDafBreadcrumb } from "@/finance/lib/dafBreadcrumb";
 import { moduleForPath, type DafModuleId } from "@/finance/lib/dafModules";
-import {
-  isPostesPath,
-  POSTES_DEFAULT_HREF,
-  POSTES_SECTIONS,
-  postesSectionFromPath,
-} from "@/finance/lib/postesNav";
+import { isPostesPath, POSTES_DEFAULT_HREF, POSTES_SECTIONS } from "@/finance/lib/postesNav";
 import {
   ANALYTIQUE_DEFAULT_HREF,
   ANALYTIQUE_SECTIONS,
-  analytiqueSectionFromPath,
   isAnalytiquePath,
 } from "@/finance/lib/analytiqueNav";
-
-const SIDEBAR_COLLAPSED_KEY = "meselec-finance-sidebar-collapsed";
-
-const NAV: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }> = [
-  { to: "/finance", label: "Accueil", icon: LayoutDashboard, exact: true },
-  { to: "/finance/tresorerie", label: "Gestion tréso", icon: Waves },
-  { to: "/finance/chantiers", label: "Chantiers", icon: HardHat },
-  { to: "/finance/reglages", label: "Réglages", icon: Settings },
-];
 
 /** Entrées Analyses hors onglets analytique (P&L / TCD…). */
 const ANALYSES_EXTRA = [
   { to: "/finance/situation", label: "Situation" },
   { to: "/finance/forecast", label: "Prévisions" },
 ] as const;
-
-function isAnalysesMenuPath(pathname: string): boolean {
-  return (
-    isAnalytiquePath(pathname) ||
-    pathname === "/finance/situation" ||
-    pathname.startsWith("/finance/situation/") ||
-    pathname === "/finance/forecast" ||
-    pathname.startsWith("/finance/forecast/")
-  );
-}
 
 /** Raccourcis pouce : les 5 pages du quotidien. Le ☰ couvre le reste. */
 const MOBILE_NAV: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }> = [
@@ -89,134 +59,6 @@ const MOBILE_NAV: Array<{ to: string; label: string; icon: LucideIcon; exact?: b
   { to: POSTES_DEFAULT_HREF, label: "Factures", icon: Wallet },
   { to: ANALYTIQUE_DEFAULT_HREF, label: "Analyses", icon: BarChart3 },
 ];
-
-function sidebarLinkClass(active: boolean, collapsed: boolean) {
-  return cn(
-    "relative flex w-full items-center gap-2.5 rounded-lg text-sm font-medium transition-colors duration-150",
-    collapsed ? "h-9 w-9 justify-center px-0" : "h-9 px-2.5",
-    active
-      ? "bg-white/20 text-white shadow-sm before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-white"
-      : "text-white/85 hover:bg-white/15 hover:text-white",
-  );
-}
-
-function SidebarNavLink({
-  to,
-  label,
-  icon: Icon,
-  active,
-  collapsed,
-  badge,
-}: {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-  active: boolean;
-  collapsed: boolean;
-  badge?: number | undefined;
-}) {
-  const link = (
-    <Link
-      to={to}
-      aria-label={label}
-      aria-current={active ? "page" : undefined}
-      className={sidebarLinkClass(active, collapsed)}
-    >
-      <span className="relative">
-        <Icon className="h-4 w-4 shrink-0" strokeWidth={2.6} />
-        {badge ? (
-          <span className="absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-error px-0.5 text-[9px] font-bold text-white">
-            {badge > 9 ? "9+" : badge}
-          </span>
-        ) : null}
-      </span>
-      {!collapsed ? <span className="truncate">{label}</span> : null}
-    </Link>
-  );
-
-  if (!collapsed) return link;
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-function SidebarAccordion({
-  label,
-  icon: Icon,
-  active,
-  collapsed,
-  open,
-  onToggle,
-  defaultHref,
-  children,
-}: {
-  label: string;
-  icon: LucideIcon;
-  active: boolean;
-  collapsed: boolean;
-  open: boolean;
-  onToggle: () => void;
-  defaultHref: string;
-  children: React.ReactNode;
-}) {
-  if (collapsed) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Link to={defaultHref} aria-label={label} className={sidebarLinkClass(active, true)}>
-            <Icon className="h-4 w-4 shrink-0" strokeWidth={2.6} />
-          </Link>
-        </TooltipTrigger>
-        <TooltipContent side="right">{label}</TooltipContent>
-      </Tooltip>
-    );
-  }
-
-  return (
-    <div className="w-full">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className={cn(sidebarLinkClass(active, false), "justify-between")}
-      >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <Icon className="h-4 w-4 shrink-0" strokeWidth={2.6} />
-          <span className="truncate">{label}</span>
-        </span>
-        <ChevronDown
-          className={cn(
-            "h-3.5 w-3.5 shrink-0 opacity-80 transition-transform",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-      {open ? (
-        <div className="mt-1 space-y-0.5 border-l border-white/20 pl-2 ml-3">{children}</div>
-      ) : null}
-    </div>
-  );
-}
-
-function SidebarSubLink({ to, label, active }: { to: string; label: string; active: boolean }) {
-  return (
-    <Link
-      to={to}
-      className={cn(
-        "flex min-h-8 items-center rounded-md px-2 text-[13px] transition-colors",
-        active
-          ? "bg-white/20 font-semibold text-white"
-          : "text-white/75 hover:bg-white/10 hover:text-white",
-      )}
-    >
-      {label}
-    </Link>
-  );
-}
 
 function DafBreadcrumb({ pathname }: { pathname: string }) {
   const crumbs = buildDafBreadcrumb(pathname);
@@ -253,11 +95,11 @@ function useToggleTheme() {
 }
 
 function MobileNavSheet({ pathname }: { pathname: string }) {
-  const toggleTheme = useToggleTheme();
-  const { hasCommerce } = useAppAccess();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { canRead } = useDafPermissions();
+  const toggleTheme = useToggleTheme();
+  const { hasCommerce } = useAppAccess();
 
   // Pas de Accueil / Tréso / Chantiers ici : déjà dans la barre du bas.
   const groups: Array<{ title: string; items: Array<{ to: string; label: string }> }> = [
@@ -387,12 +229,9 @@ export function AppShell({
   contentClassName?: string | undefined;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [collapsed, setCollapsed] = useState(false);
-  const [postesOpen, setPostesOpen] = useState(() => isPostesPath(pathname));
-  const [analytiqueOpen, setAnalytiqueOpen] = useState(() => isAnalysesMenuPath(pathname));
+  const [collapsed] = useSidebarCollapsed();
   const store = useDafStore();
   const { canRead } = useDafPermissions();
-  const toggleTheme = useToggleTheme();
   useDailyPennylaneSync();
 
   const showModule = (module: DafModuleId | null) => (module ? canRead(module) : true);
@@ -400,34 +239,7 @@ export function AppShell({
   const showChantiers = showModule("chantiers");
   const showPostes = showModule("postes");
   const showAnalyses = showModule("analyses");
-  const showAdmin = showModule("admin");
   const currentModule = moduleForPath(pathname);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-      if (raw === "1") setCollapsed(true);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isPostesPath(pathname)) setPostesOpen(true);
-    if (isAnalysesMenuPath(pathname)) setAnalytiqueOpen(true);
-  }, [pathname]);
-
-  const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  };
 
   const resolvedSync =
     syncLabel ??
@@ -452,209 +264,16 @@ export function AppShell({
   const banque = store.bankBalance ?? 0;
   const banqueHint = bankBalanceHint(store.bankRefreshedAt);
 
-  const postesSection = postesSectionFromPath(pathname);
-  const analytiqueSection = analytiqueSectionFromPath(pathname);
-
   return (
     <TooltipProvider delayDuration={200}>
       <div className="daf-shell flex h-dvh max-h-dvh flex-col overflow-hidden bg-background">
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <aside
-            className={cn(
-              "rms-sidebar fixed bottom-0 left-0 top-0 z-40 hidden transition-[width] duration-200 lg:flex",
-              collapsed ? "w-14" : "w-52",
-            )}
-          >
-            <div className="flex h-full w-full flex-col">
-              <div
-                className={cn(
-                  "rms-sidebar-divider flex items-center border-b",
-                  collapsed ? "justify-center p-2" : "justify-between gap-2 p-2.5",
-                )}
-              >
-                <MeselecAppLogoSwitcher />
-                {!collapsed ? (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 shrink-0 text-white/80 hover:bg-white/10 hover:text-white"
-                    onClick={toggleCollapsed}
-                    aria-label="Replier la barre latérale"
-                  >
-                    <PanelLeftClose className="h-3.5 w-3.5" strokeWidth={2.4} />
-                  </Button>
-                ) : null}
-              </div>
-
-              <ScrollArea className={cn("flex-1 py-3", collapsed ? "px-1.5" : "px-2")}>
-                <nav
-                  className={cn(
-                    "flex flex-col",
-                    collapsed ? "items-center space-y-2" : "space-y-1",
-                  )}
-                >
-                  {NAV.filter((item) => {
-                    if (item.to === "/finance/reglages") return false;
-                    if (item.to === "/finance/tresorerie") return showTreso;
-                    if (item.to === "/finance/chantiers") return showChantiers;
-                    return true;
-                  }).map((item) => {
-                    const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
-                    return (
-                      <SidebarNavLink
-                        key={item.to}
-                        to={item.to}
-                        label={item.label}
-                        icon={item.icon}
-                        active={active}
-                        collapsed={collapsed}
-                        badge={
-                          item.to === "/finance" && situationBadge > 0 ? situationBadge : undefined
-                        }
-                      />
-                    );
-                  })}
-
-                  {showPostes ? (
-                    <SidebarAccordion
-                      label="Factures"
-                      icon={Wallet}
-                      active={isPostesPath(pathname)}
-                      collapsed={collapsed}
-                      open={postesOpen}
-                      onToggle={() => setPostesOpen((v) => !v)}
-                      defaultHref={POSTES_DEFAULT_HREF}
-                    >
-                      {POSTES_SECTIONS.map((item) => (
-                        <SidebarSubLink
-                          key={item.id}
-                          to={item.to}
-                          label={item.label}
-                          active={postesSection?.id === item.id}
-                        />
-                      ))}
-                    </SidebarAccordion>
-                  ) : null}
-
-                  {showAnalyses ? (
-                    <SidebarAccordion
-                      label="Analyses"
-                      icon={BarChart3}
-                      active={isAnalysesMenuPath(pathname)}
-                      collapsed={collapsed}
-                      open={analytiqueOpen}
-                      onToggle={() => setAnalytiqueOpen((v) => !v)}
-                      defaultHref={ANALYSES_EXTRA[0].to}
-                    >
-                      {ANALYSES_EXTRA.map((item) => (
-                        <SidebarSubLink
-                          key={item.to}
-                          to={item.to}
-                          label={item.label}
-                          active={
-                            item.to === "/finance/situation"
-                              ? pathname === "/finance/situation" ||
-                                pathname.startsWith("/finance/situation/")
-                              : pathname === "/finance/forecast" ||
-                                pathname.startsWith("/finance/forecast/")
-                          }
-                        />
-                      ))}
-                      {ANALYTIQUE_SECTIONS.map((item) => (
-                        <SidebarSubLink
-                          key={item.id}
-                          to={item.to}
-                          label={item.label}
-                          active={analytiqueSection?.id === item.id}
-                        />
-                      ))}
-                    </SidebarAccordion>
-                  ) : null}
-
-                  {showAdmin
-                    ? NAV.filter((item) => item.to === "/finance/reglages").map((item) => {
-                        const active = pathname.startsWith(item.to);
-                        return (
-                          <SidebarNavLink
-                            key={item.to}
-                            to={item.to}
-                            label={item.label}
-                            icon={item.icon}
-                            active={active}
-                            collapsed={collapsed}
-                          />
-                        );
-                      })
-                    : null}
-                </nav>
-              </ScrollArea>
-
-              <div className="rms-sidebar-divider space-y-1.5 border-t p-1.5">
-                <div
-                  className={cn(
-                    "rms-sidebar-tools flex gap-1 rounded-lg p-1",
-                    collapsed ? "flex-col items-center" : "items-center justify-between",
-                  )}
-                >
-                  <div className={cn("flex gap-1", collapsed ? "flex-col" : "")}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-white/80 hover:bg-white/10 hover:text-white"
-                          onClick={toggleTheme}
-                        >
-                          <Sun className="h-3.5 w-3.5" strokeWidth={2.6} />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">Thème</TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-white/80 hover:bg-white/10 hover:text-white"
-                          onClick={() => window.location.reload()}
-                        >
-                          <RotateCw className="h-3.5 w-3.5" strokeWidth={2.6} />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">Actualiser</TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-white/80 hover:bg-white/10 hover:text-white"
-                        onClick={toggleCollapsed}
-                        aria-label={
-                          collapsed ? "Déplier la barre latérale" : "Replier la barre latérale"
-                        }
-                      >
-                        {collapsed ? (
-                          <PanelLeft className="h-3.5 w-3.5" strokeWidth={2.4} />
-                        ) : (
-                          <PanelLeftClose className="h-3.5 w-3.5" strokeWidth={2.4} />
-                        )}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">
-                      {collapsed ? "Déplier" : "Replier"}
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-              </div>
-            </div>
-          </aside>
+          <AppSidebar financeBadge={situationBadge} />
 
           <main
             className={cn(
               "ml-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-[margin] duration-200",
-              collapsed ? "lg:ml-14" : "lg:ml-52",
+              sidebarOffsetClass(collapsed),
             )}
           >
             <header className="z-10 shrink-0 border-b border-border/60 bg-card px-3 py-2 sm:px-6 sm:py-2.5">

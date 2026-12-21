@@ -2,13 +2,6 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTheme } from "@/contexts/ThemeContext";
 import { openMobileTutorial } from "@/lib/mobileTutorial";
 import {
-  LayoutDashboard,
-  Briefcase,
-  BookOpen,
-  Users,
-  MapPin,
-  Settings,
-  RotateCw,
   Plus,
   ChevronLeft,
   Menu,
@@ -18,53 +11,25 @@ import {
   Moon,
   GraduationCap,
   LogOut,
-  TrendingUp,
   type LucideIcon,
   Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useState } from "react";
 import { MobileOnboarding } from "@/components/commerce/MobileOnboarding";
-import { MeselecAppLogoSwitcher } from "@/components/MeselecAppLogoSwitcher";
+import { AppSidebar, sidebarOffsetClass, useSidebarCollapsed } from "@/components/AppSidebar";
 import { ThemeSegmentToggle } from "@/components/ThemeSegmentToggle";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommerceProfileMenu } from "@/components/commerce/CommerceProfileMenu";
 import { useCommerceAuth } from "@/hooks/useCommerceAuth";
 import { useAppAccess } from "@/hooks/useAppAccess";
-import type { CommerceModule } from "@/lib/commerceModuleRoles";
+import { COMMERCE_NAV } from "@/lib/commerceNav";
 import { AO_STATUT_STYLES } from "@/lib/aoStatusStyles";
 import type { AoStatut } from "@/lib/commerceTypes";
 
-const NAV: Array<{
-  to: string;
-  label: string;
-  icon: LucideIcon;
-  exact?: boolean;
-  module: CommerceModule;
-}> = [
-  {
-    to: "/commerce",
-    label: "Vue d'ensemble",
-    icon: LayoutDashboard,
-    exact: true,
-    module: "dashboard",
-  },
-  {
-    to: "/commerce/appels-offres",
-    label: "Appels d'offres",
-    icon: Briefcase,
-    module: "appels_offres",
-  },
-  { to: "/commerce/ce", label: "Croissance externe", icon: TrendingUp, module: "ce" },
-  { to: "/commerce/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
-  { to: "/commerce/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },
-  { to: "/commerce/prospection", label: "Prospection", icon: MapPin, module: "prospection" },
-  { to: "/commerce/admin", label: "Administration", icon: Settings, module: "admin" },
-];
+const NAV = COMMERCE_NAV;
 
 const MOBILE_LABELS: Record<string, string> = {
   "/commerce": "Accueil",
@@ -75,15 +40,6 @@ const MOBILE_LABELS: Record<string, string> = {
   "/commerce/prospection": "Prospect",
   "/commerce/admin": "Admin",
 };
-
-function sidebarItemClass(active: boolean) {
-  return cn(
-    "relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150",
-    active
-      ? "bg-white/20 text-white shadow-sm before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-white"
-      : "text-white/80 hover:bg-white/15 hover:text-white",
-  );
-}
 
 export function AppShell({
   title,
@@ -123,67 +79,21 @@ export function AppShell({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { hasModule } = useCommerceAuth();
+  const [collapsed] = useSidebarCollapsed();
   const visibleNav = NAV.filter((item) => hasModule(item.module));
 
   return (
     <TooltipProvider delayDuration={200}>
       <div className="commerce-shell flex h-dvh max-h-dvh flex-col overflow-hidden bg-background">
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <aside className="rms-sidebar fixed bottom-0 left-0 top-0 z-40 hidden w-14 lg:flex">
-            <div className="flex h-full w-full flex-col">
-              <div className="rms-sidebar-divider border-b p-2">
-                <MeselecAppLogoSwitcher />
-              </div>
-              <ScrollArea className="flex-1 px-1.5 py-3">
-                <nav className="flex flex-col items-center space-y-2.5">
-                  {visibleNav.map((item) => {
-                    const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
-                    const Icon = item.icon;
-                    return (
-                      <Tooltip key={item.to}>
-                        <TooltipTrigger asChild>
-                          <Link to={item.to} className={sidebarItemClass(active)}>
-                            <Icon className="h-4 w-4 shrink-0" strokeWidth={2.6} />
-                          </Link>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">{item.label}</TooltipContent>
-                      </Tooltip>
-                    );
-                  })}
-                </nav>
-              </ScrollArea>
-              <div className="rms-sidebar-divider space-y-1.5 border-t p-1.5">
-                <div className="rms-sidebar-tools flex flex-col items-center gap-1 rounded-lg p-1">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div>
-                        <ThemeToggle
-                          iconOnly
-                          className="h-7 w-7 text-white/80 hover:bg-white/10 hover:text-white hover:bg-transparent"
-                        />
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">Thème</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-white/80 hover:bg-white/10 hover:text-white"
-                        onClick={() => window.location.reload()}
-                      >
-                        <RotateCw className="h-3.5 w-3.5" strokeWidth={2.6} />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">Actualiser</TooltipContent>
-                  </Tooltip>
-                </div>
-              </div>
-            </div>
-          </aside>
+          <AppSidebar />
 
-          <main className="ml-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:ml-14">
+          <main
+            className={cn(
+              "ml-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-[margin] duration-200",
+              sidebarOffsetClass(collapsed),
+            )}
+          >
             <header className="z-10 shrink-0 border-b border-border/80 bg-background px-3 pb-2 pt-[max(0.375rem,env(safe-area-inset-top))] sm:px-6 lg:py-3">
               <div className="mx-auto w-full max-w-[1920px]">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-nowrap sm:justify-between sm:gap-3">
