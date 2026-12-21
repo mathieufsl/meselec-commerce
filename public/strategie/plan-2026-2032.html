@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modèle d'équilibre MESELEC</title>
+<meta name="claude:search" content="Simulateur financier sur six ans pour une PME du BTP. On saisit le chiffre d'affaires de prestation de services et le pourcentage de chaque poste ; la page calcule les dépenses, la marge avant et après dette, l'épargne, le reste non affecté, le BFR et la trésorerie nécessaire pour sortir de l'affacturage année par année. Bandeau bleu ciel avec les chiffres clés, tableaux de postes modifiables et barres d'équilibre. Aussi appelé business plan, modèle P&L ou simulateur de rentabilité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>/* Charte RMS (alignée sur l'appli : Inter, vert #04a957, orange #ff7a2e, neutres shadcn). */
+:root{
+  color-scheme:light;
+  --bg:hsl(210 20% 98%);--card:#fff;--ink:hsl(222 47% 11%);--mute:hsl(215 16% 47%);
+  --line:hsl(214 32% 91%);--soft:hsl(210 40% 96%);--input:#fff;
+  --brand:#04a957;--brand-ink:#067540;--brand-soft:#e6f6ee;--brand-line:#a0debf;
+  --or:#ff7a2e;--or-soft:#fff2ea;--ring:hsl(221 83% 53%);
+  --bad:#e5484d;--bad-soft:#fdecec;--good:#04a957;--good-soft:#e3f7ec;
+  --panel:var(--soft);--sky:var(--brand-soft);--skyink:var(--brand-ink);
+  --shadow:0 1px 2px rgb(15 23 42 / .04),0 1px 3px rgb(15 23 42 / .06);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:hsl(0 0% 12%);--card:hsl(0 0% 15%);--ink:hsl(0 0% 98%);--mute:hsl(0 0% 65%);
+  --line:hsl(0 0% 22%);--soft:hsl(0 0% 19%);--input:hsl(0 0% 12%);
+  --brand:#2bc27a;--brand-ink:#6fe0a6;--brand-soft:hsl(152 35% 16%);--brand-line:hsl(152 30% 28%);
+  --or:#ff8f4d;--or-soft:hsl(24 45% 16%);
+  --bad:#f06b6f;--bad-soft:hsl(0 45% 14%);--good:#4fd394;--good-soft:hsl(152 45% 14%);
+  --shadow:0 1px 2px rgb(0 0 0 / .3);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:48px}
+h1,h2{font-family:inherit;font-weight:700;letter-spacing:-.015em;line-height:1.15;margin:0}
+
+/* L'en-tête de l'appli porte déjà le titre. */
+header.band.top{display:none}
+
+/* Onglets de sections : barre collante façon segmented control. */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:12px max(2.5vw,12px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1280px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:4px;width:max-content;max-width:100%}
+.nav .in::-webkit-scrollbar{display:none}
+.nav a{flex:none;color:var(--mute);text-decoration:none;font-weight:600;font-size:13px;padding:7px 14px;border-radius:7px;transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+.nav a.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.nav a:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+
+/* Sections = cartes. */
+.band{padding:0 max(2.5vw,12px);margin-top:20px;background:transparent!important}
+.band>.in{max-width:1280px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:clamp(18px,2.4vw,28px);position:relative;overflow:hidden}
+.band>.in::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--brand),var(--or))}
+.band h2{font-size:clamp(19px,2vw,23px);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.band h2::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);flex:none}
+#s-com h2::before{background:var(--or);box-shadow:0 0 0 4px var(--or-soft)}
+#s-dev h2::before{background:#8b5cf6;box-shadow:0 0 0 4px color-mix(in srgb,#8b5cf6 18%,transparent)}
+#s-fin h2::before{background:#38b6ff;box-shadow:0 0 0 4px color-mix(in srgb,#38b6ff 18%,transparent)}
+#s-fg h2::before{background:var(--mute);box-shadow:0 0 0 4px var(--soft)}
+.h3{margin:26px 0 10px;font:600 14px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;gap:8px}
+.h3::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* « But » du bloc et limites. */
+.but{font:500 15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;margin:8px 0 14px;max-width:62em;color:var(--ink);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:10px;padding:12px 14px}
+.but b{display:block;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink);margin-bottom:6px}
+.lim{border:1px solid var(--line);border-left:4px solid var(--good);background:var(--card);padding:10px 14px;margin:0 0 12px;font-size:13.5px;border-radius:8px}
+.lim:empty{display:none}
+.lim b{font:700 15px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--good)}
+.lim.bad{border-left-color:var(--bad);background:var(--bad-soft)}.lim.bad b{color:var(--bad)}
+.lim span{display:block;margin-top:2px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.alert{border:1px solid color-mix(in srgb,var(--or) 45%,var(--line));background:var(--or-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px}
+.alert:empty{display:none}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.hd .pill{margin:0;font-weight:600;background:var(--bad);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px}
+.hd .pill:empty{display:none}
+
+/* Tableaux. */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;background:var(--soft);white-space:nowrap;position:sticky;top:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+table.org th,table.org td{text-align:left}table.org td:first-child{width:24%;font-weight:600}table.org td.i{width:22%}table.org td.i input{text-align:left}
+table.org td{color:var(--ink)}table.org td:nth-child(2){color:var(--mute)}
+td[data-o]{background:var(--input);box-shadow:inset 0 0 0 1px var(--line);border-radius:6px;cursor:text}
+td[data-o]:focus{outline:2px solid var(--ring);outline-offset:-2px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);background:var(--soft)}
+tr.key td{background:var(--brand-soft);font-weight:700;color:var(--ink)}
+tr.sec td{background:var(--soft);color:var(--ink);font:700 12px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:9px 10px}
+tr.sec a{color:var(--brand-ink);font:500 12px Inter,ui-sans-serif,system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-left:8px}
+#traj td{white-space:nowrap}
+#traj td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+#traj tr.sec td:first-child{background:var(--soft)}
+#traj tr.key td:first-child{background:var(--brand-soft)}
+@media(max-width:820px){#traj td:first-child{white-space:normal;max-width:200px}}
+.neg{color:var(--bad);font-weight:700}.pos{color:var(--good);font-weight:700}
+.scroll small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+
+/* Champs façon appli. */
+input,.sel{font:500 13.5px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:6px;padding:6px 9px;width:100%;min-height:34px;text-align:right;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
+input:hover,.sel:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+input:focus,input:focus-visible,.sel:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 22%,transparent)}
+input::placeholder{color:var(--mute);opacity:.6}
+input:disabled{opacity:.55}
+td.i{width:118px}
+.sel{text-align:left}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px;padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.ctl label{font-size:12px;font-weight:600;color:var(--mute);display:grid;gap:6px}
+
+/* Boutons. */
+button{font:600 13px Inter,ui-sans-serif,system-ui,sans-serif;min-height:34px;padding:6px 14px;border-radius:8px;border:1px dashed var(--brand-line);background:var(--brand-soft);color:var(--brand-ink);cursor:pointer;margin-top:10px;transition:background .15s,border-color .15s}
+button:hover{border-style:solid;border-color:var(--brand)}
+button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+button.del{border:1px solid transparent;background:transparent;color:var(--bad);margin:0 0 0 6px;min-height:30px;padding:4px 8px;font-size:12px}
+button.del:hover{background:var(--bad-soft);border-color:transparent}
+
+/* Barres « budget non dépensé ». */
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 100px;gap:12px;align-items:center;font-size:13px;font-weight:600}
+.bar i{display:block;height:14px;background:linear-gradient(90deg,var(--brand),color-mix(in srgb,var(--brand) 70%,var(--or)));border-radius:999px}
+.bar i.n{background:var(--bad)}
+.bar em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
+@media(max-width:600px){body{font-size:13px}td.i{width:88px}.band>.in{border-radius:12px}}
+@media print{.nav{display:none}.band>.in{box-shadow:none;break-inside:avoid-page}}
+</style>
+<script>
+/* Pont RMS : thème + synchronisation des données du modèle (localStorage meselec_*) vers l'appli. */
+(function(){
+  var q=new URLSearchParams(location.search);var th=q.get('theme');
+  if(th==='light'||th==='dark')document.documentElement.dataset.theme=th;
+  var P='meselec_',ORIG=location.origin,embedded=window.parent!==window;
+  function post(m){if(embedded)try{window.parent.postMessage(Object.assign({source:'rms-strat'},m),ORIG)}catch(_){}}
+  function dump(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(P)===0)o[k]=localStorage.getItem(k)}return o}
+  var timer=null;window.__rmsStratChanged=function(){clearTimeout(timer);timer=setTimeout(function(){post({type:'state',state:{v:1,ls:dump(),inputs:window.__rmsStratInputs?window.__rmsStratInputs():[]}})},700)};
+  var set=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(this===localStorage&&String(k).indexOf(P)===0)window.__rmsStratChanged()};
+  window.addEventListener('message',function(e){if(e.origin!==ORIG||!e.data||e.data.source!=='rms-app')return;if(e.data.type==='theme'&&(e.data.theme==='light'||e.data.theme==='dark'))document.documentElement.dataset.theme=e.data.theme;if(e.data.type==='request')post({type:'state',requested:true,state:{v:1,ls:dump(),inputs:window.__rmsStratInputs?window.__rmsStratInputs():[]}})});
+})();
+</script>
+</head>
+<body>
+<header class="band top" style="padding-block:18px"><div class="in hd">
+<h1 style="font-size:clamp(24px,3vw,32px)">Plan 2026-2032</h1>
+<p id="verdict" class="pill"></p>
+</div></header>
+<nav class="nav"><div class="in scroll"><a href="#s-ind">Indicateurs financiers</a><a href="#s-exp">Exploitation</a><a href="#s-com">Commerce</a><a href="#s-dev">Développement</a><a href="#s-fin">Finance</a><a href="#s-fg">Frais généraux</a><a href="#s-traj">Trajectoire 6 ans</a></div></nav>
+
+<section class="band" hidden><div class="in grid">
+<div hidden>
+<h2 id="s-four">Fournitures</h2>
+<div class="scroll"><table id="tfour"><thead><tr><th>Année</th><th>Achats fournitures (€)</th><th>Marge (%)</th><th>Marge (€)</th><th>CA fournitures (€)</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div></section>
+
+
+
+<section class="band" id="s-ind"><div class="in">
+<h2>Indicateurs financiers</h2>
+<h3 class="h3">Chiffre d'affaires par an</h3>
+<div class="scroll"><table id="tca"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-pct">Pourcentages par an (% du CA prestations de services)</h3>
+<div class="scroll"><table id="pct"><thead><tr><th>Poste</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll" hidden><table id="tben"><thead><tr><th>Année</th><th>Taux de marge (% du CA prestations)</th><th>Marge avant paiement de la dette, de l'IS et de l'épargne</th><th>Dette remboursée</th><th>IS</th><th>Épargne de trésorerie</th><th>Marge nette réinvestie</th><th>Marge nette (% du CA prestations)</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-dette">Dette</h3>
+<div class="scroll"><table id="tdette"><thead><tr><th>Année</th><th>Prêt 1 : 238 k€ (€)</th><th>Prêt 2 : 600 k€ (€)</th><th>Total remboursé dans l'année</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-delais">Délais de paiement</h3>
+<div class="scroll"><table id="tdelais"><thead><tr><th>Année</th><th>Délai client (j)</th><th>Délai fournisseur (j)</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band" id="s-exp" style="background:var(--panel)"><div class="in">
+<h2>Bloc Exploitation</h2>
+<p class="but"><b>But</b>Produire bien et de façon rentable, avec des équipes qui se dupliquent à mesure que le chiffre d'affaires grandit, pour un client pleinement satisfait.</p>
+<div class="lim" id="lim_exp"></div>
+<h3 class="h3">Organisation</h3>
+<div class="scroll"><table class="org"><thead><tr><th>Fonction</th><th>Périmètre et missions clés</th><th style="width:22%">CA prestations de services pour 1 poste</th></tr></thead><tbody>
+<tr><td>Responsable régionale</td><td>Pilote la région : encadre les responsables d'affaires, porte les objectifs de chiffre d'affaires et de marge, et tient la relation avec les grands clients.</td><td class="i"><small>À partir de</small><input id="tr_rn" type="number" step="1" min="1" value="2" aria-label="Nombre de responsables d'affaires à partir duquel le poste de responsable régionale est créé"><small>responsables d'affaires</small></td></tr>
+<tr><td>Responsable d'affaires</td><td>Pilote un portefeuille de 4 M€ : développement commercial, gestion contractuelle, relation client (collectivités) et suivi de la marge.</td><td class="i"><input id="tr_ra" type="number" step="1000000" min="1000000" value="4000000" aria-label="CA prestations de services pour 1 poste, responsable d'affaires"></td></tr>
+<tr><td>Conduite de travaux</td><td>Assure la préparation des chantiers, la planification des ressources, l'organisation technique et le suivi opérationnel des travaux.</td><td class="i"><input id="tr_ct" type="number" step="1000000" min="1000000" value="2000000" aria-label="CA prestations de services pour 1 poste, conducteur de travaux"></td></tr>
+<tr><td>Chef d'équipe</td><td>Dirige son équipe de 2 sur le chantier : organise la journée, réalise les travaux, garantit la sécurité, la qualité et les délais, et remonte l'avancement au conducteur de travaux.</td><td>Prix d'une équipe vendue par mois × <span id="oq_mv">11</span></td></tr>
+<tr><td>Électricien</td><td>Exécute les travaux en binôme (équipe de 2), dans le respect des règles de sécurité électrique et des délais.</td><td id="oq_mo"></td></tr>
+<tr><td>Apprenti électricien</td><td>Apprend le métier en binôme avec un électricien confirmé et participe aux travaux sous sa responsabilité.</td><td data-x>1 par chef d'équipe</td></tr>
+<tr><td>Chargé des achats et de la gestion du parc auto</td><td>Négocie les fournitures au meilleur coût, gère l'approvisionnement et assure le suivi de l'outillage, des EPI et de la consommation carburant. Gère le parc auto : location des véhicules, entretien, contrôles et affectation aux équipes.</td><td class="i"><input id="tr_aa" type="number" step="1000000" min="1000000" value="6000000" aria-label="CA prestations de services pour 1 poste, chargé des achats"></td></tr>
+</tbody></table></div>
+<h3 class="h3">Coût d'un poste</h3>
+<div class="scroll"><table id="texpu"><thead></thead><tbody></tbody></table></div>
+<h3 class="h3">Effectifs par an</h3>
+<div class="scroll"><table id="texpn"><thead><tr><th>Poste</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-coef">Coefficient de production et équipes</h3>
+<div class="ctl" style="max-width:1040px"><label for="pn">Personnes par équipe<input id="pn" type="number" step="1" min="2" value="3"></label><label for="mv">Mois vendus par an<input id="mv" type="number" step="1" min="1" max="12" value="11"></label><label for="hm">Heures payées par mois<input id="hm" type="number" step="0.01" min="1" value="151.67"></label><label for="scp">Semaines de congés payés<input id="scp" type="number" step="1" min="0" max="51" value="5"></label></div>
+<div class="scroll"><table id="yr"><thead><tr><th>Année</th><th>Coût d'exploitation d'une équipe / mois (calculé)</th><th>Coef. de prod.</th><th>Prix d'une équipe vendue / mois</th><th>Prix d'une heure vendue par technicien</th><th>Équipes nécessaires</th><th>Personnes terrain</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3">Budget de l'Exploitation : salaires, carburant, parc auto et matériel</h3>
+<div class="ctl" style="max-width:1100px"><label for="qcarb">Carburant (% du vendu Exploitation)<input id="qcarb" type="number" step="0.5" min="0" value="7"></label><label for="pmat">Outillage et EPI par équipe et par an (€)<input id="pmat" type="number" step="100" min="0" value="2000"></label><label for="vce">Location véhicule par équipe et par mois (€)<input id="vce" type="number" step="50" min="0" value="1200"></label><label for="vra">Location véhicule responsable d'affaires, par mois (€)<input id="vra" type="number" step="50" min="0" value="500"></label><label for="vct">Location véhicule conducteur de travaux, par mois (€)<input id="vct" type="number" step="50" min="0" value="400"></label><label for="infl">Inflation moyenne par an (%)<input id="infl" type="number" step="0.1" value="2"></label></div>
+<div class="scroll"><table id="texpm"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band" id="s-com"><div class="in">
+<h2>Bloc Commerce</h2>
+<p class="but"><b>But</b>Gagner en direct les marchés de demain, pour ne plus dépendre de la sous-traitance et choisir sa croissance.</p>
+<div class="lim" id="lim_com"></div><p class="note" style="margin-top:0">Objectif principal : passer de la sous-traitance au direct, de 10 % du CA en direct en 2027 à 100 % en 2032. Pilote : responsable commerciale, à nommer.</p>
+<h3 class="h3">Organisation</h3>
+<div class="scroll"><table class="org"><thead><tr><th>Fonction</th><th>Périmètre et missions clés</th><th style="width:22%">CA prestations de services pour 1 poste</th></tr></thead><tbody>
+<tr><td>Responsable commerciale</td><td>Pilote le bloc et le passage de la sous-traitance au direct : stratégie commerciale, comptes clés (collectivités), marchés à gagner chaque année et suivi du taux de succès.</td><td>–</td></tr>
+<tr><td>Chargée de marketing</td><td>Construit l'image de la marque : plaquettes et supports papier et numériques, présence sur LinkedIn et Google, génération de leads sur les réseaux.</td><td class="i"><input id="ot_mk" type="number" step="1000000" min="1000000" value="5000000" aria-label="CA prestations de services pour 1 poste, chargée de marketing"></td></tr>
+<tr><td>Lobbyiste</td><td>Anime l'association (président, secrétaire général, trésorier) qui sensibilise élus et maires à l'énergie de la ville de demain, sur la voie publique et dans les bâtiments publics.</td><td class="i"><input id="ot_lb" type="number" step="1000000" min="1000000" value="5000000" aria-label="CA prestations de services pour 1 poste, lobbyiste"></td></tr>
+<tr><td>Chargé de bureau d'études</td><td>Répond aux appels d'offres : étude du cahier des charges, chiffrage, mémoire technique et offre différenciante, dans le volume annuel fixé par les objectifs.</td><td class="i"><input id="ot_be" type="number" step="1000000" min="1000000" value="5000000" aria-label="CA prestations de services pour 1 poste, chargé de bureau d'études"><small>un confirmé et un junior</small></td></tr>
+</tbody></table></div>
+<h3 class="h3">Coût d'un poste</h3>
+<div class="scroll"><table id="tstaff_com"><thead></thead><tbody></tbody></table></div>
+<button type="button" data-adds="com">+ Ajouter un poste</button>
+<h3 class="h3">Effectifs par an</h3>
+<div class="scroll"><table id="tcnt_com"><thead><tr><th>Poste</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-obj">Objectifs à réaliser, hors fournitures</h3>
+<div class="scroll"><table id="tobj"><thead><tr><th>Objectif</th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="addo">+ Ajouter un objectif</button>
+<h3 class="h3">Sous-traitance ou direct (% du CA prestations)</h3>
+<div class="scroll"><table id="tmix"><thead><tr><th>Année</th><th>Sous-traitance (%)</th><th>Direct (%)</th><th>CA en direct</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3">Budget du Commerce</h3>
+<div class="scroll"><table id="tbud_com"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band" id="s-dev" style="background:var(--panel)"><div class="in">
+<h2>Bloc Développement</h2>
+<p class="but"><b>But</b>Innover pour gagner des parts de marché et permettre à chaque bloc de faire plus avec les mêmes moyens.</p>
+<div class="lim" id="lim_dev"></div>
+<h3 class="h3">Organisation</h3>
+<div class="scroll"><table class="org"><thead><tr><th>Fonction</th><th>Périmètre et missions clés</th></tr></thead><tbody>
+<tr class="sec"><td colspan="2">Pilotage du bloc</td></tr>
+<tr><td>Responsable développement et innovation</td><td>Pilote le bloc et ses deux volets, innovation externe et innovation interne : choisit les projets, fixe le gain attendu de chacun et mesure les résultats.</td></tr>
+<tr class="sec"><td colspan="2">Innovation externe : sert le commerce et l'offre</td></tr>
+<tr><td>Chargé de l'offre et des marchés</td><td>Conçoit les offres qui vendent autre chose que des heures : offres packagées à prix fixe, contrats récurrents, offres ville de demain et montage de financement.</td></tr>
+<tr><td>Stagiaires chercheurs</td><td>Explorent chaque année un sujet d'innovation précis pour l'offre ; renouvelés tous les ans pour garder un regard neuf.</td></tr>
+<tr><td>Doctorant CIFRE</td><td>Mène à partir de 2028 une recherche de 3 ans sur un sujet stratégique et appuie les dossiers de crédits d'impôt recherche et innovation.</td></tr>
+<tr class="sec"><td colspan="2">Innovation interne : sert l'entreprise par des gains de productivité</td></tr>
+<tr><td>Chargé de digitalisation et IA</td><td>Digitalise les processus de tous les blocs et déploie les agents IA, pour faire plus de volume à effectif constant.</td></tr>
+<tr><td>Chargé de méthodes et achats</td><td>Fournit les standards et les outils de préparation de chantier, d'achats et de gestion du parc ; l'exécution reste à l'Exploitation.</td></tr>
+<tr><td>Chargé de formation et qualité</td><td>Anime l'école interne qui fait monter les salariés en compétence, et porte la qualité, la sécurité et l'environnement (QSE).</td></tr>
+</tbody></table></div>
+<h3 class="h3">Coût d'un poste</h3>
+<div class="scroll"><table id="tstaff_dev"><thead></thead><tbody></tbody></table></div>
+<button type="button" data-adds="dev" data-g="ext">+ Ajouter un poste en innovation externe</button> <button type="button" data-adds="dev" data-g="int">+ Ajouter un poste en innovation interne</button>
+<h3 class="h3">Effectifs par an</h3>
+<div class="scroll"><table id="tcnt_dev"><thead><tr><th>Poste</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3">Budget du Développement</h3>
+<div class="scroll"><table id="tbud_dev"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="s-fin"><div class="in">
+<h2>Bloc Finance</h2>
+<p class="but"><b>But</b>Sécuriser l'argent de la croissance : facturer, encaisser vite et piloter par les chiffres.</p>
+<div class="lim" id="lim_fin"></div><p class="note" style="margin-top:0">Pilote : responsable administratif et financier (RAF). Coût à faire baisser chaque année.</p>
+<h3 class="h3">Organisation</h3>
+<div class="scroll"><table class="org"><thead><tr><th>Fonction</th><th>Périmètre et missions clés</th></tr></thead><tbody>
+<tr><td>Responsable administratif et financier (RAF)</td><td>Pilote le bloc et tient les objectifs financiers de l'année : marge, trésorerie, dette et coût de chaque bloc.</td></tr>
+<tr><td>Trésorerie</td><td>Prévoit et suit la trésorerie au mois, paie la dette à l'échéance et prépare la sortie du factor et de Daily.</td></tr>
+<tr><td>Contrôle de gestion</td><td>Mesure la marge de chaque chantier et le coût de chaque bloc face à son budget, et alerte en cas d'écart.</td></tr>
+<tr><td>Comptabilité générale</td><td>Tient la comptabilité et livre chaque mois une clôture propre et cadrée.</td></tr>
+<tr><td>Facturation et recouvrement</td><td>Facture dès que les travaux sont réalisés et relance jusqu'à l'encaissement, pour ramener le délai client à 60 jours.</td></tr>
+</tbody></table></div>
+<h3 class="h3">Coût d'un poste</h3>
+<div class="scroll"><table id="tstaff_fin"><thead></thead><tbody></tbody></table></div>
+<button type="button" data-adds="fin">+ Ajouter un poste</button>
+<h3 class="h3">Effectifs par an</h3>
+<div class="scroll"><table id="tcnt_fin"><thead><tr><th>Poste</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3">Budget de la Finance</h3>
+<div class="scroll"><table id="tbud_fin"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band" id="s-fg" style="background:var(--panel)"><div class="in">
+<h2>Bloc Frais généraux</h2>
+<p class="but"><b>But</b>Donner à l'entreprise les moyens de tourner, à un coût qui pèse de moins en moins quand le chiffre d'affaires grandit.</p>
+<div class="lim" id="lim_fg"></div>
+<h3 class="h3">Organisation</h3>
+<div class="scroll"><table class="org"><thead><tr><th>Poste</th><th>Périmètre</th></tr></thead><tbody>
+<tr><td>Locaux</td><td>Couvre le loyer, les charges et l'entretien des locaux.</td></tr>
+<tr><td>Assurances</td><td>Couvre la responsabilité civile professionnelle et la décennale ; les assurances auto sont dans la location du parc de l'Exploitation.</td></tr>
+<tr><td>Informatique et téléphonie</td><td>Couvre les logiciels, l'ERP, le matériel et les abonnements.</td></tr>
+<tr><td>Honoraires</td><td>Couvre l'expert-comptable, l'avocat et la paie.</td></tr>
+</tbody></table></div>
+<h3 class="h3">Dépenses des frais généraux</h3>
+<div class="scroll"><table id="tfg"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="addfg">+ Ajouter une ligne</button>
+<h3 class="h3">Budget des frais généraux</h3>
+<div class="scroll"><table id="tbud_fg"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="s-suivi" hidden><div class="in">
+<h2>Trésorerie</h2>
+<p class="but"><b>But</b>Financer les factures aujourd'hui, s'en passer demain et constituer une réserve qui rend l'entreprise autonome.</p>
+<h3 class="h3" id="s-fac">Factor et Daily</h3>
+<div class="lim" id="lim_fac"></div><p class="note" style="margin-top:0">Objectif : en sortir avant 2029.</p>
+<div class="scroll"><table id="tfac"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-ep">Épargne de trésorerie</h3>
+<div class="lim" id="lim_ep"></div><p class="note" style="margin-top:0">Objectif : une trésorerie égale à 10 % du CA.</p>
+<div class="scroll"><table id="tep"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-besoin">Trésorerie nécessaire pour sortir du factor et de Daily</h3>
+<div class="scroll"><table id="besoin"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+<h3 class="h3" id="s-treso">Trésorerie mois par mois</h3>
+<div class="ctl" style="max-width:280px">
+<label for="ty">Année affichée<select id="ty" class="sel"><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option></select></label>
+</div>
+<div class="scroll"><table id="treso"><thead><tr><th>Mois</th><th>Épargne du mois (€)</th><th>Trésorerie cumulée</th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="treset">Remettre l'épargne par défaut pour cette année</button>
+</div></section>
+
+
+<section class="band" id="s-traj" style="background:var(--panel)"><div class="in">
+<h2>Trajectoire sur 6 ans</h2>
+<div hidden><h3 class="h3">Recettes ajoutées</h3>
+<div class="scroll"><table id="trec"><thead><tr><th>Recette</th><th>Montant annuel (€)</th><th>À partir de</th><th></th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="addr">+ Ajouter une recette</button>
+<h3 class="h3">Dépenses ajoutées</h3>
+<div class="scroll"><table id="tdep"><thead><tr><th>Dépense</th><th>% du CA prestations</th><th>À partir de</th><th></th></tr></thead><tbody></tbody></table></div>
+<button type="button" id="addp">+ Ajouter une dépense</button></div>
+<div class="alert" id="warn"></div>
+<div class="scroll" style="margin-top:18px"><table id="traj"><thead><tr><th>Ligne</th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:28px">Budget non dépensé de chaque année</h2>
+<div class="bars" id="bars"></div>
+</div></section>
+<script>
+{
+const Y=[2027,2028,2029,2030,2031,2032];
+const C=[["exp","Exploitation",33.3],["com","Commerce",20],["dev","Développement",5],["fin","Finance",4],["fg","Frais généraux",9],["fac","Factor et Daily",3]];
+const EX=[["ep","Épargne de trésorerie",2],["al","Aléa",5]];
+const CO=[3,3,3,3,3,3],FA=[0,0,0,0,0,0],FM=[20,20,20,20,20,20];
+const D=[158667,79333,120000,120000,120000,120000],DSO=[90,80,70,60,60,60],DPO=[30,35,40,45,45,45];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=x=>Math.round(x).toLocaleString('fr-FR')+' €';
+const k=x=>Math.round(x/1000).toLocaleString('fr-FR')+' k€';
+const pc=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+const sg=x=>(x>=0?'+':'')+k(x);
+const n=id=>{const e=$(id);return e?parseFloat(e.value)||0:0};
+const ld=(key,d)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??d}catch(_){return d}};
+const st=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(_){}};
+const ISR=2.36;const KS=ld('meselec_k',null)||{};let LEG=ld('meselec_expv',0)<1;
+const MO=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+/* lignes ajoutées : {id,l,v,s} */
+let RX=ld('meselec_rec2',null),XX=ld('meselec_dep2',null),N=0;
+if(!RX){RX=[];(ld('meselec_recettes',[])||[]).forEach(([l,v,x])=>{if(x)RX.push({l,v,s:2027})})}
+if(!XX){XX=[];(ld('meselec_postes',[])||[]).forEach(([l,v])=>XX.push({l,v,s:2027}))}
+RX=[];XX=[];
+let PV=ld('meselec_pct',{}),TM=ld('meselec_treso',{});
+const save=()=>{};
+const yopt=(id,s,lab)=>`<select id="${id}" class="sel" aria-label="${lab}">${Y.map(y=>`<option${y==s?' selected':''}>${y}</option>`).join('')}</select>`;
+const ALL=()=>C.map(([id,l,v])=>({id,l,v,s:2027,std:1})).concat(XX).concat(EX.map(([id,l,v])=>({id,l,v,s:2027,std:1})));
+function drawAdd(){
+ document.querySelector('#trec tbody').innerHTML=RX.length?RX.map(r=>`<tr><td><input id="rl_${r.id}" type="text" value="${esc(r.l)}" aria-label="Nom de la recette" style="text-align:left"></td><td class="i" style="width:170px"><input id="ra_${r.id}" type="number" step="10000" value="${r.v}" aria-label="Montant annuel"></td><td style="width:120px">${yopt('rs_'+r.id,r.s,'Année de début')}</td><td style="width:110px"><button type="button" class="del" data-delr="${r.id}">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="4" class="note">Aucune recette ajoutée.</td></tr>';
+ document.querySelector('#tdep tbody').innerHTML=XX.length?XX.map(x=>`<tr><td><input id="l_${x.id}" type="text" value="${esc(x.l)}" aria-label="Nom de la dépense" style="text-align:left"></td><td class="i" style="width:170px"><input id="ap_${x.id}" type="number" step="0.5" value="${x.v}" aria-label="% du CA"></td><td style="width:120px">${yopt('xs_'+x.id,x.s,'Année de début')}</td><td style="width:110px"><button type="button" class="del" data-del="${x.id}">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="4" class="note">Aucune dépense ajoutée.</td></tr>';
+ drawPct()}
+function drawPct(){
+ document.querySelector('#pct thead tr').innerHTML='<th>Poste</th>'+Y.map(y=>`<th>${y}</th>`).join('');
+ const prow=p=>`<tr><td id="pl_${p.id}">${p.id==='ep'?'dont épargne de trésorerie':esc(p.l)}</td>`+Y.map((y,i)=>{
+  if(p.id==='exp')return `<td class="i"><input id="px_${y}" type="number" step="0.1" min="0" aria-label="${esc(p.l)} ${y} en %"></td>`;
+  if(y<p.s)return `<td id="pc_${p.id}_${y}"></td>`;
+  if(y==p.s){if(p.std){const old=$('p_'+p.id);return `<td class="i"><input id="p_${p.id}" type="number" step="0.5" min="0" value="${old?old.value:p.v}" aria-label="${esc(p.l)} ${y} en %"></td>`}return `<td id="pc_${p.id}_${y}"></td>`}
+  return `<td class="i"><input id="pp_${p.id}_${y}" type="number" step="0.5" min="0" value="${PV[p.id]?.[y]??''}" aria-label="${esc(p.l)} ${y} en %"></td>`}).join('')+'</tr>',AP=ALL();
+ document.querySelector('#pct tbody').innerHTML=AP.filter(p=>p.id!=='ep').map(prow).join('')+"<tr><td>Marge avant paiement de la dette, de l'IS et de l'épargne</td>"+Y.map(y=>`<td id="pm_${y}"></td>`).join('')+'</tr><tr><td>dont remboursement de la dette</td>'+Y.map(y=>`<td id="pd_${y}"></td>`).join('')+'</tr><tr><td>dont paiement de l\'IS</td>'+Y.map(()=>'<td>2,36 %</td>').join('')+'</tr>'+AP.filter(p=>p.id==='ep').map(prow).join('')+'<tr class="key"><td>Total</td>'+Y.map(y=>`<td id="pt_${y}"></td>`).join('')+'</tr>'}
+function sync(){RX.forEach(r=>{if($('rl_'+r.id)){r.l=$('rl_'+r.id).value;r.v=n('ra_'+r.id);r.s=+$('rs_'+r.id).value}});XX.forEach(x=>{if($('l_'+x.id)){x.l=$('l_'+x.id).value;x.v=n('ap_'+x.id);x.s=+$('xs_'+x.id).value}})}
+const D1=[158667,79333,0,0,0,0],D2=[0,0,120000,120000,120000,240000];document.querySelector('#tdette tbody').innerHTML=Y.map((y,i)=>`<tr><td>${y}</td><td class="i" style="width:150px"><input id="d1_${y}" type="number" step="1000" value="${D1[i]}" aria-label="Prêt 1 remboursé en ${y}"></td><td class="i" style="width:150px"><input id="d2_${y}" type="number" step="1000" value="${D2[i]}" aria-label="Prêt 2 remboursé en ${y}"></td><td id="dt_${y}"></td></tr>`).join('');
+document.querySelector('#tdelais tbody').innerHTML=Y.map((y,i)=>`<tr><td>${y}</td><td class="i"><input id="c_${y}" type="number" step="5" value="${DSO[i]}" aria-label="Délai client ${y}"></td><td class="i"><input id="f_${y}" type="number" step="5" value="${DPO[i]}" aria-label="Délai fournisseur ${y}"></td></tr>`).join('');
+document.querySelector('#tben tbody').innerHTML=Y.map(y=>`<tr><td>${y}</td><td class="i" style="width:170px"><input id="br_${y}" type="number" step="0.5" min="0" value="12" aria-label="Taux de marge ${y} en %"></td><td id="bm_${y}"></td><td id="bd_${y}"></td><td id="bi_${y}"></td><td id="be_${y}"></td><td id="bp_${y}"></td><td id="bn_${y}"></td></tr>`).join('');
+document.querySelector('#yr tbody').innerHTML=Y.map((y,i)=>`<tr><td>${y}</td><td id="nk_${y}"></td><td class="i"><input id="k_${y}" type="number" step="0.1" value="${KS[y]??CO[i]}" aria-label="Coefficient de production ${y}"></td><td class="i" style="min-width:130px"><input id="pzv_${y}" type="number" step="100" min="0" aria-label="Prix d'une équipe vendue par mois en ${y}"></td><td class="i" style="min-width:110px"><input id="ph_${y}" type="number" step="0.5" min="0" aria-label="Prix d'une heure vendue par technicien en ${y}"></td><td id="nn_${y}"></td><td id="np_${y}"></td></tr>`).join('');
+document.querySelector('#tfour tbody').innerHTML=Y.map((y,i)=>`<tr><td>${y}</td><td class="i" style="width:160px"><input id="fa_${y}" type="number" step="10000" value="${FA[i]}" aria-label="Achats fournitures ${y}"></td><td class="i"><input id="fm_${y}" type="number" step="1" value="${FM[i]}" list="fml" aria-label="Marge fournitures ${y}"></td><td id="fe_${y}"></td><td id="fc_${y}"></td></tr>`).join('')+'<datalist id="fml"><option value="12"><option value="20"><option value="30"></datalist>';
+['traj','besoin'].forEach(t=>document.querySelector('#'+t+' thead tr').innerHTML='<th>Ligne</th>'+Y.map(y=>`<th>${y}</th>`).join(''));
+
+const ST0={com:[['Responsable commerciale'],['Chargée de marketing',2,1,,5e6],['Lobbyiste',2,1,,5e6],["Chargé de bureau d'études confirmé",2,1,,5e6],["Chargé de bureau d'études junior",2,1,,5e6]],fin:[['Responsable administratif et financier (RAF)'],['Trésorerie'],['Contrôle de gestion'],['Comptabilité générale'],['Facturation et recouvrement']],dev:[['Responsable développement et innovation',2,1,'dir'],["Chargé de l'offre et des marchés",2,1,'ext'],['Stagiaire chercheur (renouvelé chaque année)',1.18,1,'ext'],['Doctorant CIFRE',2,1,'ext'],['Chargé de digitalisation et IA',2,1,'int'],['Chargé de méthodes et achats',2,1,'int'],['Chargé de formation et qualité',2,1,'int']]};
+const HPOST=x=>`<tr><th rowspan="2">Poste</th><th rowspan="2">Multiplicateur</th><th colspan="6">Salaire net mensuel (€) et coût annuel employeur</th>${x?'<th rowspan="2"></th>':''}</tr><tr>${Y.map(y=>`<th>${y}</th>`).join('')}</tr>`;
+const GRP={dev:[['dir','Pilotage du bloc : innovation externe et interne'],['ext',"Innovation externe : sert le commerce et l'offre"],['int',"Innovation interne : sert l'entreprise par des gains de productivité"]]};
+let STF=ld('meselec_staff',null)||{};for(const b in ST0)if(!STF[b])STF[b]=ST0[b].map(([l,m,c,g,tr])=>({l,net:'',mul:m||2,cnt:{2027:c||1},g,tr}));
+if(!STF.dev.some(x=>x.g)){STF.dev.forEach(x=>x.g='int');STF.dev.unshift({l:"Responsable innovation de l'offre",net:'',mul:2,cnt:{2027:1},g:'ext'})}
+for(const b in STF)STF[b].forEach(x=>{if(x.l==='Responsable commercial'||x.l==='Directrice commerciale')x.l='Responsable commerciale';if(/^Chiffreur/.test(x.l))x.l=x.l.replace(/^Chiffreur/,"Chargé de bureau d'études")});
+const NETS=x=>x.nets||(typeof x.net==='object'&&x.net?x.net:{2027:x.net??''});
+let SN=0;for(const b in STF)STF[b].forEach(x=>{x.id='s'+(++SN);x.nets=NETS(x);x.mul=x.mul??2;x.cnt=x.cnt||{2027:1}});
+let MIG=false;if(ld('meselec_devv',0)<3){MIG=true;const RN={"Responsable innovation de l'offre":"Chargé de l'offre et des marchés",'Responsable automatisation et IA':'Chargé de digitalisation et IA','Responsable développement et innovation':'Chargé de digitalisation et IA','Responsable méthodes et achats':'Chargé de méthodes et achats','Responsable formation et qualité':'Chargé de formation et qualité'};
+ STF.dev.forEach(x=>{if(x.g!=='dir'&&RN[x.l])x.l=RN[x.l]});
+ ['Chargé de digitalisation et IA','Chargé de méthodes et achats','Chargé de formation et qualité'].forEach(l=>{if(!STF.dev.some(x=>x.l===l)){const p=STF.dev.filter(x=>x.g==='int'&&!/^Stagiaire/.test(x.l)).pop(),o={l,net:'',mul:2,cnt:{2027:1},g:'int',id:'s'+(++SN)};STF.dev.splice(p?STF.dev.indexOf(p)+1:STF.dev.length,0,o)}});
+ if(!STF.dev.some(x=>x.g==='dir'))STF.dev.unshift({l:'Responsable développement et innovation',net:'',mul:2,cnt:{2027:1},g:'dir',id:'s'+(++SN)});st('meselec_devv',3)}
+if(ld('meselec_devv',0)<4){MIG=true;const D=STF.dev,SC='Stagiaire chercheur (renouvelé chaque année)';
+ D.forEach(x=>{if(x.l==='Chargé de développement et innovation')x.l='Chargé de digitalisation et IA'});
+ let sc=D.find(x=>x.l===SC)||D.find(x=>x.g==='ext'&&/^Stagiaire/.test(x.l))||D.find(x=>/^Stagiaire/.test(x.l));
+ if(!sc){sc={l:SC,net:'',mul:1.18,g:'ext',id:'s'+(++SN)};D.push(sc)}
+ sc.l=SC;sc.g='ext';sc.cnt={2027:2,2028:2,2029:3,2030:3,2031:4};
+ STF.dev=D.filter(x=>x===sc||!(/^Stagiaire/.test(x.l)&&x.net===''));
+ {let c=STF.dev.find(x=>x.l==='Doctorant CIFRE');if(!c){c={l:'Doctorant CIFRE',net:'',mul:2,g:'ext',id:'s'+(++SN)};STF.dev.splice(STF.dev.indexOf(sc)+1,0,c)}c.cnt={2027:0,2028:1,2029:1,2030:1,2031:2}}
+ st('meselec_devv',4)}
+{const v=ld('meselec_devv',0),SG=x=>/^Stagiaire/.test(x.l);if(v<5){MIG=true;STF.dev.forEach(x=>{if(!SG(x))x.cnt=x.l==='Doctorant CIFRE'?{2027:0,2028:1}:{2027:1}})}else if(v<6){MIG=true;STF.dev.forEach(x=>{if(SG(x)&&+x.cnt[2027]===1&&[2028,2029,2030,2031,2032].every(y=>(x.cnt[y]??'')===''))x.cnt={2027:2,2028:2,2029:3,2030:3,2031:4}})}if(v<6)st('meselec_devv',6)}
+if(ld('meselec_finv',0)<1){MIG=true;const r=STF.fin.find(x=>/RAF|Responsable administratif/i.test(x.l))||STF.fin[0];if(r)r.nets[2027]='2500';st('meselec_finv',1)}
+if(ld('meselec_comv',0)<1){MIG=true;STF.com.forEach(x=>{x.l=x.l.replace(/\s*\(temps partiel\)/i,'').replace(/^Chargé de bureau d'études senior$/,"Chargé de bureau d'études confirmé");if(/marketing|bureau d'études/i.test(x.l))x.tr=5e6});st('meselec_comv',1)}
+if(ld('meselec_comv',0)<2){MIG=true;STF.com.forEach(x=>{if(/lobby/i.test(x.l))x.tr=5e6});st('meselec_comv',2)}
+if(ld('meselec_comv',0)<3){MIG=true;const r=STF.com.find(x=>/^Responsable commercial/i.test(x.l));if(r)r.cnt=Object.fromEntries(Y.map(y=>[y,1]));st('meselec_comv',3)}
+if(ld('meselec_comv',0)<4){MIG=true;const r=STF.com.find(x=>/^Responsable commercial/i.test(x.l));if(r)r.fx=1;st('meselec_comv',4)}
+const saveS=()=>st('meselec_staff',Object.fromEntries(Object.entries(STF).map(([b,a])=>[b,a.map(({l,net,nets,mul,cnt,g,tr,fx})=>({l,nets:NETS({net,nets}),mul,cnt,g,tr,fx}))])));
+if(MIG)saveS();
+function drawStaff(b){
+ const grp=(cols,fn)=>GRP[b]?GRP[b].map(([g,t])=>`<tr class="sec"><td colspan="${cols}">${t}</td></tr>`+STF[b].filter(x=>x.g===g).map(fn).join('')).join(''):STF[b].map(fn).join('');
+ STF[b].forEach(x=>{x.nets=NETS(x)});
+ document.querySelector('#tstaff_'+b+' thead').innerHTML=HPOST(1);
+ document.querySelector('#tstaff_'+b+' tbody').innerHTML=grp(9,x=>`<tr><td><input id="sl_${x.id}" type="text" value="${esc(x.l)}" aria-label="Poste" style="text-align:left;min-width:200px"></td><td class="i"><input id="sm_${x.id}" type="number" step="0.01" min="0" value="${x.mul}" aria-label="Multiplicateur ${esc(x.l)}"></td>`+Y.map(y=>`<td class="i"><input id="sn_${x.id}_${y}" type="number" step="50" min="0" value="${x.nets[y]??''}" placeholder="à saisir" aria-label="Salaire net mensuel ${esc(x.l)} en ${y}"><small id="sc_${x.id}_${y}"></small></td>`).join('')+`<td style="width:110px"><button type="button" class="del" data-dels="${b}:${x.id}">Supprimer</button></td></tr>`);
+ const t=document.querySelector('#tcnt_'+b);t.querySelector('thead tr').innerHTML='<th>Poste</th>'+Y.map(y=>`<th>${y}</th>`).join('');
+ t.querySelector('tbody').innerHTML=grp(7,x=>`<tr><td id="sq_${x.id}">${esc(x.l)}</td>`+Y.map(y=>x.tr||x.fx?`<td><span id="sx_${x.id}_${y}"></span><small id="sv_${x.id}_${y}"></small></td>`:`<td class="i"><input id="sk_${x.id}_${y}" type="number" step="1" min="0" value="${x.cnt[y]??''}" aria-label="Nombre de ${esc(x.l)} en ${y}"><small id="sv_${x.id}_${y}"></small></td>`).join('')+'</tr>')}
+const MIXD=[10,25,45,65,85,100];
+document.querySelector('#tmix tbody').innerHTML=Y.map((y,i)=>`<tr><td>${y}</td><td id="ms_${y}"></td><td class="i"><input id="md_${y}" type="number" step="5" min="0" max="100" value="${MIXD[i]}" aria-label="Direct ${y} en %"></td><td id="mc_${y}"></td></tr>`).join('');
+drawStaff('com');drawStaff('fin');drawStaff('dev');
+const ORG=ld('meselec_org',{});if(ld('meselec_orgv',0)<1){const mv=Object.keys(ORG).filter(q=>/^0_\d+_\d+$/.test(q)).map(q=>[q,ORG[q]]);mv.forEach(([q])=>delete ORG[q]);mv.forEach(([q,v])=>{const a=q.split('_');ORG['0_'+(+a[1]+1)+'_'+a[2]]=v});st('meselec_org',ORG);st('meselec_orgv',1)}const OTR={mk:/marketing/i,lb:/lobby/i,be:/bureau d.études/i};
+document.querySelectorAll('table.org').forEach((t,ti)=>[...t.tBodies[0].rows].forEach((r,ri)=>{if(r.classList.contains('sec'))return;[...r.cells].forEach((c,ci)=>{if(c.id||c.hasAttribute('data-x')||c.querySelector('[id]'))return;try{c.contentEditable='plaintext-only'}catch(_){c.contentEditable='true'}c.dataset.o=ti+'_'+ri+'_'+ci;const v=ORG[c.dataset.o];if(v!=null)c.textContent=v})}));
+document.addEventListener('input',e=>{const c=e.target.closest&&e.target.closest('[data-o]');if(c){ORG[c.dataset.o]=c.textContent;st('meselec_org',ORG)}});
+for(const m in OTR){const x=STF.com.find(x=>x.tr&&OTR[m].test(x.l));if(x)$('ot_'+m).value=x.tr}
+const OBJ0=[{k:'ca',l:'CA prestations de services'},{k:'pd',l:'Part du CA en direct (%)'},{k:'cd',l:'CA en direct réalisé dans l\'année'},{k:'mg',l:'Marchés à gagner dans l\'année'},{k:'tx',l:'Taux de succès visé (%) (référence de la profession : 20 %)',v:{2027:20}},{k:'vol',l:'Volume à chiffrer et à répondre dans l\'année'}];
+let OBJ=ld('meselec_obj',null)||OBJ0.map(o=>({...o}));{const D0=k=>({...OBJ0.find(o=>o.k===k)});if(ld('meselec_objv',0)<1){OBJ=OBJ.filter(o=>o.k||o.l!=='Nouveaux clients en direct');st('meselec_obj',OBJ);st('meselec_objv',1)}OBJ=OBJ.filter(o=>o.l!=="Appels d'offres répondus par mois"&&o.l!=="Taux de réussite aux appels d'offres (%)");const ks=['ca','pd','cd','mg','tx','vol'],have=Object.fromEntries(OBJ.filter(o=>o.k).map(o=>[o.k,o]));OBJ=[...ks.map(k=>({...(have[k]||D0(k)),l:D0(k).l})),...OBJ.filter(o=>!o.k)]}
+let ON=0;OBJ.forEach(o=>{o.id='o'+(++ON);o.v=o.v||{};o.r=o.r||{}});
+const saveO=()=>st('meselec_obj',OBJ.map(({k,l,v,r})=>({k,l,v,r})));
+function drawObj(){const t=document.querySelector('#tobj');t.querySelector('thead tr').innerHTML='<th>Objectif</th>'+Y.map(y=>`<th>${y}</th>`).join('')+'<th></th>';
+ t.querySelector('tbody').innerHTML=OBJ.map(o=>`<tr><td>${o.k?esc(o.l):`<input id="ol_${o.id}" type="text" value="${esc(o.l)}" aria-label="Objectif" style="text-align:left;min-width:220px">`}</td>`+Y.map(y=>o.k&&o.k!=='tx'?`<td id="oa_${o.id}_${y}"></td>`:`<td class="i"><input id="ov_${o.id}_${y}" type="number" step="any" min="0" value="${o.v[y]??''}" aria-label="Cible ${esc(o.l)} ${y}"></td>`).join('')+`<td style="width:110px">${o.k?'':`<button type="button" class="del" data-delo="${o.id}">Supprimer</button>`}</td></tr>`).join('')}
+drawObj();$('addo').onclick=()=>{OBJ.push({id:'o'+(++ON),l:'Nouvel objectif',v:{},r:{}});saveO();drawObj();calc();$('ol_o'+ON).focus()};
+
+let FG=ld('meselec_fg2',null)||[['Locaux',2],['Assurances RC pro et décennale',1.5],['Informatique, téléphonie et abonnements',1.5],['Honoraires',1.5]].map(([l,v])=>({l,p:{2027:v}}));let FN=0;FG.forEach(x=>x.id='g'+(++FN));
+const saveFG=()=>st('meselec_fg2',FG.map(({l,p})=>({l,p})));
+if(ld('meselec_fgv',0)<1){FG.forEach(x=>{let last=x.p[2027]??0;if(last==='')last=0;Y.forEach(y=>{const v=x.p[y];if(v==null||v==='')x.p[y]=last;else last=v})});saveFG();st('meselec_fgv',1)}
+function drawFG(){const t=document.querySelector('#tfg');t.querySelector('thead tr').innerHTML='<th>Ligne (% du CA prestations)</th>'+Y.map(y=>`<th>${y}</th>`).join('')+'<th></th>';t.querySelector('tbody').innerHTML=FG.map(x=>`<tr><td><input id="gl_${x.id}" type="text" value="${esc(x.l)}" aria-label="Ligne" style="text-align:left;min-width:200px"></td>`+Y.map(y=>`<td class="i" style="min-width:100px"><input id="gv_${x.id}_${y}" type="number" step="0.1" min="0" value="${x.p[y]??''}" aria-label="${esc(x.l)} ${y} en %"><small id="ga_${x.id}_${y}"></small></td>`).join('')+`<td style="width:110px"><button type="button" class="del" data-delg="${x.id}">Supprimer</button></td></tr>`).join('')}
+drawFG();$('addfg').onclick=()=>{FG.push({id:'g'+(++FN),l:'Nouvelle ligne',p:Object.fromEntries(Y.map(y=>[y,0]))});saveFG();drawFG();calc();$('gl_g'+FN).focus()};
+['tbud_fg','tfac','tep'].forEach(t=>document.querySelector('#'+t+' thead tr').innerHTML='<th>Ligne</th>'+Y.map(y=>`<th>${y}</th>`).join(''));
+
+
+const EXP=[['rr','Responsable régionale',4500,1],['ra',"Responsable d'affaires",3667,1],['ct','Conducteur de travaux',2500,1],['ce',"Chef d'équipe",2222,3],['mo','Électricien',1667,3],['ap','Apprenti électricien','',3,1.18],['aa','Chargé des achats et de la gestion du parc auto','',1,1.18]];
+let EXS=ld('meselec_exp',{u:{},c:{}});const saveE=()=>st('meselec_exp',EXS);
+EXS.m=EXS.m||{};EXS.u=EXS.u||{};EXS.uy=EXS.uy||{};EXS.tr=EXS.tr||{};['rn','ra','ct','aa'].forEach(id=>{if(+EXS.tr[id]>0)$('tr_'+id).value=EXS.tr[id]});document.querySelector('#texpu thead').innerHTML=HPOST(0);document.querySelector('#texpu tbody').innerHTML=EXP.map(([id,l,v,c0,m0])=>`<tr><td>${l}</td><td class="i"><input id="em_${id}" type="number" step="0.01" min="0" value="${EXS.m[id]??(m0||2.5)}" aria-label="Multiplicateur ${l}"></td>`+Y.map((y,i)=>`<td class="i"><input id="eu_${id}_${y}" type="number" step="50" min="0" value="${EXS.uy[id]?.[y]??(i?'':EXS.u[id]??v)}" placeholder="à saisir" aria-label="Salaire net mensuel ${l} en ${y}"><small id="ec_${id}_${y}"></small></td>`).join('')+'</tr>').join('');
+document.querySelector('#texpn thead tr').innerHTML='<th>Poste</th>'+Y.map(y=>`<th>${y}</th>`).join('');
+document.querySelector('#texpn tbody').innerHTML=EXP.map(([id,l,v,c0])=>`<tr><td>${l}</td>`+Y.map((y,i)=>/^(rr|ra|ct|ce|mo|ap|aa)$/.test(id)?`<td><span id="eq_${id}_${y}"></span><small id="ek_${id}_${y}"></small></td>`:`<td class="i"><input id="en_${id}_${y}" type="number" step="1" min="0" value="${EXS.c[id]?.[y]??(i?'':c0)}" aria-label="Nombre de ${l} en ${y}"><small id="ek_${id}_${y}"></small></td>`).join('')+'</tr>').join('');
+document.querySelector('#texpm thead tr').innerHTML='<th>Ligne</th>'+Y.map(y=>`<th>${y}</th>`).join('');
+document.querySelector('#tca thead tr').innerHTML='<th>Ligne</th>'+Y.map(y=>`<th>${y}</th>`).join('');
+document.querySelector('#tca tbody').innerHTML=`<tr><td>CA prestations de services (€)</td><td class="i" style="min-width:140px"><input id="ca" type="number" step="10000" value="2400000" aria-label="CA prestations de services 2027"></td>${Y.slice(1).map(y=>`<td id="cp_${y}"></td>`).join('')}</tr><tr><td>Croissance du CA prestations (%)</td><td>–</td>${Y.slice(1).map(y=>`<td class="i"><input id="g_${y}" type="number" step="0.5" value="8" aria-label="Croissance ${y} en %"></td>`).join('')}</tr><tr><td>CA fournitures (€)</td>${Y.map(y=>`<td id="cx_${y}"></td>`).join('')}</tr><tr><td>CA fournitures (% du CA prestations de services)</td>${Y.map((y,i)=>`<td class="i" style="min-width:120px"><input id="cq_${y}" type="number" step="1" min="0" value="${i?'':0}" aria-label="CA fournitures ${y} en % du CA prestations de services"></td>`).join('')}</tr><tr><td>Marge sur fournitures (%)</td>${Y.map(y=>`<td class="i"><input id="cm_${y}" type="number" step="1" value="20" list="fml" aria-label="Marge sur fournitures ${y}"></td>`).join('')}</tr><tr><td>Marge sur fournitures (€)</td>${Y.map(y=>`<td id="cg_${y}"></td>`).join('')}</tr><tr class="key"><td>Total CA</td>${Y.map(y=>`<td id="ct_${y}"></td>`).join('')}</tr>`;
+drawAdd();
+let RM=null,TY=null;const TBS=[],PHV={},HHF=()=>n('hm')*12*(52-n('scp'))/52*Math.max(2,Math.round(n('pn')));
+function drawM(force){if(!RM)return;const y=+$('ty').value,rows=RM.mt[y];if(force||TY!==y){TY=y;document.querySelector('#treso tbody').innerHTML=rows.map(([e,x],m)=>`<tr><td>${MO[m]} ${y}</td><td class="i" style="width:160px"><input id="te_${m}" type="number" step="500" value="${Math.round(e)}" aria-label="Épargne ${MO[m]}"></td><td id="tc_${m}"></td></tr>`).join('')}
+ rows.forEach(([e,x,c,ov],m)=>{const te=$('te_'+m);if(!ov&&document.activeElement!==te)te.value=Math.round(e);const t=$('tc_'+m);t.textContent=eur(c);t.className=c<0?'neg':''})}
+function calc(){
+ sync();const MV=Math.min(12,Math.max(1,n('mv')||11));
+ const ca0=n('ca'),GF=[1];Y.forEach((y,i)=>{if(i)GF.push(GF[i-1]*(1+n('g_'+y)/100))});
+ const kx=y=>n('k_'+y)>0?100/n('k_'+y):0;
+ const P=ALL(),byId=Object.fromEntries(P.map(p=>[p.id,p]));
+ const base=p=>p.std?n('p_'+p.id):n('ap_'+p.id);
+ const pv=(id,i)=>{if(id==='exp'){const v=PV.exp?.[Y[i]];return v!=null&&v!==''?+v||0:+kx(Y[i]).toFixed(1)}const p=byId[id],s0=Y.indexOf(+p.s);if(i<s0)return 0;for(let j=i;j>s0;j--){const v=PV[id]?.[Y[j]];if(v!=null&&v!=='')return +v}return base(p)};
+ const DEP=P.filter(p=>p.id!=='ep'&&p.id!=='al');
+ const EN=(id,i)=>{let v=0;for(let j=0;j<=i;j++){const e=$('eu_'+id+'_'+Y[j]).value;v=e===''?(j?v*(1+n('infl')/100):0):parseFloat(e)||0}return v};
+ const TC=i=>{const b=EN('ce',i)*n('em_ce')+Math.max(0,n('pn')-2)*EN('mo',i)*n('em_mo')+EN('ap',i)*n('em_ap')+(n('vce')+n('pmat')/12)*(1+n('infl')/100)**i,q=n('qcarb')/100*n('k_'+Y[i]);TBS[i]=b;return q<1?b/(1-q):b};
+ const R={vd:[],is:[],pz:[],mr:[],fr:[],eq:[],net:[],ca:[],cab:[],dep:[],ben:[],al:[],mav:[],d:[],map:[],ep:[],s:[],m:[],o:[],b:[],vb:[],f:[],af:[],fca:[],cat:[],inv:[]};let prev=null;
+ RX.forEach(r=>R['r_'+r.id]=[]);DEP.forEach(p=>{R['c_'+p.id]=[];R['x_'+p.id]=[]});let lq=0;const RL={};
+ Y.forEach((y,i)=>{
+  const cab=ca0*GF[i];let ca=cab;RX.forEach(r=>{const v=y>=r.s?r.v*GF[i]/GF[Y.indexOf(+r.s)]:0;R['r_'+r.id].push(v);ca+=v});
+  {const eq=$('cq_'+y),q=eq.value===''?lq:Math.max(0,parseFloat(eq.value)||0);if(eq.value==='')eq.placeholder=String(lq).replace('.',',');lq=q;const cf=ca*q/100;$('cx_'+y).textContent=eur(cf);$('fm_'+y).value=$('cm_'+y).value;$('fa_'+y).value=cf/(1+n('cm_'+y)/100)}
+  const d=n('d1_'+y)+n('d2_'+y),dpy=DEP.reduce((t,p)=>t+pv(p.id,i),0),fa=n('fa_'+y),fmg=fa*n('fm_'+y)/100,dep=ca*dpy/100+fa,
+   alp=pv('al',i),al=ca*alp/100,epp=pv('ep',i),ep=ca*epp/100,isv=ca*ISR/100,mav=d+isv+ep,brt=ca?mav/ca*100:0,net=mav-d-isv-ep,ben=Math.max(0,net),s=ca+fa+fmg-dep-al-ep-mav;
+  $('br_'+y).value=brt;$('bm_'+y).textContent=eur(mav);$('bd_'+y).textContent=eur(d);$('bi_'+y).textContent=eur(isv);$('be_'+y).textContent=eur(ep);$('bp_'+y).textContent=eur(net);$('bp_'+y).className=$('bn_'+y).className=net<0?'neg':'pos';$('bn_'+y).textContent=ca?pc(net/ca*100):'–';R.net.push(net);
+  const bfr=(ca+fa+fmg)*n('c_'+y)/365-dep*n('f_'+y)/365;
+  $('dt_'+y).textContent=eur(d);R.cab.push(cab);R.ca.push(ca);R.dep.push(dep+al);R.af.push(fa);R.ben.push(ben);R.inv.push(i?R.ben[i-1]:0);R.al.push(al);R.mav.push(mav);R.d.push(d);R.map.push(mav-d);R.ep.push(ep);R.s.push(s);
+  {const q=1-(dpy+alp+epp+brt)/100;R.m.push(q>=0&&brt>0?d*100/brt:(q<0&&fmg>0&&brt>0?Math.max(d*100/brt,fmg/-q):NaN))}
+  R.o.push(ca*0.1);R.b.push(bfr);R.vb.push(prev===null?NaN:bfr-prev);prev=bfr;R.fca.push(fa+fmg);R.cat.push(ca+fa+fmg);R.f.push(fmg);
+  DEP.forEach(p=>R['c_'+p.id].push(ca*pv(p.id,i)/100));
+  const tc=TC(i),pz=tc*n('k_'+y),nb=pz>=0.5?Math.ceil(ca/(Math.round(pz)*MV)-1e-9):0;R.eq.push(nb);R.pz.push(Math.round(pz));R.vd.push(nb*Math.round(pz)*MV);R.c_exp[i]=R.vd[i]*pv('exp',i)/100;if(!i)$('oq_mv').textContent=MV;if(!i)$('oq_mo').textContent=Math.max(0,Math.round(n('pn'))-2)+' par équipe';$('nk_'+y).textContent=eur(tc);
+  $('nn_'+y).textContent=nb;{const hh=HHF(),v=hh>0?+(Math.round(pz)*MV/hh).toFixed(2):0,e=$('ph_'+y);PHV[y]=v;if(document.activeElement!==e)e.value=v||''}$('np_'+y).textContent=nb*Math.max(2,Math.round(n('pn')));{const e=$('pzv_'+y);if(document.activeElement!==e)e.value=Math.round(pz)}
+  if(i)$('cp_'+y).textContent=eur(cab);$('cg_'+y).textContent=eur(fmg);$('ct_'+y).textContent=eur(ca+fa+fmg);$('fe_'+y).textContent=eur(fmg);$('fc_'+y).textContent=eur(fa+fmg)});
+ P.forEach(p=>Y.forEach((y,i)=>{const c=$('pc_'+p.id+'_'+y);if(c)c.textContent=y<p.s?'–':pc(pv(p.id,i));const e=$('pp_'+p.id+'_'+y);if(e)e.placeholder=String(+pv(p.id,i-1).toFixed(2)).replace('.',',')}));
+ Y.forEach((y,i)=>{const p2=v=>String(+v.toFixed(2)).replace('.',',')+' %';$('pm_'+y).textContent=p2(n('br_'+y));$('pd_'+y).textContent=R.ca[i]?p2(R.d[i]/R.ca[i]*100):'–';$('pt_'+y).textContent=pc(P.reduce((t,p)=>t+(p.id==='ep'?0:pv(p.id,i)),0)+n('br_'+y))});
+ Y.forEach((y,i)=>{const e=$('px_'+y);if(e&&document.activeElement!==e)e.value=pv('exp',i)});st('meselec_k',Object.fromEntries(Y.map(y=>[y,$('k_'+y).value])));
+ let cum=0;R.tc=[];R.mt={};
+ Y.forEach((y,i)=>{R.mt[y]=[];for(let m=0;m<12;m++){const o=TM[y+'-'+m]||{},e=o.e??R.ep[i]/12,x=0;cum+=e+x;R.mt[y].push([e,x,cum,o.e!=null])}R.tc.push(cum)});
+ RM=R;drawM(false);
+ const TXS=[];OBJ.forEach(o=>{if(!o.k)o.l=$('ol_'+o.id).value;let last=NaN;Y.forEach((y,i)=>{let tg;if(o.k&&o.k!=='tx'){const pd=n('md_'+y),cd=R.ca[i]*pd/100,nx=i<5?R.ca[i+1]*n('md_'+Y[i+1])/100:(R.ca[4]?cd*R.ca[5]/R.ca[4]:cd);tg=o.k==='ca'?R.ca[i]:o.k==='pd'?pd:o.k==='cd'?cd:o.k==='mg'?nx:(TXS[i]>0?nx/TXS[i]*100:NaN);$('oa_'+o.id+'_'+y).textContent=isNaN(tg)?'–':o.k==='pd'?pc(tg):eur(tg)}else{const e=$('ov_'+o.id+'_'+y);o.v[y]=e.value;tg=e.value===''?last:parseFloat(e.value);if(e.value==='')e.placeholder=isNaN(last)?'à saisir':String(last).replace('.',',');last=tg;if(o.k==='tx')TXS[i]=tg}})});
+ Y.forEach((y,i)=>{$('ms_'+y).textContent=pc(Math.max(0,100-n('md_'+y)));$('mc_'+y).textContent=k(R.ca[i]*n('md_'+y)/100)});
+ const lim=(b,used,B=R.ca)=>{const L=R['c_'+b]||R[b],bn=B===R.ca?'CA prestations':'vendu Exploitation',lp=L.map((v,i)=>B[i]?v/B[i]*100:0),e=$('lim_'+b);const same=lp.every(v=>Math.abs(v-lp[0])<0.05),head='Alerte limite : '+(same?pc(lp[0]):Y.map((y,i)=>y+' '+pc(lp[i])).join(' · '))+(same?' du '+bn:'');
+  if(!used){e.className='lim';e.innerHTML=`<b>${head}</b>`;return}
+  const up=used.map((v,i)=>B[i]?v/B[i]*100:0),over=Y.filter((y,i)=>+up[i].toFixed(1)>+lp[i].toFixed(1));e.className='lim'+(over.length?' bad':'');
+  e.innerHTML=used.every(v=>!v)?`<b>${head}</b>`:`<b>${head}</b><span>Dépenses saisies du bloc, en % du ${bn} : ${Y.map((y,i)=>`${y} ${pc(up[i])}`).join(' · ')}</span><span>${over.length?'Limite dépassée : '+over.map(y=>{const i=Y.indexOf(y);return y+' (dépenses '+pc(up[i])+' pour une limite de '+pc(lp[i])+')'}).join(', ')+'.':'Dans la limite chaque année.'}</span>`};
+ lim('fac');lim('ep');
+ const rowp=(l,a,f,hi)=>`<tr${hi?' class="key"':''}><td>${l}</td>${a.map((v,j)=>`<td class="${f===sg?(v<0?'neg':'pos'):''}">${f(v)}${R.ca[j]?`<small>${pc(v/R.ca[j]*100)}</small>`:''}</td>`).join('')}</tr>`;
+ STF.com.forEach(x=>{if(!x.tr)return;for(const m in OTR)if(OTR[m].test(x.l)){const v=n('ot_'+m);if(v>0)x.tr=v;break}});
+ for(const b in STF){const tot=Y.map(()=>0),hc=Y.map(()=>0),tg={};STF[b].forEach(x=>{x.l=$('sl_'+x.id).value;$('sq_'+x.id).textContent=x.l;x.mul=$('sm_'+x.id).value;let last=0,ln=0;Y.forEach((y,i)=>{const en=$('sn_'+x.id+'_'+y);x.nets[y]=en.value;const nv=en.value===''?(i?ln*(1+n('infl')/100):0):parseFloat(en.value)||0;if(en.value==='')en.placeholder=nv?String(Math.round(nv)):'à saisir';ln=nv;const uf=nv*n('sm_'+x.id)*12;$('sc_'+x.id+'_'+y).textContent=nv?eur(uf):'';let c;if(x.tr||x.fx){c=x.tr?Math.ceil(R.ca[i]/x.tr-1e-9):x.fx;$('sx_'+x.id+'_'+y).textContent=c}else{const e=$('sk_'+x.id+'_'+y);x.cnt[y]=e.value;c=e.value===''?last:parseFloat(e.value)||0;if(e.value==='')e.placeholder=String(last);last=c}tot[i]+=c*uf;hc[i]+=c;if(x.g)(tg[x.g]=tg[x.g]||Y.map(()=>0))[i]+=c*uf;$('sv_'+x.id+'_'+y).textContent=c&&uf?k(c*uf):''})});
+  lim(b,tot);RL[b]=tot;
+  const bud=R['c_'+b]||Y.map(()=>0),tb=document.querySelector('#tbud_'+b);tb.querySelector('thead tr').innerHTML='<th>Ligne</th>'+Y.map(y=>`<th>${y}</th>`).join('');
+  tb.querySelector('tbody').innerHTML=rowp('Budget du bloc',bud,k)+(GRP[b]||[]).map(([g,t])=>rowp('Masse salariale, '+t.split(' :')[0].toLowerCase(),tg[g]||Y.map(()=>0),k)).join('')+rowp('Total des dépenses du bloc',tot,k,1)+rowp('Reste disponible',bud.map((v,i)=>v-tot[i]),sg,1)+`<tr><td>Personnes dans le bloc</td>${hc.map(t=>`<td>${t}</td>`).join('')}</tr>`}
+ const row=(l,a,f,hi)=>`<tr${hi?' class="key"':''}><td>${l}</td>${a.map(v=>`<td class="${f===sg?(v<0?'neg':'pos'):''}">${f(v)}</td>`).join('')}</tr>`;
+ {const tot=Y.map(()=>0),bud=R.c_fg;FG.forEach(x=>{x.l=$('gl_'+x.id).value;let last=0;Y.forEach((y,i)=>{const e=$('gv_'+x.id+'_'+y);x.p[y]=e.value;const v=e.value===''?last:parseFloat(e.value)||0;if(e.value==='')e.placeholder=String(last).replace('.',',');last=v;const a=R.ca[i]*v/100;tot[i]+=a;$('ga_'+x.id+'_'+y).textContent=k(a)})});
+ lim('fg',tot);
+ document.querySelector('#tbud_fg tbody').innerHTML=rowp('Budget des frais généraux',bud,k)+rowp('Total des dépenses du bloc',tot,k,1)+rowp('Reste disponible',bud.map((b,i)=>b-tot[i]),sg,1);RL.fg=tot;}
+ {const tot=Y.map(()=>0),tq=Y.map(()=>0),hc=Y.map(()=>0),ce=[],CN={};EXP.forEach(([id])=>{EXS.m[id]=$('em_'+id).value;let last=0;Y.forEach((y,i)=>{const eu=$('eu_'+id+'_'+y);(EXS.uy[id]=EXS.uy[id]||{})[y]=eu.value;if(!i)EXS.u[id]=eu.value;const nv=EN(id,i);if(eu.value==='')eu.placeholder=nv?String(Math.round(nv)):'à saisir';const uf=nv*n('em_'+id)*12;$('ec_'+id+'_'+y).textContent=nv?eur(uf):'';let c;const TR={ra:n('tr_ra')||4e6,ct:n('tr_ct')||2e6,aa:n('tr_aa')||6e6};EXS.tr={rn:$('tr_rn').value,ra:$('tr_ra').value,ct:$('tr_ct').value,aa:$('tr_aa').value};if(/^(rr|ra|ct|ce|mo|ap|aa)$/.test(id)){c=id==='rr'?(Math.ceil(R.ca[i]/TR.ra-1e-9)>=(n('tr_rn')||2)?1:0):TR[id]?Math.ceil(R.ca[i]/TR[id]-1e-9):R.eq[i]*(id==='mo'?Math.max(0,Math.round(n('pn'))-2):1);$('eq_'+id+'_'+y).textContent=c}else{const e=$('en_'+id+'_'+y);(EXS.c[id]=EXS.c[id]||{})[y]=e.value;c=e.value===''?last:parseFloat(e.value)||0;if(e.value==='')e.placeholder=String(last);last=c}tot[i]+=c*uf;if(/^(ce|mo|ap)$/.test(id))tq[i]+=c*uf;hc[i]+=c;if(id==='ce')ce[i]=c;(CN[id]=CN[id]||[])[i]=c;$('ek_'+id+'_'+y).textContent=c&&uf?k(c*uf):''})});
+ const vd=Y.map((y,i)=>R.eq[i]*R.pz[i]*MV),veh0=(CN.ce[0]*n('vce')+(CN.ra[0]+CN.rr[0])*n('vra')+CN.ct[0]*n('vct'))*12,veh=Y.map((y,i)=>vd[0]?vd[i]*veh0/vd[0]:0);const carb=Y.map((y,i)=>vd[i]*n('qcarb')/100),mat=ce.map((c,i)=>c*n('pmat')*(1+n('infl')/100)**i);RL.exp=tot.map((t,i)=>t+carb[i]+mat[i]+veh[i]);lim('exp',RL.exp,R.vd);
+ const L=[["Vendu Exploitation",vd,k],["Masse salariale des équipes",tq,k,0,1],["Masse salariale de l'encadrement",tot.map((t,i)=>t-tq[i]),k,0,1],["Carburant",carb,k,0,1],["Location du parc auto",veh,k,0,1],["Outillage et EPI",mat,k,0,1],["Total des dépenses de l'Exploitation",RL.exp,k,1,1],["Reste disponible",vd.map((v,i)=>v-RL.exp[i]),sg,1,1],["Personnes dans l'Exploitation",hc,v=>String(v)],["Équipes nécessaires pour le CA",ce,v=>String(v)]];
+ document.querySelector('#texpm tbody').innerHTML=L.map(([l,a,f,hi,p])=>`<tr${hi?' class="key"':''}><td>${l}</td>${a.map((v,j)=>`<td class="${f===sg?(v<0?'neg':'pos'):''}">${f(v)}${p&&vd[j]?`<small>${pc(v/vd[j]*100)}</small>`:''}</td>`).join('')}</tr>`).join('');}
+ {let pb=null;Y.forEach((y,i)=>{const ca=R.ca[i],fa=R.af[i],fmg=R.f[i],brt=n('br_'+y);let dp=0;DEP.forEach(p=>{const v=RL[p.id]?RL[p.id][i]:R['c_'+p.id][i];R['x_'+p.id][i]=v;dp+=v});
+  const dep=dp+fa,bfr=(ca+fa+fmg)*n('c_'+y)/365-dep*n('f_'+y)/365,q=ca?(ca-dp-R.al[i]-R.mav[i])/ca:0;
+  R.dep[i]=dep+R.al[i];{const mr=ca+fa+fmg-dep-R.al[i],is=ca*ISR/100;R.is[i]=is;R.mr[i]=mr;R.s[i]=DEP.reduce((t,p)=>t+R['c_'+p.id][i]-R['x_'+p.id][i],0);R.map[i]=mr-R.d[i]-is;R.ben[i]=Math.max(0,mr-R.d[i]-is-R.ep[i]);R.inv[i]=i?R.ben[i-1]:0;R.fr[i]=mr-R.d[i]-is-R.ep[i]}R.b[i]=bfr;R.vb[i]=pb===null?NaN:bfr-pb;pb=bfr;
+  R.m[i]=q>=0&&brt>0?R.d[i]*100/brt:(q<0&&fmg>0&&brt>0?Math.max(R.d[i]*100/brt,fmg/-q):NaN)})}
+ const ovr=(id,j)=>{const b=id==='exp'?R.vd[j]:R.ca[j];return b?+(R['x_'+id][j]/b*100).toFixed(1)>+(R['c_'+id][j]/b*100).toFixed(1):R['x_'+id][j]>0.5};
+ const PCT=new Set(['is','mr','ca','ben','al','mav','d','map','ep','s','b',...DEP.map(p=>'x_'+p.id)]);
+ const T=[["§","1. Recettes","s-traj"],...(RX.length?[["CA prestations de services (base)","cab",k],...RX.map(r=>["dont "+r.l,"r_"+r.id,k])]:[]),["CA prestations de services","ca",k,RX.length?1:0],["CA fournitures","fca",k],["Total CA","cat",k,1],
+ ["§","2. Dépenses","s-pct"],...DEP.map(p=>[p.l,"x_"+p.id,k]),["Achats fournitures (sans marge)","af",k],["Aléa","al",k],["Dépenses totales (aléa compris)","dep",k,1],
+ ["§","3. Marge avant paiement de la dette, de l'IS et de l'épargne","s-pct"],["Marge avant paiement de la dette, de l'IS et de l'épargne","mr",sg,1],["Budget non dépensé","s",sg],
+ ["§","4. Dette et IS","s-dette"],["Dette","d",k],["Paiement de l'IS","is",k],["Marge après paiement de la dette et de l'IS","map",sg],
+ ["§","5. Trésorerie","s-pct"],["Épargne de trésorerie","ep",k],["Trésorerie cumulée (fin d'année)","tc",k,1],["Objectif de trésorerie : 10 % du CA","o",k],["BFR de l'année","b",k],["Variation du BFR (+ = cash consommé)","vb",x=>isNaN(x)?'–':sg(x)],
+ ["§","6. Capacité d'investissement","s-pct"],["Marge nette réinvestie","ben",k,1],["Investissement réalisé dans l'année","inv",k],
+ ["§","7. Contrôle","s-traj"],["dont marge sur fournitures","f",k]];
+ document.querySelector('#traj tbody').innerHTML=T.map(([l,key,f,hi])=>l==='§'?`<tr class="sec"><td colspan="7">${key} <a href="#${f}">Modifier</a></td></tr>`:`<tr${hi?' class="key"':''}><td>${esc(l)}</td>${R[key].map((v,j)=>`<td class="${key==='s'||key==='map'||key==='mr'?(v<0?'neg':'pos'):key.startsWith('x_')?(ovr(key.slice(2),j)?'neg':'pos'):''}">${f(v)}${PCT.has(key)&&!isNaN(v)&&R.ca[j]?`<small>${pc(v/R.ca[j]*100)}</small>`:''}</td>`).join('')}</tr>`).join('');
+ {const fin=R.b.map((b,i)=>Math.max(0,b-R.tc[i])),dpd=R.b.map((b,i)=>b>0?fin[i]/b*100:0);
+ const BL=[["BFR de l'année (besoin à financer)",R.b,k],["Trésorerie cumulée disponible",R.tc,k],["Encore financé par le factor et Daily",fin,k,1],["Dépendance au factor et Daily (% du BFR)",dpd,pc,1],["Trésorerie qui manque pour sortir",fin,k],["Sortie du factor et de Daily possible ?",fin.map(v=>v<=0?1:0),v=>v?'OUI':'non',1]];
+ document.querySelector('#besoin tbody').innerHTML=BL.map(([l,a,f,hi])=>`<tr${hi?' class="key"':''}><td>${l}</td>${a.map(v=>`<td class="${f===pc?(v>0?'neg':'pos'):''}">${f(v)}</td>`).join('')}</tr>`).join('');}
+ const fin_=R.b.map((b,i)=>Math.max(0,b-R.tc[i]));
+ document.querySelector('#tfac tbody').innerHTML=row('CA prestations de services',R.ca,k)+row('Total CA (avec fournitures)',R.cat,k)+row('Coût du factor et de Daily',R.c_fac,k,1)+row('En % du CA prestations',R.c_fac.map((v,i)=>R.ca[i]?v/R.ca[i]*100:0),pc)+row('BFR encore financé par le factor et Daily',fin_,k)+row('Sortie possible ?',fin_.map(v=>v<=0?1:0),v=>v?'OUI':'non',1);
+ document.querySelector('#tep tbody').innerHTML=row("Épargne de l'année",R.ep,k)+row('En % du CA prestations',R.ep.map((v,i)=>R.ca[i]?v/R.ca[i]*100:0),pc)+row("Trésorerie cumulée (fin d'année)",R.tc,k,1)+row('Objectif : 10 % du CA',R.o,k)+row("Écart avec l'objectif",R.tc.map((v,i)=>v-R.o[i]),sg,1);
+ const mx=Math.max(...R.s.map(Math.abs),1);
+ $('bars').innerHTML=Y.map((y,i)=>{const v=R.s[i],lo=v<0;return `<div class="bar"><span>${y}</span><span><i class="${lo?'n':''}" style="width:${Math.max(2,Math.abs(v)/mx*100)}%"></i></span><em class="${lo?'neg':'pos'}">${sg(v)}${R.ca[i]?' ('+pc(v/R.ca[i]*100)+')':''}</em></div>`}).join('');
+ const bad=Y.filter((y,i)=>R.s[i]<0||R.fr[i]<0),neg=bad;
+ {const v=neg.length?`Modèle non viable : négatif en ${neg.join(', ')}`:'';$('verdict').textContent=v;$('verdict').hidden=!v;}
+ $('warn').textContent=bad.length?`Négatif en ${bad.join(', ')} : réduis les dépenses d'un bloc ou augmente le CA prestations de services.`:'';
+}
+const redraw=()=>{sync();save();drawAdd();calc()};
+$('addr').onclick=()=>{sync();RX.push({id:'r'+(++N),l:'Nouvelle recette',v:0,s:2027});redraw();$('rl_r'+N).focus()};
+$('addp').onclick=()=>{sync();XX.push({id:'x'+(++N),l:'Nouvelle dépense',v:0,s:2027});redraw();$('l_x'+N).focus()};
+document.addEventListener('click',ev=>{const bs=ev.target.closest('[data-adds]');if(bs){const b=bs.dataset.adds;STF[b].push({id:'s'+(++SN),l:'Nouveau poste',net:'',mul:2,cnt:{2027:1},g:bs.dataset.g});saveS();drawStaff(b);calc();$('sl_s'+SN).focus();return}const dq=ev.target.closest('[data-delo]');if(dq){OBJ=OBJ.filter(x=>x.id!==dq.dataset.delo);saveO();drawObj();calc();return}const dg=ev.target.closest('[data-delg]');if(dg){FG=FG.filter(x=>x.id!==dg.dataset.delg);saveFG();drawFG();calc();return}const ds=ev.target.closest('[data-dels]');if(ds){const [b,id]=ds.dataset.dels.split(':');STF[b]=STF[b].filter(x=>x.id!==id);saveS();drawStaff(b);calc();return}const br=ev.target.closest('[data-delr]');if(br){sync();RX=RX.filter(r=>r.id!==br.dataset.delr);save();drawAdd();calc();return}const b=ev.target.closest('[data-del]');if(b){sync();XX=XX.filter(x=>x.id!==b.dataset.del);save();drawAdd();calc()}});
+document.addEventListener('input',e=>{if(e.target.tagName!=='INPUT')return;const id=e.target.id;{const xm=id.match(/^px_(\d{4})$/),xv=xm&&parseFloat(e.target.value);if(xm){(PV.exp=PV.exp||{})[xm[1]]=xv>0?xv:0;st('meselec_pct',PV);if(LEG&&!e.isTrusted&&xv>0)$('k_'+xm[1]).value=+(100/xv).toFixed(4)}const mm=id.match(/^pm_(\d{4})$/);if(mm)$('br_'+mm[1]).value=e.target.value;const zm=id.match(/^pzv_(\d{4})$/),zv=zm&&parseFloat(e.target.value),zb=zm&&TBS[Y.indexOf(+zm[1])];if(zv>0&&zb>0)$('k_'+zm[1]).value=+(zv/(zb+n('qcarb')/100*zv)).toFixed(5);const hq=id.match(/^ph_(\d{4})$/);if(hq){const hv=parseFloat(e.target.value),hb=TBS[Y.indexOf(+hq[1])],hz=hv*HHF()/Math.min(12,Math.max(1,n('mv')||11));if(hv>0&&hb>0&&Math.abs(hv-PHV[hq[1]])>=0.005)$('k_'+hq[1]).value=+(hz/(hb+n('qcarb')/100*hz)).toFixed(5)}}const mm=id.match(/^t(e)_(\d+)$/);if(mm){const key=$('ty').value+'-'+mm[2];TM[key]=TM[key]||{};TM[key][mm[1]]=parseFloat(e.target.value)||0;st('meselec_treso',TM)}const pm=id.match(/^pp_(\w+)_(\d{4})$/);if(pm){(PV[pm[1]]=PV[pm[1]]||{})[pm[2]]=e.target.value===''?null:parseFloat(e.target.value);st('meselec_pct',PV)}if(/^o[lvr]_/.test(id)){calc();saveO();return}if(/^g[lv]_/.test(id)){calc();saveFG();return}if(/^s[lnmk]_|^ot_/.test(id)){calc();saveS();return}if(/^e[unm]_|^tr_/.test(id)){calc();saveE();return}if(/^(rl_|ra_|l_x|ap_)/.test(id)){sync();save();const p=$('pl_'+id.replace(/^(rl_|l_)/,''));if(p&&/^l_/.test(id))p.textContent=e.target.value}calc()});
+document.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;if(e.target.id==='ty'){drawM(true);return}redraw()});
+$('treset').onclick=()=>{const y=$('ty').value;for(let m=0;m<12;m++){if(TM[y+'-'+m])delete TM[y+'-'+m].e}st('meselec_treso',TM);calc();drawM(true)};
+calc();
+if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{const v=PV.exp[y];if(v==null||v==='')PV.exp[y]=n('k_'+y)>0?+(100/n('k_'+y)).toFixed(1):0});st('meselec_pct',PV);st('meselec_expv',1);calc()};setTimeout(end,2500);for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&end(),{capture:true,once:true})}
+}
+</script>
+<script>
+/* Pont RMS (remplace l'enregistrement de Claude) : mémorise les champs modifiés et les rejoue au chargement. */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var val=function(e){return /checkbox|radio/.test(e.type)?e.checked:e.value};
+  var was={},touched={};
+  document.querySelectorAll('input[id],textarea[id],select[id]').forEach(function(e){was[e.id]=val(e)});
+  window.__rmsStratInputs=function(){return Object.keys(touched).filter(function(i){return $(i)}).map(function(i){return [i,i in was?was[i]:null,val($(i))]})};
+  addEventListener('input',function(e){if(e.target&&e.target.id){touched[e.target.id]=1;window.__rmsStratChanged()}},true);
+  addEventListener('change',function(e){if(e.target&&e.target.id){touched[e.target.id]=1;window.__rmsStratChanged()}},true);
+  var saved=null;try{saved=JSON.parse(sessionStorage.getItem('rms_strat_inputs')||'null')}catch(_){}
+  (saved||[]).forEach(function(r){var i=r[0],b=r[2],e=$(i);if(!e)return;var c=val(e);if(c===b)return;touched[i]=1;
+    if(b===!!b){e.click();return}
+    e.value=b;['input','change'].forEach(function(x){e.dispatchEvent(new Event(x,{bubbles:true}))})});
+  if(window.parent!==window)try{window.parent.postMessage({source:'rms-strat',type:'ready'},location.origin)}catch(_){}
+})();
+</script>
+<script>
+/* Onglet actif selon la section visible. */
+(function(){var links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+function upd(){var y=window.scrollY+120,cur=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top+window.scrollY<=y)cur=s});links.forEach(function(a){a.classList.toggle('on',cur&&a.getAttribute('href')==='#'+cur.id)})}
+addEventListener('scroll',upd,{passive:true});upd();})();
+</script>
+</body>
+</html>

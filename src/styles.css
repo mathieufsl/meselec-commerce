@@ -261,12 +261,9 @@
 
 .rms-sidebar {
   border-right: 1px solid rgb(255 255 255 / 0.12);
-  background: linear-gradient(
-    180deg,
-    var(--color-primary-active) 0%,
-    var(--color-primary) 45%,
-    var(--color-accent) 100%
-  );
+  /* Couleurs du logo RMS (bleu #1b6fd6, cyan #00c4d6), identiques dans tous les modules.
+     Le cyan du bas est un peu plus profond pour garder le texte blanc lisible. */
+  background: linear-gradient(180deg, #1552a3 0%, #1b6fd6 45%, #0aa9c4 100%);
   color: #ffffff;
 }
 
