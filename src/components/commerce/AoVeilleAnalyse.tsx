@@ -101,7 +101,7 @@ export function AoVeilleAnalyse({ aoId, canEdit }: { aoId: string; canEdit: bool
         <span className="text-muted-foreground">Annonce de veille :</span>
         <span className="font-medium">{a.intitule}</span>
         <Link
-          to="/veille"
+          to="/commerce/veille"
           className="text-xs text-primary hover:underline"
           onClick={() => {
             // La page Veille rouvre l'annonce mémorisée (onglet « Tous » pour la retrouver).

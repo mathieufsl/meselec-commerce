@@ -277,3 +277,176 @@
 .rms-sidebar-tools {
   background: rgb(0 0 0 / 0.18);
 }
+
+/* ===================== Module Finance (DAF) ===================== */
+:root {
+  /* Cockpit DAF — alias charte */
+  --daf-bg: var(--color-bg-subtle);
+  --daf-panel: var(--color-bg);
+  --daf-row: var(--color-bg-subtle);
+  --daf-border: var(--color-border);
+  --daf-border-strong: var(--color-border-strong);
+  --daf-fg: var(--color-text);
+  --daf-muted: var(--color-text-muted);
+  --daf-ink: var(--color-text);
+  --daf-side: var(--color-bg);
+  --daf-side-elevated: var(--color-bg-subtle);
+  --daf-side-text: var(--color-text-secondary);
+  --daf-side-active: var(--color-primary-subtle);
+  --daf-accent: var(--color-accent);
+  --daf-accent-soft: var(--color-accent-subtle);
+  --daf-planned: var(--color-primary);
+  --daf-realised: var(--rms-success);
+  --daf-realised-soft: var(--rms-success-subtle);
+  --daf-realised-soft-strong: #cdeedd;
+  --daf-good: var(--rms-success);
+  --daf-bad: var(--rms-error);
+  --daf-warn: var(--rms-warning);
+  --daf-good-soft: var(--rms-success-subtle);
+  --daf-bad-soft: var(--rms-error-subtle);
+  --daf-warn-soft: var(--rms-warning-subtle);
+  --daf-shadow: var(--shadow-md);
+  --daf-shadow-sm: var(--shadow-sm);
+  --daf-sans: var(--font-sans);
+  --daf-display: var(--font-sans);
+  --daf-mono: var(--font-mono);
+}
+
+/* Identité Finance : primaire bleu + accent cyan, limitée au shell DAF. */
+.daf-shell {
+  --color-primary: #1b6fd6;
+  --color-primary-hover: #185eb3;
+  --color-primary-active: #154e94;
+  --color-primary-subtle: #e8f1fb;
+  --color-primary-border: #a8c8ef;
+  --color-accent: #00c4d6;
+  --color-accent-subtle: #e6f9fb;
+  --primary: var(--color-primary);
+  --ring: var(--color-primary);
+}
+
+.dark .daf-shell {
+  --color-primary: #4a9ae8;
+  --color-primary-hover: #6bb0f0;
+  --color-primary-active: #1b6fd6;
+  --color-primary-subtle: rgba(27, 111, 214, 0.18);
+  --color-primary-border: rgba(27, 111, 214, 0.35);
+  --color-accent: #33d4e4;
+  --color-accent-subtle: rgba(0, 196, 214, 0.15);
+}
+
+.daf-shell {
+  font-family: var(--daf-sans);
+  background-color: var(--background);
+}
+
+.daf-shell .tabular-nums,
+.daf-shell [class*="font-[family-name:var(--daf-mono)]"] {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--daf-mono);
+}
+
+.daf-panel-surface {
+  background: var(--daf-panel);
+  border: 1px solid var(--daf-border);
+  box-shadow: var(--daf-shadow-sm);
+  border-radius: var(--radius-lg);
+}
+
+.daf-kpi-enter {
+  animation: daf-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.daf-kpi-enter:nth-child(2) {
+  animation-delay: 40ms;
+}
+.daf-kpi-enter:nth-child(3) {
+  animation-delay: 80ms;
+}
+.daf-kpi-enter:nth-child(4) {
+  animation-delay: 120ms;
+}
+.daf-kpi-enter:nth-child(5) {
+  animation-delay: 160ms;
+}
+.daf-kpi-enter:nth-child(6) {
+  animation-delay: 200ms;
+}
+
+@keyframes daf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.daf-main-enter {
+  animation: daf-fade 380ms ease-out both;
+}
+
+@keyframes daf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.daf-shell [data-slot="tabs-list"],
+.daf-shell .tabs-list {
+  background: var(--daf-row);
+  border: 1px solid var(--daf-border);
+}
+
+/* Masque les barres de défilement des rubans d'onglets mobiles */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Gestion tréso — ligne de flottaison */
+:root {
+  --flot-blue: #1b6fd6;
+  --flot-orange: #f08c00;
+  --flot-red: #e5484d;
+  --flot-lane: rgba(27, 111, 214, 0.035);
+  --flot-past: rgba(32, 38, 43, 0.025);
+  --flot-grid: rgba(32, 38, 43, 0.08);
+}
+
+.dark {
+  --flot-blue: #4a9ae8;
+  --flot-orange: #ffa94d;
+  --flot-red: #ff6b6b;
+  --flot-lane: rgba(74, 154, 232, 0.05);
+  --flot-past: rgba(255, 255, 255, 0.025);
+  --flot-grid: rgba(255, 255, 255, 0.08);
+}
+
+.daf-shell .treso-page .tabular-nums,
+.daf-shell .treso-page [class*="font-[family-name:var(--daf-mono)]"] {
+  font-family: var(--font-sans);
+}
+
+.flot-scroll {
+  scrollbar-width: thin;
+}
+
+.flot-pastille circle:nth-child(2) {
+  transition:
+    r 200ms ease,
+    fill-opacity 200ms ease;
+}
+
+.flot-pastille:hover circle:nth-child(2) {
+  stroke: var(--foreground);
+  stroke-width: 1.6;
+}

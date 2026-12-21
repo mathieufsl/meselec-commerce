@@ -194,7 +194,7 @@ export function CommerceAoCard({
 
   return (
     <Link
-      to="/appels-offres/$aoId"
+      to="/commerce/appels-offres/$aoId"
       params={{ aoId: ao.id }}
       draggable={draggable}
       onDragStart={(e) => {

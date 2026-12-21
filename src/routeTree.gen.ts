@@ -11,19 +11,43 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as FournisseursRouteImport } from './routes/fournisseurs'
+import { Route as CommerceRouteRouteImport } from './routes/commerce/route'
+import { Route as FinanceRouteRouteImport } from './routes/finance/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfilRouteImport } from './routes/profil'
-import { Route as ProspectionRouteImport } from './routes/prospection'
-import { Route as VeilleRouteImport } from './routes/veille'
-import { Route as AppelsOffresIndexRouteImport } from './routes/appels-offres/index'
-import { Route as AppelsOffresAoIdRouteImport } from './routes/appels-offres/$aoId'
-import { Route as CataloguesIndexRouteImport } from './routes/catalogues/index'
-import { Route as CataloguesCatalogueIdRouteImport } from './routes/catalogues/$catalogueId'
-import { Route as CeIndexRouteImport } from './routes/ce/index'
-import { Route as CeDossierIdRouteImport } from './routes/ce/$dossierId'
-import { Route as ProspectionIndexRouteImport } from './routes/prospection.index'
-import { Route as ProspectionCartesRouteImport } from './routes/prospection.cartes'
+import { Route as CommerceIndexRouteImport } from './routes/commerce/index'
+import { Route as CommerceAdminRouteImport } from './routes/commerce/admin'
+import { Route as CommerceFournisseursRouteImport } from './routes/commerce/fournisseurs'
+import { Route as CommerceProspectionRouteImport } from './routes/commerce/prospection'
+import { Route as CommerceVeilleRouteImport } from './routes/commerce/veille'
+import { Route as FinanceIndexRouteImport } from './routes/finance/index'
+import { Route as FinanceAnalytiqueRouteRouteImport } from './routes/finance/analytique/route'
+import { Route as FinanceBriefingRouteImport } from './routes/finance/briefing'
+import { Route as FinanceChantiersRouteImport } from './routes/finance/chantiers'
+import { Route as FinanceForecastRouteImport } from './routes/finance/forecast'
+import { Route as FinancePostesRouteRouteImport } from './routes/finance/postes/route'
+import { Route as FinanceReglagesRouteImport } from './routes/finance/reglages'
+import { Route as FinanceSituationRouteImport } from './routes/finance/situation'
+import { Route as FinanceTresorerieRouteImport } from './routes/finance/tresorerie'
+import { Route as CommerceAppelsOffresIndexRouteImport } from './routes/commerce/appels-offres/index'
+import { Route as CommerceAppelsOffresAoIdRouteImport } from './routes/commerce/appels-offres/$aoId'
+import { Route as CommerceCataloguesIndexRouteImport } from './routes/commerce/catalogues/index'
+import { Route as CommerceCataloguesCatalogueIdRouteImport } from './routes/commerce/catalogues/$catalogueId'
+import { Route as CommerceCeIndexRouteImport } from './routes/commerce/ce/index'
+import { Route as CommerceCeDossierIdRouteImport } from './routes/commerce/ce/$dossierId'
+import { Route as CommerceProspectionIndexRouteImport } from './routes/commerce/prospection.index'
+import { Route as CommerceProspectionCartesRouteImport } from './routes/commerce/prospection.cartes'
+import { Route as FinanceAnalytiqueAtterrissageRouteImport } from './routes/finance/analytique/atterrissage'
+import { Route as FinanceAnalytiqueBudgetRouteImport } from './routes/finance/analytique/budget'
+import { Route as FinanceAnalytiquePnlTcdRouteImport } from './routes/finance/analytique/pnl-tcd'
+import { Route as FinanceAnalytiqueSimulationRouteImport } from './routes/finance/analytique/simulation'
+import { Route as FinanceAnalytiqueTresoTcdRouteImport } from './routes/finance/analytique/treso-tcd'
+import { Route as FinancePostesCcaRouteImport } from './routes/finance/postes/cca'
+import { Route as FinancePostesClientsRouteImport } from './routes/finance/postes/clients'
+import { Route as FinancePostesPrelevementsRouteImport } from './routes/finance/postes/prelevements'
+import { Route as FinancePostesSocialRouteImport } from './routes/finance/postes/social'
+import { Route as FinancePostesTvaRouteImport } from './routes/finance/postes/tva'
+import { Route as FinancePostesVirementsRouteImport } from './routes/finance/postes/virements'
 import { Route as ApiPublicCronVeilleDailyRouteImport } from './routes/api/public/cron/veille-daily'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -37,9 +61,14 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FournisseursRoute = FournisseursRouteImport.update({
-  id: '/fournisseurs',
-  path: '/fournisseurs',
+const CommerceRouteRoute = CommerceRouteRouteImport.update({
+  id: '/commerce',
+  path: '/commerce',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceRouteRoute = FinanceRouteRouteImport.update({
+  id: '/finance',
+  path: '/finance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -52,55 +81,179 @@ const ProfilRoute = ProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProspectionRoute = ProspectionRouteImport.update({
-  id: '/prospection',
-  path: '/prospection',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VeilleRoute = VeilleRouteImport.update({
-  id: '/veille',
-  path: '/veille',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppelsOffresIndexRoute = AppelsOffresIndexRouteImport.update({
-  id: '/appels-offres/',
-  path: '/appels-offres/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppelsOffresAoIdRoute = AppelsOffresAoIdRouteImport.update({
-  id: '/appels-offres/$aoId',
-  path: '/appels-offres/$aoId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CataloguesIndexRoute = CataloguesIndexRouteImport.update({
-  id: '/catalogues/',
-  path: '/catalogues/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CataloguesCatalogueIdRoute = CataloguesCatalogueIdRouteImport.update({
-  id: '/catalogues/$catalogueId',
-  path: '/catalogues/$catalogueId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CeIndexRoute = CeIndexRouteImport.update({
-  id: '/ce/',
-  path: '/ce/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CeDossierIdRoute = CeDossierIdRouteImport.update({
-  id: '/ce/$dossierId',
-  path: '/ce/$dossierId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProspectionIndexRoute = ProspectionIndexRouteImport.update({
+const CommerceIndexRoute = CommerceIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ProspectionRoute,
+  getParentRoute: () => CommerceRouteRoute,
 } as any)
-const ProspectionCartesRoute = ProspectionCartesRouteImport.update({
-  id: '/cartes',
-  path: '/cartes',
-  getParentRoute: () => ProspectionRoute,
+const CommerceAdminRoute = CommerceAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommerceFournisseursRoute = CommerceFournisseursRouteImport.update({
+  id: '/fournisseurs',
+  path: '/fournisseurs',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommerceProspectionRoute = CommerceProspectionRouteImport.update({
+  id: '/prospection',
+  path: '/prospection',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommerceVeilleRoute = CommerceVeilleRouteImport.update({
+  id: '/veille',
+  path: '/veille',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const FinanceIndexRoute = FinanceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceAnalytiqueRouteRoute = FinanceAnalytiqueRouteRouteImport.update({
+  id: '/analytique',
+  path: '/analytique',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceBriefingRoute = FinanceBriefingRouteImport.update({
+  id: '/briefing',
+  path: '/briefing',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceChantiersRoute = FinanceChantiersRouteImport.update({
+  id: '/chantiers',
+  path: '/chantiers',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceForecastRoute = FinanceForecastRouteImport.update({
+  id: '/forecast',
+  path: '/forecast',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinancePostesRouteRoute = FinancePostesRouteRouteImport.update({
+  id: '/postes',
+  path: '/postes',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceReglagesRoute = FinanceReglagesRouteImport.update({
+  id: '/reglages',
+  path: '/reglages',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceSituationRoute = FinanceSituationRouteImport.update({
+  id: '/situation',
+  path: '/situation',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const FinanceTresorerieRoute = FinanceTresorerieRouteImport.update({
+  id: '/tresorerie',
+  path: '/tresorerie',
+  getParentRoute: () => FinanceRouteRoute,
+} as any)
+const CommerceAppelsOffresIndexRoute =
+  CommerceAppelsOffresIndexRouteImport.update({
+    id: '/appels-offres/',
+    path: '/appels-offres/',
+    getParentRoute: () => CommerceRouteRoute,
+  } as any)
+const CommerceAppelsOffresAoIdRoute =
+  CommerceAppelsOffresAoIdRouteImport.update({
+    id: '/appels-offres/$aoId',
+    path: '/appels-offres/$aoId',
+    getParentRoute: () => CommerceRouteRoute,
+  } as any)
+const CommerceCataloguesIndexRoute = CommerceCataloguesIndexRouteImport.update({
+  id: '/catalogues/',
+  path: '/catalogues/',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommerceCataloguesCatalogueIdRoute =
+  CommerceCataloguesCatalogueIdRouteImport.update({
+    id: '/catalogues/$catalogueId',
+    path: '/catalogues/$catalogueId',
+    getParentRoute: () => CommerceRouteRoute,
+  } as any)
+const CommerceCeIndexRoute = CommerceCeIndexRouteImport.update({
+  id: '/ce/',
+  path: '/ce/',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommerceCeDossierIdRoute = CommerceCeDossierIdRouteImport.update({
+  id: '/ce/$dossierId',
+  path: '/ce/$dossierId',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommerceProspectionIndexRoute =
+  CommerceProspectionIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => CommerceProspectionRoute,
+  } as any)
+const CommerceProspectionCartesRoute =
+  CommerceProspectionCartesRouteImport.update({
+    id: '/cartes',
+    path: '/cartes',
+    getParentRoute: () => CommerceProspectionRoute,
+  } as any)
+const FinanceAnalytiqueAtterrissageRoute =
+  FinanceAnalytiqueAtterrissageRouteImport.update({
+    id: '/atterrissage',
+    path: '/atterrissage',
+    getParentRoute: () => FinanceAnalytiqueRouteRoute,
+  } as any)
+const FinanceAnalytiqueBudgetRoute = FinanceAnalytiqueBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
+  getParentRoute: () => FinanceAnalytiqueRouteRoute,
+} as any)
+const FinanceAnalytiquePnlTcdRoute = FinanceAnalytiquePnlTcdRouteImport.update({
+  id: '/pnl-tcd',
+  path: '/pnl-tcd',
+  getParentRoute: () => FinanceAnalytiqueRouteRoute,
+} as any)
+const FinanceAnalytiqueSimulationRoute =
+  FinanceAnalytiqueSimulationRouteImport.update({
+    id: '/simulation',
+    path: '/simulation',
+    getParentRoute: () => FinanceAnalytiqueRouteRoute,
+  } as any)
+const FinanceAnalytiqueTresoTcdRoute =
+  FinanceAnalytiqueTresoTcdRouteImport.update({
+    id: '/treso-tcd',
+    path: '/treso-tcd',
+    getParentRoute: () => FinanceAnalytiqueRouteRoute,
+  } as any)
+const FinancePostesCcaRoute = FinancePostesCcaRouteImport.update({
+  id: '/cca',
+  path: '/cca',
+  getParentRoute: () => FinancePostesRouteRoute,
+} as any)
+const FinancePostesClientsRoute = FinancePostesClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => FinancePostesRouteRoute,
+} as any)
+const FinancePostesPrelevementsRoute =
+  FinancePostesPrelevementsRouteImport.update({
+    id: '/prelevements',
+    path: '/prelevements',
+    getParentRoute: () => FinancePostesRouteRoute,
+  } as any)
+const FinancePostesSocialRoute = FinancePostesSocialRouteImport.update({
+  id: '/social',
+  path: '/social',
+  getParentRoute: () => FinancePostesRouteRoute,
+} as any)
+const FinancePostesTvaRoute = FinancePostesTvaRouteImport.update({
+  id: '/tva',
+  path: '/tva',
+  getParentRoute: () => FinancePostesRouteRoute,
+} as any)
+const FinancePostesVirementsRoute = FinancePostesVirementsRouteImport.update({
+  id: '/virements',
+  path: '/virements',
+  getParentRoute: () => FinancePostesRouteRoute,
 } as any)
 const ApiPublicCronVeilleDailyRoute =
   ApiPublicCronVeilleDailyRouteImport.update({
@@ -117,58 +270,128 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/commerce': typeof CommerceRouteRouteWithChildren
+  '/finance': typeof FinanceRouteRouteWithChildren
   '/admin': typeof AdminRoute
-  '/fournisseurs': typeof FournisseursRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
-  '/prospection': typeof ProspectionRouteWithChildren
-  '/veille': typeof VeilleRoute
-  '/appels-offres/$aoId': typeof AppelsOffresAoIdRoute
-  '/catalogues/$catalogueId': typeof CataloguesCatalogueIdRoute
-  '/ce/$dossierId': typeof CeDossierIdRoute
-  '/prospection/cartes': typeof ProspectionCartesRoute
-  '/appels-offres/': typeof AppelsOffresIndexRoute
-  '/catalogues/': typeof CataloguesIndexRoute
-  '/ce/': typeof CeIndexRoute
-  '/prospection/': typeof ProspectionIndexRoute
+  '/finance/analytique': typeof FinanceAnalytiqueRouteRouteWithChildren
+  '/finance/postes': typeof FinancePostesRouteRouteWithChildren
+  '/commerce/admin': typeof CommerceAdminRoute
+  '/commerce/fournisseurs': typeof CommerceFournisseursRoute
+  '/commerce/prospection': typeof CommerceProspectionRouteWithChildren
+  '/commerce/veille': typeof CommerceVeilleRoute
+  '/finance/briefing': typeof FinanceBriefingRoute
+  '/finance/chantiers': typeof FinanceChantiersRoute
+  '/finance/forecast': typeof FinanceForecastRoute
+  '/finance/reglages': typeof FinanceReglagesRoute
+  '/finance/situation': typeof FinanceSituationRoute
+  '/finance/tresorerie': typeof FinanceTresorerieRoute
+  '/commerce/': typeof CommerceIndexRoute
+  '/finance/': typeof FinanceIndexRoute
+  '/commerce/appels-offres/$aoId': typeof CommerceAppelsOffresAoIdRoute
+  '/commerce/catalogues/$catalogueId': typeof CommerceCataloguesCatalogueIdRoute
+  '/commerce/ce/$dossierId': typeof CommerceCeDossierIdRoute
+  '/commerce/prospection/cartes': typeof CommerceProspectionCartesRoute
+  '/finance/analytique/atterrissage': typeof FinanceAnalytiqueAtterrissageRoute
+  '/finance/analytique/budget': typeof FinanceAnalytiqueBudgetRoute
+  '/finance/analytique/pnl-tcd': typeof FinanceAnalytiquePnlTcdRoute
+  '/finance/analytique/simulation': typeof FinanceAnalytiqueSimulationRoute
+  '/finance/analytique/treso-tcd': typeof FinanceAnalytiqueTresoTcdRoute
+  '/finance/postes/cca': typeof FinancePostesCcaRoute
+  '/finance/postes/clients': typeof FinancePostesClientsRoute
+  '/finance/postes/prelevements': typeof FinancePostesPrelevementsRoute
+  '/finance/postes/social': typeof FinancePostesSocialRoute
+  '/finance/postes/tva': typeof FinancePostesTvaRoute
+  '/finance/postes/virements': typeof FinancePostesVirementsRoute
+  '/commerce/appels-offres/': typeof CommerceAppelsOffresIndexRoute
+  '/commerce/catalogues/': typeof CommerceCataloguesIndexRoute
+  '/commerce/ce/': typeof CommerceCeIndexRoute
+  '/commerce/prospection/': typeof CommerceProspectionIndexRoute
   '/api/public/cron/veille-daily': typeof ApiPublicCronVeilleDailyRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/fournisseurs': typeof FournisseursRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
-  '/veille': typeof VeilleRoute
-  '/appels-offres/$aoId': typeof AppelsOffresAoIdRoute
-  '/catalogues/$catalogueId': typeof CataloguesCatalogueIdRoute
-  '/ce/$dossierId': typeof CeDossierIdRoute
-  '/prospection/cartes': typeof ProspectionCartesRoute
-  '/appels-offres': typeof AppelsOffresIndexRoute
-  '/catalogues': typeof CataloguesIndexRoute
-  '/ce': typeof CeIndexRoute
-  '/prospection': typeof ProspectionIndexRoute
+  '/finance/analytique': typeof FinanceAnalytiqueRouteRouteWithChildren
+  '/finance/postes': typeof FinancePostesRouteRouteWithChildren
+  '/commerce/admin': typeof CommerceAdminRoute
+  '/commerce/fournisseurs': typeof CommerceFournisseursRoute
+  '/commerce/veille': typeof CommerceVeilleRoute
+  '/finance/briefing': typeof FinanceBriefingRoute
+  '/finance/chantiers': typeof FinanceChantiersRoute
+  '/finance/forecast': typeof FinanceForecastRoute
+  '/finance/reglages': typeof FinanceReglagesRoute
+  '/finance/situation': typeof FinanceSituationRoute
+  '/finance/tresorerie': typeof FinanceTresorerieRoute
+  '/commerce': typeof CommerceIndexRoute
+  '/finance': typeof FinanceIndexRoute
+  '/commerce/appels-offres/$aoId': typeof CommerceAppelsOffresAoIdRoute
+  '/commerce/catalogues/$catalogueId': typeof CommerceCataloguesCatalogueIdRoute
+  '/commerce/ce/$dossierId': typeof CommerceCeDossierIdRoute
+  '/commerce/prospection/cartes': typeof CommerceProspectionCartesRoute
+  '/finance/analytique/atterrissage': typeof FinanceAnalytiqueAtterrissageRoute
+  '/finance/analytique/budget': typeof FinanceAnalytiqueBudgetRoute
+  '/finance/analytique/pnl-tcd': typeof FinanceAnalytiquePnlTcdRoute
+  '/finance/analytique/simulation': typeof FinanceAnalytiqueSimulationRoute
+  '/finance/analytique/treso-tcd': typeof FinanceAnalytiqueTresoTcdRoute
+  '/finance/postes/cca': typeof FinancePostesCcaRoute
+  '/finance/postes/clients': typeof FinancePostesClientsRoute
+  '/finance/postes/prelevements': typeof FinancePostesPrelevementsRoute
+  '/finance/postes/social': typeof FinancePostesSocialRoute
+  '/finance/postes/tva': typeof FinancePostesTvaRoute
+  '/finance/postes/virements': typeof FinancePostesVirementsRoute
+  '/commerce/appels-offres': typeof CommerceAppelsOffresIndexRoute
+  '/commerce/catalogues': typeof CommerceCataloguesIndexRoute
+  '/commerce/ce': typeof CommerceCeIndexRoute
+  '/commerce/prospection': typeof CommerceProspectionIndexRoute
   '/api/public/cron/veille-daily': typeof ApiPublicCronVeilleDailyRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/commerce': typeof CommerceRouteRouteWithChildren
+  '/finance': typeof FinanceRouteRouteWithChildren
   '/admin': typeof AdminRoute
-  '/fournisseurs': typeof FournisseursRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
-  '/prospection': typeof ProspectionRouteWithChildren
-  '/veille': typeof VeilleRoute
-  '/appels-offres/$aoId': typeof AppelsOffresAoIdRoute
-  '/catalogues/$catalogueId': typeof CataloguesCatalogueIdRoute
-  '/ce/$dossierId': typeof CeDossierIdRoute
-  '/prospection/cartes': typeof ProspectionCartesRoute
-  '/appels-offres/': typeof AppelsOffresIndexRoute
-  '/catalogues/': typeof CataloguesIndexRoute
-  '/ce/': typeof CeIndexRoute
-  '/prospection/': typeof ProspectionIndexRoute
+  '/finance/analytique': typeof FinanceAnalytiqueRouteRouteWithChildren
+  '/finance/postes': typeof FinancePostesRouteRouteWithChildren
+  '/commerce/admin': typeof CommerceAdminRoute
+  '/commerce/fournisseurs': typeof CommerceFournisseursRoute
+  '/commerce/prospection': typeof CommerceProspectionRouteWithChildren
+  '/commerce/veille': typeof CommerceVeilleRoute
+  '/finance/briefing': typeof FinanceBriefingRoute
+  '/finance/chantiers': typeof FinanceChantiersRoute
+  '/finance/forecast': typeof FinanceForecastRoute
+  '/finance/reglages': typeof FinanceReglagesRoute
+  '/finance/situation': typeof FinanceSituationRoute
+  '/finance/tresorerie': typeof FinanceTresorerieRoute
+  '/commerce/': typeof CommerceIndexRoute
+  '/finance/': typeof FinanceIndexRoute
+  '/commerce/appels-offres/$aoId': typeof CommerceAppelsOffresAoIdRoute
+  '/commerce/catalogues/$catalogueId': typeof CommerceCataloguesCatalogueIdRoute
+  '/commerce/ce/$dossierId': typeof CommerceCeDossierIdRoute
+  '/commerce/prospection/cartes': typeof CommerceProspectionCartesRoute
+  '/finance/analytique/atterrissage': typeof FinanceAnalytiqueAtterrissageRoute
+  '/finance/analytique/budget': typeof FinanceAnalytiqueBudgetRoute
+  '/finance/analytique/pnl-tcd': typeof FinanceAnalytiquePnlTcdRoute
+  '/finance/analytique/simulation': typeof FinanceAnalytiqueSimulationRoute
+  '/finance/analytique/treso-tcd': typeof FinanceAnalytiqueTresoTcdRoute
+  '/finance/postes/cca': typeof FinancePostesCcaRoute
+  '/finance/postes/clients': typeof FinancePostesClientsRoute
+  '/finance/postes/prelevements': typeof FinancePostesPrelevementsRoute
+  '/finance/postes/social': typeof FinancePostesSocialRoute
+  '/finance/postes/tva': typeof FinancePostesTvaRoute
+  '/finance/postes/virements': typeof FinancePostesVirementsRoute
+  '/commerce/appels-offres/': typeof CommerceAppelsOffresIndexRoute
+  '/commerce/catalogues/': typeof CommerceCataloguesIndexRoute
+  '/commerce/ce/': typeof CommerceCeIndexRoute
+  '/commerce/prospection/': typeof CommerceProspectionIndexRoute
   '/api/public/cron/veille-daily': typeof ApiPublicCronVeilleDailyRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -176,75 +399,138 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/commerce'
+    | '/finance'
     | '/admin'
-    | '/fournisseurs'
     | '/login'
     | '/profil'
-    | '/prospection'
-    | '/veille'
-    | '/appels-offres/$aoId'
-    | '/catalogues/$catalogueId'
-    | '/ce/$dossierId'
-    | '/prospection/cartes'
-    | '/appels-offres/'
-    | '/catalogues/'
-    | '/ce/'
-    | '/prospection/'
+    | '/finance/analytique'
+    | '/finance/postes'
+    | '/commerce/admin'
+    | '/commerce/fournisseurs'
+    | '/commerce/prospection'
+    | '/commerce/veille'
+    | '/finance/briefing'
+    | '/finance/chantiers'
+    | '/finance/forecast'
+    | '/finance/reglages'
+    | '/finance/situation'
+    | '/finance/tresorerie'
+    | '/commerce/'
+    | '/finance/'
+    | '/commerce/appels-offres/$aoId'
+    | '/commerce/catalogues/$catalogueId'
+    | '/commerce/ce/$dossierId'
+    | '/commerce/prospection/cartes'
+    | '/finance/analytique/atterrissage'
+    | '/finance/analytique/budget'
+    | '/finance/analytique/pnl-tcd'
+    | '/finance/analytique/simulation'
+    | '/finance/analytique/treso-tcd'
+    | '/finance/postes/cca'
+    | '/finance/postes/clients'
+    | '/finance/postes/prelevements'
+    | '/finance/postes/social'
+    | '/finance/postes/tva'
+    | '/finance/postes/virements'
+    | '/commerce/appels-offres/'
+    | '/commerce/catalogues/'
+    | '/commerce/ce/'
+    | '/commerce/prospection/'
     | '/api/public/cron/veille-daily'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
-    | '/fournisseurs'
     | '/login'
     | '/profil'
-    | '/veille'
-    | '/appels-offres/$aoId'
-    | '/catalogues/$catalogueId'
-    | '/ce/$dossierId'
-    | '/prospection/cartes'
-    | '/appels-offres'
-    | '/catalogues'
-    | '/ce'
-    | '/prospection'
+    | '/finance/analytique'
+    | '/finance/postes'
+    | '/commerce/admin'
+    | '/commerce/fournisseurs'
+    | '/commerce/veille'
+    | '/finance/briefing'
+    | '/finance/chantiers'
+    | '/finance/forecast'
+    | '/finance/reglages'
+    | '/finance/situation'
+    | '/finance/tresorerie'
+    | '/commerce'
+    | '/finance'
+    | '/commerce/appels-offres/$aoId'
+    | '/commerce/catalogues/$catalogueId'
+    | '/commerce/ce/$dossierId'
+    | '/commerce/prospection/cartes'
+    | '/finance/analytique/atterrissage'
+    | '/finance/analytique/budget'
+    | '/finance/analytique/pnl-tcd'
+    | '/finance/analytique/simulation'
+    | '/finance/analytique/treso-tcd'
+    | '/finance/postes/cca'
+    | '/finance/postes/clients'
+    | '/finance/postes/prelevements'
+    | '/finance/postes/social'
+    | '/finance/postes/tva'
+    | '/finance/postes/virements'
+    | '/commerce/appels-offres'
+    | '/commerce/catalogues'
+    | '/commerce/ce'
+    | '/commerce/prospection'
     | '/api/public/cron/veille-daily'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
+    | '/commerce'
+    | '/finance'
     | '/admin'
-    | '/fournisseurs'
     | '/login'
     | '/profil'
-    | '/prospection'
-    | '/veille'
-    | '/appels-offres/$aoId'
-    | '/catalogues/$catalogueId'
-    | '/ce/$dossierId'
-    | '/prospection/cartes'
-    | '/appels-offres/'
-    | '/catalogues/'
-    | '/ce/'
-    | '/prospection/'
+    | '/finance/analytique'
+    | '/finance/postes'
+    | '/commerce/admin'
+    | '/commerce/fournisseurs'
+    | '/commerce/prospection'
+    | '/commerce/veille'
+    | '/finance/briefing'
+    | '/finance/chantiers'
+    | '/finance/forecast'
+    | '/finance/reglages'
+    | '/finance/situation'
+    | '/finance/tresorerie'
+    | '/commerce/'
+    | '/finance/'
+    | '/commerce/appels-offres/$aoId'
+    | '/commerce/catalogues/$catalogueId'
+    | '/commerce/ce/$dossierId'
+    | '/commerce/prospection/cartes'
+    | '/finance/analytique/atterrissage'
+    | '/finance/analytique/budget'
+    | '/finance/analytique/pnl-tcd'
+    | '/finance/analytique/simulation'
+    | '/finance/analytique/treso-tcd'
+    | '/finance/postes/cca'
+    | '/finance/postes/clients'
+    | '/finance/postes/prelevements'
+    | '/finance/postes/social'
+    | '/finance/postes/tva'
+    | '/finance/postes/virements'
+    | '/commerce/appels-offres/'
+    | '/commerce/catalogues/'
+    | '/commerce/ce/'
+    | '/commerce/prospection/'
     | '/api/public/cron/veille-daily'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CommerceRouteRoute: typeof CommerceRouteRouteWithChildren
+  FinanceRouteRoute: typeof FinanceRouteRouteWithChildren
   AdminRoute: typeof AdminRoute
-  FournisseursRoute: typeof FournisseursRoute
   LoginRoute: typeof LoginRoute
   ProfilRoute: typeof ProfilRoute
-  ProspectionRoute: typeof ProspectionRouteWithChildren
-  VeilleRoute: typeof VeilleRoute
-  AppelsOffresAoIdRoute: typeof AppelsOffresAoIdRoute
-  CataloguesCatalogueIdRoute: typeof CataloguesCatalogueIdRoute
-  CeDossierIdRoute: typeof CeDossierIdRoute
-  AppelsOffresIndexRoute: typeof AppelsOffresIndexRoute
-  CataloguesIndexRoute: typeof CataloguesIndexRoute
-  CeIndexRoute: typeof CeIndexRoute
   ApiPublicCronVeilleDailyRoute: typeof ApiPublicCronVeilleDailyRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -265,11 +551,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fournisseurs': {
-      id: '/fournisseurs'
-      path: '/fournisseurs'
-      fullPath: '/fournisseurs'
-      preLoaderRoute: typeof FournisseursRouteImport
+    '/commerce': {
+      id: '/commerce'
+      path: '/commerce'
+      fullPath: '/commerce'
+      preLoaderRoute: typeof CommerceRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance': {
+      id: '/finance'
+      path: '/finance'
+      fullPath: '/finance'
+      preLoaderRoute: typeof FinanceRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -286,75 +579,236 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/prospection': {
-      id: '/prospection'
-      path: '/prospection'
-      fullPath: '/prospection'
-      preLoaderRoute: typeof ProspectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/veille': {
-      id: '/veille'
-      path: '/veille'
-      fullPath: '/veille'
-      preLoaderRoute: typeof VeilleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/appels-offres/': {
-      id: '/appels-offres/'
-      path: '/appels-offres'
-      fullPath: '/appels-offres/'
-      preLoaderRoute: typeof AppelsOffresIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/appels-offres/$aoId': {
-      id: '/appels-offres/$aoId'
-      path: '/appels-offres/$aoId'
-      fullPath: '/appels-offres/$aoId'
-      preLoaderRoute: typeof AppelsOffresAoIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/catalogues/': {
-      id: '/catalogues/'
-      path: '/catalogues'
-      fullPath: '/catalogues/'
-      preLoaderRoute: typeof CataloguesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/catalogues/$catalogueId': {
-      id: '/catalogues/$catalogueId'
-      path: '/catalogues/$catalogueId'
-      fullPath: '/catalogues/$catalogueId'
-      preLoaderRoute: typeof CataloguesCatalogueIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ce/': {
-      id: '/ce/'
-      path: '/ce'
-      fullPath: '/ce/'
-      preLoaderRoute: typeof CeIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ce/$dossierId': {
-      id: '/ce/$dossierId'
-      path: '/ce/$dossierId'
-      fullPath: '/ce/$dossierId'
-      preLoaderRoute: typeof CeDossierIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prospection/': {
-      id: '/prospection/'
+    '/commerce/': {
+      id: '/commerce/'
       path: '/'
-      fullPath: '/prospection/'
-      preLoaderRoute: typeof ProspectionIndexRouteImport
-      parentRoute: typeof ProspectionRoute
+      fullPath: '/commerce/'
+      preLoaderRoute: typeof CommerceIndexRouteImport
+      parentRoute: typeof CommerceRouteRoute
     }
-    '/prospection/cartes': {
-      id: '/prospection/cartes'
+    '/commerce/admin': {
+      id: '/commerce/admin'
+      path: '/admin'
+      fullPath: '/commerce/admin'
+      preLoaderRoute: typeof CommerceAdminRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/fournisseurs': {
+      id: '/commerce/fournisseurs'
+      path: '/fournisseurs'
+      fullPath: '/commerce/fournisseurs'
+      preLoaderRoute: typeof CommerceFournisseursRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/prospection': {
+      id: '/commerce/prospection'
+      path: '/prospection'
+      fullPath: '/commerce/prospection'
+      preLoaderRoute: typeof CommerceProspectionRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/veille': {
+      id: '/commerce/veille'
+      path: '/veille'
+      fullPath: '/commerce/veille'
+      preLoaderRoute: typeof CommerceVeilleRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/finance/': {
+      id: '/finance/'
+      path: '/'
+      fullPath: '/finance/'
+      preLoaderRoute: typeof FinanceIndexRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/analytique': {
+      id: '/finance/analytique'
+      path: '/analytique'
+      fullPath: '/finance/analytique'
+      preLoaderRoute: typeof FinanceAnalytiqueRouteRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/briefing': {
+      id: '/finance/briefing'
+      path: '/briefing'
+      fullPath: '/finance/briefing'
+      preLoaderRoute: typeof FinanceBriefingRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/chantiers': {
+      id: '/finance/chantiers'
+      path: '/chantiers'
+      fullPath: '/finance/chantiers'
+      preLoaderRoute: typeof FinanceChantiersRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/forecast': {
+      id: '/finance/forecast'
+      path: '/forecast'
+      fullPath: '/finance/forecast'
+      preLoaderRoute: typeof FinanceForecastRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/postes': {
+      id: '/finance/postes'
+      path: '/postes'
+      fullPath: '/finance/postes'
+      preLoaderRoute: typeof FinancePostesRouteRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/reglages': {
+      id: '/finance/reglages'
+      path: '/reglages'
+      fullPath: '/finance/reglages'
+      preLoaderRoute: typeof FinanceReglagesRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/situation': {
+      id: '/finance/situation'
+      path: '/situation'
+      fullPath: '/finance/situation'
+      preLoaderRoute: typeof FinanceSituationRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/finance/tresorerie': {
+      id: '/finance/tresorerie'
+      path: '/tresorerie'
+      fullPath: '/finance/tresorerie'
+      preLoaderRoute: typeof FinanceTresorerieRouteImport
+      parentRoute: typeof FinanceRouteRoute
+    }
+    '/commerce/appels-offres/': {
+      id: '/commerce/appels-offres/'
+      path: '/appels-offres'
+      fullPath: '/commerce/appels-offres/'
+      preLoaderRoute: typeof CommerceAppelsOffresIndexRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/appels-offres/$aoId': {
+      id: '/commerce/appels-offres/$aoId'
+      path: '/appels-offres/$aoId'
+      fullPath: '/commerce/appels-offres/$aoId'
+      preLoaderRoute: typeof CommerceAppelsOffresAoIdRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/catalogues/': {
+      id: '/commerce/catalogues/'
+      path: '/catalogues'
+      fullPath: '/commerce/catalogues/'
+      preLoaderRoute: typeof CommerceCataloguesIndexRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/catalogues/$catalogueId': {
+      id: '/commerce/catalogues/$catalogueId'
+      path: '/catalogues/$catalogueId'
+      fullPath: '/commerce/catalogues/$catalogueId'
+      preLoaderRoute: typeof CommerceCataloguesCatalogueIdRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/ce/': {
+      id: '/commerce/ce/'
+      path: '/ce'
+      fullPath: '/commerce/ce/'
+      preLoaderRoute: typeof CommerceCeIndexRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/ce/$dossierId': {
+      id: '/commerce/ce/$dossierId'
+      path: '/ce/$dossierId'
+      fullPath: '/commerce/ce/$dossierId'
+      preLoaderRoute: typeof CommerceCeDossierIdRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/prospection/': {
+      id: '/commerce/prospection/'
+      path: '/'
+      fullPath: '/commerce/prospection/'
+      preLoaderRoute: typeof CommerceProspectionIndexRouteImport
+      parentRoute: typeof CommerceProspectionRoute
+    }
+    '/commerce/prospection/cartes': {
+      id: '/commerce/prospection/cartes'
       path: '/cartes'
-      fullPath: '/prospection/cartes'
-      preLoaderRoute: typeof ProspectionCartesRouteImport
-      parentRoute: typeof ProspectionRoute
+      fullPath: '/commerce/prospection/cartes'
+      preLoaderRoute: typeof CommerceProspectionCartesRouteImport
+      parentRoute: typeof CommerceProspectionRoute
+    }
+    '/finance/analytique/atterrissage': {
+      id: '/finance/analytique/atterrissage'
+      path: '/atterrissage'
+      fullPath: '/finance/analytique/atterrissage'
+      preLoaderRoute: typeof FinanceAnalytiqueAtterrissageRouteImport
+      parentRoute: typeof FinanceAnalytiqueRouteRoute
+    }
+    '/finance/analytique/budget': {
+      id: '/finance/analytique/budget'
+      path: '/budget'
+      fullPath: '/finance/analytique/budget'
+      preLoaderRoute: typeof FinanceAnalytiqueBudgetRouteImport
+      parentRoute: typeof FinanceAnalytiqueRouteRoute
+    }
+    '/finance/analytique/pnl-tcd': {
+      id: '/finance/analytique/pnl-tcd'
+      path: '/pnl-tcd'
+      fullPath: '/finance/analytique/pnl-tcd'
+      preLoaderRoute: typeof FinanceAnalytiquePnlTcdRouteImport
+      parentRoute: typeof FinanceAnalytiqueRouteRoute
+    }
+    '/finance/analytique/simulation': {
+      id: '/finance/analytique/simulation'
+      path: '/simulation'
+      fullPath: '/finance/analytique/simulation'
+      preLoaderRoute: typeof FinanceAnalytiqueSimulationRouteImport
+      parentRoute: typeof FinanceAnalytiqueRouteRoute
+    }
+    '/finance/analytique/treso-tcd': {
+      id: '/finance/analytique/treso-tcd'
+      path: '/treso-tcd'
+      fullPath: '/finance/analytique/treso-tcd'
+      preLoaderRoute: typeof FinanceAnalytiqueTresoTcdRouteImport
+      parentRoute: typeof FinanceAnalytiqueRouteRoute
+    }
+    '/finance/postes/cca': {
+      id: '/finance/postes/cca'
+      path: '/cca'
+      fullPath: '/finance/postes/cca'
+      preLoaderRoute: typeof FinancePostesCcaRouteImport
+      parentRoute: typeof FinancePostesRouteRoute
+    }
+    '/finance/postes/clients': {
+      id: '/finance/postes/clients'
+      path: '/clients'
+      fullPath: '/finance/postes/clients'
+      preLoaderRoute: typeof FinancePostesClientsRouteImport
+      parentRoute: typeof FinancePostesRouteRoute
+    }
+    '/finance/postes/prelevements': {
+      id: '/finance/postes/prelevements'
+      path: '/prelevements'
+      fullPath: '/finance/postes/prelevements'
+      preLoaderRoute: typeof FinancePostesPrelevementsRouteImport
+      parentRoute: typeof FinancePostesRouteRoute
+    }
+    '/finance/postes/social': {
+      id: '/finance/postes/social'
+      path: '/social'
+      fullPath: '/finance/postes/social'
+      preLoaderRoute: typeof FinancePostesSocialRouteImport
+      parentRoute: typeof FinancePostesRouteRoute
+    }
+    '/finance/postes/tva': {
+      id: '/finance/postes/tva'
+      path: '/tva'
+      fullPath: '/finance/postes/tva'
+      preLoaderRoute: typeof FinancePostesTvaRouteImport
+      parentRoute: typeof FinancePostesRouteRoute
+    }
+    '/finance/postes/virements': {
+      id: '/finance/postes/virements'
+      path: '/virements'
+      fullPath: '/finance/postes/virements'
+      preLoaderRoute: typeof FinancePostesVirementsRouteImport
+      parentRoute: typeof FinancePostesRouteRoute
     }
     '/api/public/cron/veille-daily': {
       id: '/api/public/cron/veille-daily'
@@ -373,34 +827,129 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface ProspectionRouteChildren {
-  ProspectionCartesRoute: typeof ProspectionCartesRoute
-  ProspectionIndexRoute: typeof ProspectionIndexRoute
+interface CommerceProspectionRouteChildren {
+  CommerceProspectionCartesRoute: typeof CommerceProspectionCartesRoute
+  CommerceProspectionIndexRoute: typeof CommerceProspectionIndexRoute
 }
 
-const ProspectionRouteChildren: ProspectionRouteChildren = {
-  ProspectionCartesRoute: ProspectionCartesRoute,
-  ProspectionIndexRoute: ProspectionIndexRoute,
+const CommerceProspectionRouteChildren: CommerceProspectionRouteChildren = {
+  CommerceProspectionCartesRoute: CommerceProspectionCartesRoute,
+  CommerceProspectionIndexRoute: CommerceProspectionIndexRoute,
 }
 
-const ProspectionRouteWithChildren = ProspectionRoute._addFileChildren(
-  ProspectionRouteChildren,
+const CommerceProspectionRouteWithChildren =
+  CommerceProspectionRoute._addFileChildren(CommerceProspectionRouteChildren)
+
+interface CommerceRouteRouteChildren {
+  CommerceAdminRoute: typeof CommerceAdminRoute
+  CommerceFournisseursRoute: typeof CommerceFournisseursRoute
+  CommerceProspectionRoute: typeof CommerceProspectionRouteWithChildren
+  CommerceVeilleRoute: typeof CommerceVeilleRoute
+  CommerceIndexRoute: typeof CommerceIndexRoute
+  CommerceAppelsOffresAoIdRoute: typeof CommerceAppelsOffresAoIdRoute
+  CommerceCataloguesCatalogueIdRoute: typeof CommerceCataloguesCatalogueIdRoute
+  CommerceCeDossierIdRoute: typeof CommerceCeDossierIdRoute
+  CommerceAppelsOffresIndexRoute: typeof CommerceAppelsOffresIndexRoute
+  CommerceCataloguesIndexRoute: typeof CommerceCataloguesIndexRoute
+  CommerceCeIndexRoute: typeof CommerceCeIndexRoute
+}
+
+const CommerceRouteRouteChildren: CommerceRouteRouteChildren = {
+  CommerceAdminRoute: CommerceAdminRoute,
+  CommerceFournisseursRoute: CommerceFournisseursRoute,
+  CommerceProspectionRoute: CommerceProspectionRouteWithChildren,
+  CommerceVeilleRoute: CommerceVeilleRoute,
+  CommerceIndexRoute: CommerceIndexRoute,
+  CommerceAppelsOffresAoIdRoute: CommerceAppelsOffresAoIdRoute,
+  CommerceCataloguesCatalogueIdRoute: CommerceCataloguesCatalogueIdRoute,
+  CommerceCeDossierIdRoute: CommerceCeDossierIdRoute,
+  CommerceAppelsOffresIndexRoute: CommerceAppelsOffresIndexRoute,
+  CommerceCataloguesIndexRoute: CommerceCataloguesIndexRoute,
+  CommerceCeIndexRoute: CommerceCeIndexRoute,
+}
+
+const CommerceRouteRouteWithChildren = CommerceRouteRoute._addFileChildren(
+  CommerceRouteRouteChildren,
+)
+
+interface FinanceAnalytiqueRouteRouteChildren {
+  FinanceAnalytiqueAtterrissageRoute: typeof FinanceAnalytiqueAtterrissageRoute
+  FinanceAnalytiqueBudgetRoute: typeof FinanceAnalytiqueBudgetRoute
+  FinanceAnalytiquePnlTcdRoute: typeof FinanceAnalytiquePnlTcdRoute
+  FinanceAnalytiqueSimulationRoute: typeof FinanceAnalytiqueSimulationRoute
+  FinanceAnalytiqueTresoTcdRoute: typeof FinanceAnalytiqueTresoTcdRoute
+}
+
+const FinanceAnalytiqueRouteRouteChildren: FinanceAnalytiqueRouteRouteChildren =
+  {
+    FinanceAnalytiqueAtterrissageRoute: FinanceAnalytiqueAtterrissageRoute,
+    FinanceAnalytiqueBudgetRoute: FinanceAnalytiqueBudgetRoute,
+    FinanceAnalytiquePnlTcdRoute: FinanceAnalytiquePnlTcdRoute,
+    FinanceAnalytiqueSimulationRoute: FinanceAnalytiqueSimulationRoute,
+    FinanceAnalytiqueTresoTcdRoute: FinanceAnalytiqueTresoTcdRoute,
+  }
+
+const FinanceAnalytiqueRouteRouteWithChildren =
+  FinanceAnalytiqueRouteRoute._addFileChildren(
+    FinanceAnalytiqueRouteRouteChildren,
+  )
+
+interface FinancePostesRouteRouteChildren {
+  FinancePostesCcaRoute: typeof FinancePostesCcaRoute
+  FinancePostesClientsRoute: typeof FinancePostesClientsRoute
+  FinancePostesPrelevementsRoute: typeof FinancePostesPrelevementsRoute
+  FinancePostesSocialRoute: typeof FinancePostesSocialRoute
+  FinancePostesTvaRoute: typeof FinancePostesTvaRoute
+  FinancePostesVirementsRoute: typeof FinancePostesVirementsRoute
+}
+
+const FinancePostesRouteRouteChildren: FinancePostesRouteRouteChildren = {
+  FinancePostesCcaRoute: FinancePostesCcaRoute,
+  FinancePostesClientsRoute: FinancePostesClientsRoute,
+  FinancePostesPrelevementsRoute: FinancePostesPrelevementsRoute,
+  FinancePostesSocialRoute: FinancePostesSocialRoute,
+  FinancePostesTvaRoute: FinancePostesTvaRoute,
+  FinancePostesVirementsRoute: FinancePostesVirementsRoute,
+}
+
+const FinancePostesRouteRouteWithChildren =
+  FinancePostesRouteRoute._addFileChildren(FinancePostesRouteRouteChildren)
+
+interface FinanceRouteRouteChildren {
+  FinanceAnalytiqueRouteRoute: typeof FinanceAnalytiqueRouteRouteWithChildren
+  FinancePostesRouteRoute: typeof FinancePostesRouteRouteWithChildren
+  FinanceBriefingRoute: typeof FinanceBriefingRoute
+  FinanceChantiersRoute: typeof FinanceChantiersRoute
+  FinanceForecastRoute: typeof FinanceForecastRoute
+  FinanceReglagesRoute: typeof FinanceReglagesRoute
+  FinanceSituationRoute: typeof FinanceSituationRoute
+  FinanceTresorerieRoute: typeof FinanceTresorerieRoute
+  FinanceIndexRoute: typeof FinanceIndexRoute
+}
+
+const FinanceRouteRouteChildren: FinanceRouteRouteChildren = {
+  FinanceAnalytiqueRouteRoute: FinanceAnalytiqueRouteRouteWithChildren,
+  FinancePostesRouteRoute: FinancePostesRouteRouteWithChildren,
+  FinanceBriefingRoute: FinanceBriefingRoute,
+  FinanceChantiersRoute: FinanceChantiersRoute,
+  FinanceForecastRoute: FinanceForecastRoute,
+  FinanceReglagesRoute: FinanceReglagesRoute,
+  FinanceSituationRoute: FinanceSituationRoute,
+  FinanceTresorerieRoute: FinanceTresorerieRoute,
+  FinanceIndexRoute: FinanceIndexRoute,
+}
+
+const FinanceRouteRouteWithChildren = FinanceRouteRoute._addFileChildren(
+  FinanceRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CommerceRouteRoute: CommerceRouteRouteWithChildren,
+  FinanceRouteRoute: FinanceRouteRouteWithChildren,
   AdminRoute: AdminRoute,
-  FournisseursRoute: FournisseursRoute,
   LoginRoute: LoginRoute,
   ProfilRoute: ProfilRoute,
-  ProspectionRoute: ProspectionRouteWithChildren,
-  VeilleRoute: VeilleRoute,
-  AppelsOffresAoIdRoute: AppelsOffresAoIdRoute,
-  CataloguesCatalogueIdRoute: CataloguesCatalogueIdRoute,
-  CeDossierIdRoute: CeDossierIdRoute,
-  AppelsOffresIndexRoute: AppelsOffresIndexRoute,
-  CataloguesIndexRoute: CataloguesIndexRoute,
-  CeIndexRoute: CeIndexRoute,
   ApiPublicCronVeilleDailyRoute: ApiPublicCronVeilleDailyRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }

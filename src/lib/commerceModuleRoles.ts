@@ -40,14 +40,14 @@ export const COMMERCE_MODULE_ROLE_LABELS: Record<CommerceModuleRole, string> = {
 export const COMMERCE_MODULE_ROLE_OPTIONS: CommerceModuleRole[] = ["rien", "viewer", "editor"];
 
 export const COMMERCE_MODULE_BY_PATH: Record<string, CommerceModule> = {
-  "/": "dashboard",
-  "/appels-offres": "appels_offres",
-  "/veille": "appels_offres",
-  "/ce": "ce",
-  "/catalogues": "catalogues",
-  "/fournisseurs": "fournisseurs",
-  "/prospection": "prospection",
-  "/admin": "admin",
+  "/commerce": "dashboard",
+  "/commerce/appels-offres": "appels_offres",
+  "/commerce/veille": "appels_offres",
+  "/commerce/ce": "ce",
+  "/commerce/catalogues": "catalogues",
+  "/commerce/fournisseurs": "fournisseurs",
+  "/commerce/prospection": "prospection",
+  "/commerce/admin": "admin",
 };
 
 /** Chemins accessibles dès que l'utilisateur a un accès commerce (hors module). */
@@ -60,13 +60,13 @@ export function isCommerceModuleFreePath(pathname: string): boolean {
 }
 
 const MODULE_LANDING_PATH: Record<CommerceModule, string> = {
-  dashboard: "/",
-  appels_offres: "/appels-offres",
-  ce: "/ce",
-  catalogues: "/catalogues",
-  fournisseurs: "/fournisseurs",
-  prospection: "/prospection",
-  admin: "/admin",
+  dashboard: "/commerce",
+  appels_offres: "/commerce/appels-offres",
+  ce: "/commerce/ce",
+  catalogues: "/commerce/catalogues",
+  fournisseurs: "/commerce/fournisseurs",
+  prospection: "/commerce/prospection",
+  admin: "/commerce/admin",
 };
 
 /** Première route autorisée (ordre nav), inspiré getAdminDefaultLandingPath suivi. */
@@ -144,9 +144,9 @@ export function summarizeCommerceModules(
 }
 
 export function commerceModuleForPath(pathname: string): CommerceModule | null {
-  if (pathname === "/" || pathname === "") return "dashboard";
+  if (pathname === "/commerce" || pathname === "/commerce/") return "dashboard";
   const match = Object.entries(COMMERCE_MODULE_BY_PATH)
-    .filter(([path]) => path !== "/")
+    .filter(([path]) => path !== "/commerce")
     .find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
   return match ? match[1] : null;
 }

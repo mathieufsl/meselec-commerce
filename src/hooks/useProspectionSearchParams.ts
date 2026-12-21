@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
-type ProspectionRoute = "/prospection/" | "/prospection/cartes";
+type ProspectionRoute = "/commerce/prospection/" | "/commerce/prospection/cartes";
 
 function prospectionRouteFromPath(pathname: string): ProspectionRoute {
-  return pathname.startsWith("/prospection/cartes") ? "/prospection/cartes" : "/prospection/";
+  return pathname.startsWith("/commerce/prospection/cartes") ? "/commerce/prospection/cartes" : "/commerce/prospection/";
 }
 
 export function useProspectionSearchParams() {

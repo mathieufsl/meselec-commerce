@@ -20,6 +20,7 @@ import {
   LogOut,
   TrendingUp,
   type LucideIcon,
+  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import { ThemeSegmentToggle } from "@/components/ThemeSegmentToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommerceProfileMenu } from "@/components/commerce/CommerceProfileMenu";
 import { useCommerceAuth } from "@/hooks/useCommerceAuth";
+import { useAppAccess } from "@/hooks/useAppAccess";
 import type { CommerceModule } from "@/lib/commerceModuleRoles";
 import { AO_STATUT_STYLES } from "@/lib/aoStatusStyles";
 import type { AoStatut } from "@/lib/commerceTypes";
@@ -44,23 +46,23 @@ const NAV: Array<{
   exact?: boolean;
   module: CommerceModule;
 }> = [
-  { to: "/", label: "Vue d'ensemble", icon: LayoutDashboard, exact: true, module: "dashboard" },
-  { to: "/appels-offres", label: "Appels d'offres", icon: Briefcase, module: "appels_offres" },
-  { to: "/ce", label: "Croissance externe", icon: TrendingUp, module: "ce" },
-  { to: "/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
-  { to: "/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },
-  { to: "/prospection", label: "Prospection", icon: MapPin, module: "prospection" },
-  { to: "/admin", label: "Administration", icon: Settings, module: "admin" },
+  { to: "/commerce", label: "Vue d'ensemble", icon: LayoutDashboard, exact: true, module: "dashboard" },
+  { to: "/commerce/appels-offres", label: "Appels d'offres", icon: Briefcase, module: "appels_offres" },
+  { to: "/commerce/ce", label: "Croissance externe", icon: TrendingUp, module: "ce" },
+  { to: "/commerce/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
+  { to: "/commerce/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },
+  { to: "/commerce/prospection", label: "Prospection", icon: MapPin, module: "prospection" },
+  { to: "/commerce/admin", label: "Administration", icon: Settings, module: "admin" },
 ];
 
 const MOBILE_LABELS: Record<string, string> = {
-  "/": "Accueil",
-  "/appels-offres": "AO",
-  "/ce": "CE",
-  "/catalogues": "BPU",
-  "/fournisseurs": "Fourn.",
-  "/prospection": "Prospect",
-  "/admin": "Admin",
+  "/commerce": "Accueil",
+  "/commerce/appels-offres": "AO",
+  "/commerce/ce": "CE",
+  "/commerce/catalogues": "BPU",
+  "/commerce/fournisseurs": "Fourn.",
+  "/commerce/prospection": "Prospect",
+  "/commerce/admin": "Admin",
 };
 
 function sidebarItemClass(active: boolean) {
@@ -301,6 +303,7 @@ export function AppShell({
 function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string }) {
   const [open, setOpen] = useState(false);
   const { signOut } = useCommerceAuth();
+  const { hasFinance } = useAppAccess();
   const navigate = useNavigate();
   const { resolvedTheme, setTheme } = useTheme();
   const sombre = resolvedTheme === "dark";
@@ -311,6 +314,9 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
     onClick: () => void;
     danger?: boolean;
   }> = [
+    ...(hasFinance
+      ? [{ label: "Module Finance", icon: Wallet, onClick: () => void navigate({ to: "/finance" }) }]
+      : []),
     { label: "Mon profil", icon: User, onClick: () => void navigate({ to: "/profil" }) },
     {
       label: sombre ? "Thème clair" : "Thème sombre",
@@ -327,8 +333,8 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
   ];
   const isActive = (item: (typeof NAV)[number]) =>
     item.exact ? pathname === item.to : pathname.startsWith(item.to);
-  const ao = items.find((i) => i.to === "/appels-offres");
-  const others = items.filter((i) => i.to !== "/appels-offres");
+  const ao = items.find((i) => i.to === "/commerce/appels-offres");
+  const others = items.filter((i) => i.to !== "/commerce/appels-offres");
   const otherActive = others.find(isActive);
 
   const tabClass = (active: boolean) =>

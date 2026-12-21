@@ -35,9 +35,9 @@ describe("commerceModuleRoles", () => {
   });
 
   it("associe veille et landing au bon module", () => {
-    expect(commerceModuleForPath("/veille")).toBe("appels_offres");
-    expect(commerceModuleForPath("/ce/abc")).toBe("ce");
-    expect(getCommerceDefaultLandingPath(["ce", "admin"])).toBe("/ce");
+    expect(commerceModuleForPath("/commerce/veille")).toBe("appels_offres");
+    expect(commerceModuleForPath("/commerce/ce/abc")).toBe("ce");
+    expect(getCommerceDefaultLandingPath(["ce", "admin"])).toBe("/commerce/ce");
     expect(getCommerceDefaultLandingPath([])).toBe("/profil");
     expect(isCommerceModuleFreePath("/profil")).toBe(true);
   });

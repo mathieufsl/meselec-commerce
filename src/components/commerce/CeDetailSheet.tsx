@@ -95,7 +95,7 @@ export function CeDetailSheet({
       return;
     }
     onOpenChange(false);
-    void navigate({ to: "/ce/$dossierId", params: { dossierId } });
+    void navigate({ to: "/commerce/ce/$dossierId", params: { dossierId } });
   }
 
   return (

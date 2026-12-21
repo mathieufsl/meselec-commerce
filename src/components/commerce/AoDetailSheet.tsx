@@ -175,7 +175,7 @@ export function AoDetailSheet({
     if (isDirty && !window.confirm("Des modifications ne sont pas enregistrées. Continuer ?"))
       return;
     onOpenChange(false);
-    void navigate({ to: "/appels-offres/$aoId", params: { aoId } });
+    void navigate({ to: "/commerce/appels-offres/$aoId", params: { aoId } });
   }
 
   function updateSecteur(localId: string, patch: Partial<AoSecteurDraft>) {

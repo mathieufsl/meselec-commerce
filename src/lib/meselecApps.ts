@@ -5,6 +5,8 @@ export type MeselecApp = {
   label: string;
   shortLabel: string;
   href: string;
+  /** Module de cette appli (lien interne) ou appli séparée (lien externe). */
+  internal: boolean;
 };
 
 function envUrl(key: string, fallback: string): string {
@@ -14,7 +16,12 @@ function envUrl(key: string, fallback: string): string {
   return trimmed.replace(/\/$/, "");
 }
 
-export const CURRENT_MESELEC_APP_ID: MeselecAppId = "commerce";
+/** Module courant d'après l'URL (Commerce et Finance vivent dans cette appli). */
+export function currentMeselecAppId(pathname: string): MeselecAppId | null {
+  if (pathname === "/commerce" || pathname.startsWith("/commerce/")) return "commerce";
+  if (pathname === "/finance" || pathname.startsWith("/finance/")) return "finance";
+  return null;
+}
 
 export function getMeselecApps(): MeselecApp[] {
   return [
@@ -23,24 +30,16 @@ export function getMeselecApps(): MeselecApp[] {
       label: "Meselec Suivi",
       shortLabel: "Suivi",
       href: envUrl("VITE_SUIVI_APP_URL", "http://localhost:8080"),
+      internal: false,
     },
-    {
-      id: "commerce",
-      label: "RMSCom",
-      shortLabel: "Com",
-      href: envUrl("VITE_COMMERCE_APP_URL", "http://localhost:8081"),
-    },
-    {
-      id: "finance",
-      label: "RMSFin",
-      shortLabel: "Fin",
-      href: envUrl("VITE_FINANCE_APP_URL", "http://localhost:8082"),
-    },
+    { id: "commerce", label: "Commerce", shortLabel: "Com", href: "/commerce", internal: true },
+    { id: "finance", label: "Finance", shortLabel: "Fin", href: "/finance", internal: true },
     {
       id: "renovation",
       label: "RMSRenov",
       shortLabel: "Renov",
       href: envUrl("VITE_RENOVATION_APP_URL", "http://localhost:8083"),
+      internal: false,
     },
   ];
 }

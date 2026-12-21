@@ -21,9 +21,9 @@ function memoryStorage() {
 
 describe("sanitizeRedirectPath", () => {
   it("accepte les chemins internes", () => {
-    expect(sanitizeRedirectPath("/appels-offres")).toBe("/appels-offres");
-    expect(sanitizeRedirectPath("/appels-offres/123?tab=docs")).toBe("/appels-offres/123?tab=docs");
-    expect(sanitizeRedirectPath("/catalogues")).toBe("/catalogues");
+    expect(sanitizeRedirectPath("/commerce/appels-offres")).toBe("/commerce/appels-offres");
+    expect(sanitizeRedirectPath("/commerce/appels-offres/123?tab=docs")).toBe("/commerce/appels-offres/123?tab=docs");
+    expect(sanitizeRedirectPath("/commerce/catalogues")).toBe("/commerce/catalogues");
   });
 
   it("rejette les cibles externes ou dangereuses", () => {
@@ -45,9 +45,9 @@ describe("sanitizeRedirectPath", () => {
 describe("stockage de la redirection", () => {
   it("mémorise puis consomme une seule fois", () => {
     const store = memoryStorage();
-    saveRedirectPath("/prospection", store);
-    expect(store.getItem(REDIRECT_STORAGE_KEY)).toBe("/prospection");
-    expect(consumeRedirectPath(store)).toBe("/prospection");
+    saveRedirectPath("/commerce/prospection", store);
+    expect(store.getItem(REDIRECT_STORAGE_KEY)).toBe("/commerce/prospection");
+    expect(consumeRedirectPath(store)).toBe("/commerce/prospection");
     expect(consumeRedirectPath(store)).toBe("/");
   });
 
@@ -69,7 +69,7 @@ describe("stockage de la redirection", () => {
         throw new Error("blocked");
       },
     };
-    expect(() => saveRedirectPath("/admin", broken)).not.toThrow();
+    expect(() => saveRedirectPath("/commerce/admin", broken)).not.toThrow();
     expect(consumeRedirectPath(broken)).toBe("/");
   });
 });

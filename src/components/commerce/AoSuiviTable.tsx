@@ -248,7 +248,7 @@ function AoSuiviRow({
       {/* Titre */}
       <td className={CELL}>
         <Link
-          to="/appels-offres/$aoId"
+          to="/commerce/appels-offres/$aoId"
           params={{ aoId: ao.id }}
           title={titre}
           className="line-clamp-3 font-medium leading-snug hover:text-primary hover:underline"

@@ -4,16 +4,16 @@ import { List, Map } from "lucide-react";
 
 const TABS = [
   {
-    to: "/prospection",
+    to: "/commerce/prospection",
     label: "Liste",
     icon: List,
-    match: (pathname: string) => pathname === "/prospection" || pathname === "/prospection/",
+    match: (pathname: string) => pathname === "/commerce/prospection" || pathname === "/commerce/prospection/",
   },
   {
-    to: "/prospection/cartes",
+    to: "/commerce/prospection/cartes",
     label: "Cartes",
     icon: Map,
-    match: (pathname: string) => pathname.startsWith("/prospection/cartes"),
+    match: (pathname: string) => pathname.startsWith("/commerce/prospection/cartes"),
   },
 ] as const;
 

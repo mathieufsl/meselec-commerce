@@ -107,7 +107,7 @@ export function CeCreateWizard({
       const payload = toCreatePayload(form, reference);
       const created = await createDossier.mutateAsync(payload);
       onOpenChange(false);
-      await navigate({ to: "/ce/$dossierId", params: { dossierId: created.id } });
+      await navigate({ to: "/commerce/ce/$dossierId", params: { dossierId: created.id } });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Échec de la création");
     }

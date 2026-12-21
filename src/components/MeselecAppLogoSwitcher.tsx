@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { CURRENT_MESELEC_APP_ID, getMeselecApps } from "@/lib/meselecApps";
+import { currentMeselecAppId, getMeselecApps } from "@/lib/meselecApps";
+import { useAppAccess } from "@/hooks/useAppAccess";
 import { cn } from "@/lib/utils";
 
 const HOME_HREF = "/";
 const HOVER_CLOSE_MS = 160;
-const APP_BRAND_NAME = "RMSCom";
+const APP_BRAND_NAME = "RMS";
 const LOGO_SRC = "/logo-rms.png";
 
 function menuItemClass(active: boolean) {
@@ -19,7 +20,16 @@ function menuItemClass(active: boolean) {
 }
 
 export function MeselecAppLogoSwitcher({ className }: { className?: string }) {
-  const apps = getMeselecApps();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { hasCommerce, hasFinance } = useAppAccess();
+  const currentId = currentMeselecAppId(pathname);
+  // Modules internes : seulement ceux auxquels le compte a droit.
+  const apps = getMeselecApps().filter(
+    (app) =>
+      !app.internal ||
+      (app.id === "commerce" && hasCommerce) ||
+      (app.id === "finance" && hasFinance),
+  );
   const [open, setOpen] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -65,12 +75,12 @@ export function MeselecAppLogoSwitcher({ className }: { className?: string }) {
         >
           <div className="w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
             <p className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-              Applications RMS
+              Modules et applis RMS
             </p>
             <div className="my-1 h-px bg-border" />
             <ul className="space-y-0.5">
               {apps.map((app) => {
-                const active = app.id === CURRENT_MESELEC_APP_ID;
+                const active = app.id === currentId;
                 return (
                   <li key={app.id}>
                     {active ? (
@@ -78,6 +88,14 @@ export function MeselecAppLogoSwitcher({ className }: { className?: string }) {
                         <span>{app.label}</span>
                         <Check className="h-4 w-4 shrink-0 text-primary" />
                       </span>
+                    ) : app.internal ? (
+                      <Link
+                        to={app.href}
+                        className={menuItemClass(false)}
+                        onClick={() => setOpen(false)}
+                      >
+                        {app.label}
+                      </Link>
                     ) : (
                       <a href={app.href} className={menuItemClass(false)}>
                         {app.label}

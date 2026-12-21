@@ -121,7 +121,7 @@ export function AoCreateWizard({
       const { ao, secteurs } = toCreatePayload(form);
       const created = await createAo.mutateAsync({ ao, secteurs });
       onOpenChange(false);
-      await navigate({ to: "/appels-offres/$aoId", params: { aoId: created.id } });
+      await navigate({ to: "/commerce/appels-offres/$aoId", params: { aoId: created.id } });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Échec de la création");
     }

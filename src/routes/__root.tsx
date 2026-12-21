@@ -4,13 +4,15 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  redirect,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { CommerceAuthGate } from "../components/commerce/CommerceAuthGate";
+import { AppAuthGate } from "../components/AppAuthGate";
+import { legacyRedirectHref } from "../lib/legacyRedirects";
 import { PwaRegistrar } from "../components/PwaRegistrar";
 import { ThemedToaster } from "../components/ThemedToaster";
 import { ThemeProvider } from "../contexts/ThemeContext";
@@ -77,6 +79,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Anciennes adresses (RMSCom à la racine) : favoris, mails de veille, appli installée.
+  beforeLoad: ({ location }) => {
+    const href = legacyRedirectHref(location.pathname, location.searchStr, location.hash);
+    if (href) throw redirect({ href, replace: true });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -85,17 +92,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover",
       },
-      { title: "RMSCom" },
+      { title: "RMS" },
       {
         name: "description",
-        content: "Pôle commerce mutualisé MESELEC — AO, BPU/DPGF, prospection",
+        content: "Pilotage RMS — commerce (AO, BPU/DPGF, prospection) et finance (trésorerie, analyses)",
       },
       { name: "author", content: "MESELEC" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "RMSCom" },
+      { name: "apple-mobile-web-app-title", content: "RMS" },
       { name: "theme-color", content: "#1f1f1f" },
-      { property: "og:title", content: "RMSCom" },
+      { property: "og:title", content: "RMS" },
       { property: "og:description", content: "Pôle commerce mutualisé MESELEC" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -150,10 +157,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <PwaRegistrar />
-        <CommerceAuthGate>
+        <AppAuthGate>
           <Outlet />
           <ThemedToaster />
-        </CommerceAuthGate>
+        </AppAuthGate>
       </ThemeProvider>
     </QueryClientProvider>
   );
