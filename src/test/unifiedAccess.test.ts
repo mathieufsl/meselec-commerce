@@ -41,8 +41,9 @@ describe("administration unifiée", () => {
     expect(alice?.commerce?.levels.appels_offres).toBe("editor");
     expect(alice?.commerce?.levels.ce).toBe("none");
     expect(alice?.finance?.levels.tresorerie).toBe("reader");
-    // Avant la migration, Stratégie suit Commerce « admin ».
-    expect(alice?.strategie).toBe("reader");
+    // Stratégie a son propre droit, distinct de Commerce « admin » (lecteur ici).
+    expect(alice?.strategie).toBe("editor");
+    expect(alice?.commerce?.levels.admin).toBe("reader");
     expect(people.find((p) => p.email === "b@meselec.fr")?.commerce).toBeNull();
   });
 

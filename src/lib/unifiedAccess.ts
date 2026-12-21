@@ -32,7 +32,7 @@ export const ACCESS_LEVEL_LABEL: Record<AccessLevel, string> = {
  * Stratégie a son propre droit une fois la migration 20261221170000_acl_module_strategie
  * appliquée. Avant, elle suit le module Commerce « admin » (affiché en lecture seule).
  */
-export const STRATEGIE_OWN_ACL = false;
+export const STRATEGIE_OWN_ACL = true;
 
 export function commerceRoleToLevel(role: CommerceModuleRole | undefined): AccessLevel {
   return role === "editor" ? "editor" : role === "viewer" ? "reader" : "none";
@@ -44,7 +44,10 @@ export function levelToCommerceRole(level: AccessLevel): CommerceModuleRole {
 
 export type SubModule = { id: string; label: string };
 
-export const COMMERCE_SUBMODULES: SubModule[] = COMMERCE_ALL_MODULES.map((m) => ({
+/** Sous-modules propres à Commerce (Stratégie a sa colonne à part). */
+export const COMMERCE_SCOPE: CommerceModule[] = COMMERCE_ALL_MODULES.filter((m) => m !== "strategie");
+
+export const COMMERCE_SUBMODULES: SubModule[] = COMMERCE_SCOPE.map((m) => ({
   id: m,
   label: COMMERCE_MODULE_LABELS[m],
 }));

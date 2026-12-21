@@ -1,7 +1,7 @@
 /** Modules et rôles ACL commerce (alignés RLS). */
 
 export type CommerceModule =
-  "dashboard" | "appels_offres" | "ce" | "catalogues" | "fournisseurs" | "prospection" | "admin";
+  "dashboard" | "appels_offres" | "ce" | "catalogues" | "fournisseurs" | "prospection" | "admin" | "strategie";
 
 export type CommerceModuleRole = "rien" | "viewer" | "editor";
 
@@ -13,6 +13,7 @@ export const COMMERCE_MODULE_LABELS: Record<CommerceModule, string> = {
   fournisseurs: "Fournisseurs",
   prospection: "Prospection",
   admin: "Administration",
+  strategie: "Stratégie",
 };
 
 export const COMMERCE_ALL_MODULES: CommerceModule[] = [
@@ -23,6 +24,7 @@ export const COMMERCE_ALL_MODULES: CommerceModule[] = [
   "fournisseurs",
   "prospection",
   "admin",
+  "strategie",
 ];
 
 export const COMMERCE_MODULE_ROLE_LABELS: Record<CommerceModuleRole, string> = {
@@ -42,8 +44,8 @@ export const COMMERCE_MODULE_BY_PATH: Record<string, CommerceModule> = {
   "/commerce/fournisseurs": "fournisseurs",
   "/commerce/prospection": "prospection",
   "/commerce/admin": "admin",
-  /** Stratégie (racine de l'appli) : réservée au module Administration. */
-  "/strategie": "admin",
+  /** Stratégie (racine de l'appli) : droit propre (module ACL « strategie »). */
+  "/strategie": "strategie",
 };
 
 /** Chemins accessibles dès que l'utilisateur a un accès commerce (hors module). */
@@ -63,6 +65,7 @@ const MODULE_LANDING_PATH: Record<CommerceModule, string> = {
   fournisseurs: "/commerce/fournisseurs",
   prospection: "/commerce/prospection",
   admin: "/commerce/admin",
+  strategie: "/strategie",
 };
 
 /** Première route autorisée (ordre nav), inspiré getAdminDefaultLandingPath suivi. */

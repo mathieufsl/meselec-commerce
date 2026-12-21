@@ -44,10 +44,11 @@ import {
   updateAllowedEmailAccess,
 } from "@/finance/lib/dafAccess";
 import type { DafModuleId } from "@/finance/lib/dafModules";
-import { COMMERCE_ALL_MODULES, type CommerceModuleRolesMap } from "@/lib/commerceModuleRoles";
+import type { CommerceModuleRolesMap } from "@/lib/commerceModuleRoles";
 import {
   ACCESS_LEVELS,
   ACCESS_LEVEL_LABEL,
+  COMMERCE_SCOPE,
   COMMERCE_SUBMODULES,
   FINANCE_SUBMODULES,
   STRATEGIE_OWN_ACL,
@@ -338,7 +339,7 @@ function AdminPage() {
                       ? undefined
                       : "Réservé aux administrateurs Finance";
                     const fDisabled = Boolean(fReason) || busy === `${p.email}:f`;
-                    const cLevels = COMMERCE_ALL_MODULES.map(
+                    const cLevels = COMMERCE_SCOPE.map(
                       (m) => p.commerce?.levels[m] ?? "none",
                     );
                     const fLevels = FINANCE_IDS.map((id) => p.finance?.levels[id] ?? "none");
@@ -361,7 +362,7 @@ function AdminPage() {
                             onChange={(l) =>
                               saveCommerce(
                                 p,
-                                allLevels(COMMERCE_ALL_MODULES, l),
+                                allLevels(COMMERCE_SCOPE, l),
                                 `Commerce : ${ACCESS_LEVEL_LABEL[l]}`,
                               )
                             }
@@ -584,6 +585,7 @@ function AddPersonDialog({
   const [email, setEmail] = useState("");
   const [commerce, setCommerce] = useState<AccessLevel>("reader");
   const [finance, setFinance] = useState<AccessLevel>("none");
+  const [strategie, setStrategie] = useState<AccessLevel>("none");
   const [saving, setSaving] = useState(false);
 
   async function submit() {
@@ -594,12 +596,15 @@ function AddPersonDialog({
     }
     setSaving(true);
     try {
-      if (canCommerce && commerce !== "none") {
+      if (canCommerce && (commerce !== "none" || strategie !== "none")) {
         await allow.mutateAsync({
           email: target,
-          module_roles: Object.fromEntries(
-            COMMERCE_ALL_MODULES.map((m) => [m, levelToCommerceRole(commerce)]),
-          ) as CommerceModuleRolesMap,
+          module_roles: {
+            ...Object.fromEntries(
+              COMMERCE_SCOPE.map((m) => [m, levelToCommerceRole(commerce)]),
+            ),
+            strategie: levelToCommerceRole(strategie),
+          } as CommerceModuleRolesMap,
         });
       }
       if (canFinance && finance !== "none") {
@@ -642,6 +647,14 @@ function AddPersonDialog({
           ) : null}
           {canFinance ? (
             <LevelRow icon={Wallet} label="Finance" value={finance} onChange={setFinance} />
+          ) : null}
+          {canCommerce ? (
+            <LevelRow
+              icon={Compass}
+              label="Stratégie"
+              value={strategie}
+              onChange={setStrategie}
+            />
           ) : null}
           <p className="text-xs text-muted-foreground">
             Le niveau choisi s'applique à tous les sous-modules ; affinez ensuite dans le tableau.

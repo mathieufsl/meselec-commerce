@@ -14,13 +14,16 @@ export type AppModule = {
 /**
  * Accès agrégé de l'appli fusionnée : une seule session Supabase, deux listes
  * d'accès inchangées (commerce_* et daf_allowed_emails, RLS comprises).
- * Un compte entre dans l'appli s'il a au moins un des deux modules.
+ * Un compte entre dans l'appli s'il a au moins un module (Commerce, Finance ou Stratégie).
+ * Stratégie est le module ACL commerce « strategie ».
  */
 export function useAppAccess() {
   const commerce = useCommerceAuth();
   const finance = useDafAuth();
 
-  const hasCommerce = commerce.hasAccess && commerce.modules.length > 0;
+  // Stratégie est un module à part : elle ne suffit pas à ouvrir Commerce.
+  const commerceModules = commerce.modules.filter((m) => m !== "strategie");
+  const hasCommerce = commerce.hasAccess && commerceModules.length > 0;
   const hasFinance = finance.hasAccess;
 
   const modules: AppModule[] = [];
@@ -29,7 +32,7 @@ export function useAppAccess() {
       id: "commerce",
       label: "Commerce",
       description: "Appels d'offres, veille, prospection, catalogues BPU, fournisseurs, CE",
-      href: getCommerceDefaultLandingPath(commerce.modules),
+      href: getCommerceDefaultLandingPath(commerceModules),
     });
   }
   if (hasFinance) {
@@ -41,8 +44,7 @@ export function useAppAccess() {
     });
   }
 
-  const commerceAdmin = commerce.hasModule("admin");
-  if (commerceAdmin) {
+  if (commerce.hasModule("strategie")) {
     modules.push({
       id: "strategie",
       label: "Stratégie",
