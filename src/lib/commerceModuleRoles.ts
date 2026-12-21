@@ -48,6 +48,8 @@ export const COMMERCE_MODULE_BY_PATH: Record<string, CommerceModule> = {
   "/fournisseurs": "fournisseurs",
   "/prospection": "prospection",
   "/admin": "admin",
+  /** Stratégie : réservée aux comptes ayant le module Administration (direction). */
+  "/strategie": "admin",
 };
 
 /** Chemins accessibles dès que l'utilisateur a un accès commerce (hors module). */

@@ -19,6 +19,7 @@ import {
   GraduationCap,
   LogOut,
   TrendingUp,
+  Target,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,7 @@ const NAV: Array<{
   { to: "/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
   { to: "/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },
   { to: "/prospection", label: "Prospection", icon: MapPin, module: "prospection" },
+  { to: "/strategie", label: "Stratégie", icon: Target, module: "admin" },
   { to: "/admin", label: "Administration", icon: Settings, module: "admin" },
 ];
 
@@ -60,6 +62,7 @@ const MOBILE_LABELS: Record<string, string> = {
   "/catalogues": "BPU",
   "/fournisseurs": "Fourn.",
   "/prospection": "Prospect",
+  "/strategie": "Strat.",
   "/admin": "Admin",
 };
 

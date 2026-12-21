@@ -15,6 +15,7 @@ import { Route as FournisseursRouteImport } from './routes/fournisseurs'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as ProspectionRouteImport } from './routes/prospection'
+import { Route as StrategieRouteImport } from './routes/strategie'
 import { Route as VeilleRouteImport } from './routes/veille'
 import { Route as AppelsOffresIndexRouteImport } from './routes/appels-offres/index'
 import { Route as AppelsOffresAoIdRouteImport } from './routes/appels-offres/$aoId'
@@ -55,6 +56,11 @@ const ProfilRoute = ProfilRouteImport.update({
 const ProspectionRoute = ProspectionRouteImport.update({
   id: '/prospection',
   path: '/prospection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StrategieRoute = StrategieRouteImport.update({
+  id: '/strategie',
+  path: '/strategie',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VeilleRoute = VeilleRouteImport.update({
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
   '/prospection': typeof ProspectionRouteWithChildren
+  '/strategie': typeof StrategieRoute
   '/veille': typeof VeilleRoute
   '/appels-offres/$aoId': typeof AppelsOffresAoIdRoute
   '/catalogues/$catalogueId': typeof CataloguesCatalogueIdRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/fournisseurs': typeof FournisseursRoute
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
+  '/strategie': typeof StrategieRoute
   '/veille': typeof VeilleRoute
   '/appels-offres/$aoId': typeof AppelsOffresAoIdRoute
   '/catalogues/$catalogueId': typeof CataloguesCatalogueIdRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/profil': typeof ProfilRoute
   '/prospection': typeof ProspectionRouteWithChildren
+  '/strategie': typeof StrategieRoute
   '/veille': typeof VeilleRoute
   '/appels-offres/$aoId': typeof AppelsOffresAoIdRoute
   '/catalogues/$catalogueId': typeof CataloguesCatalogueIdRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/profil'
     | '/prospection'
+    | '/strategie'
     | '/veille'
     | '/appels-offres/$aoId'
     | '/catalogues/$catalogueId'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/fournisseurs'
     | '/login'
     | '/profil'
+    | '/strategie'
     | '/veille'
     | '/appels-offres/$aoId'
     | '/catalogues/$catalogueId'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/profil'
     | '/prospection'
+    | '/strategie'
     | '/veille'
     | '/appels-offres/$aoId'
     | '/catalogues/$catalogueId'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ProfilRoute: typeof ProfilRoute
   ProspectionRoute: typeof ProspectionRouteWithChildren
+  StrategieRoute: typeof StrategieRoute
   VeilleRoute: typeof VeilleRoute
   AppelsOffresAoIdRoute: typeof AppelsOffresAoIdRoute
   CataloguesCatalogueIdRoute: typeof CataloguesCatalogueIdRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/prospection'
       fullPath: '/prospection'
       preLoaderRoute: typeof ProspectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/strategie': {
+      id: '/strategie'
+      path: '/strategie'
+      fullPath: '/strategie'
+      preLoaderRoute: typeof StrategieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/veille': {
@@ -394,6 +414,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ProfilRoute: ProfilRoute,
   ProspectionRoute: ProspectionRouteWithChildren,
+  StrategieRoute: StrategieRoute,
   VeilleRoute: VeilleRoute,
   AppelsOffresAoIdRoute: AppelsOffresAoIdRoute,
   CataloguesCatalogueIdRoute: CataloguesCatalogueIdRoute,
