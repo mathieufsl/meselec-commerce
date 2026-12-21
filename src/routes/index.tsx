@@ -1,5 +1,8 @@
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Briefcase, Compass, LogOut, Settings, User, Wallet } from "lucide-react";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { LogOut, Settings, User } from "lucide-react";
+import { CommerceHubPanel, FinanceHubPanel, StrategieHubPanel } from "@/components/hub/HubPanels";
 import { useAppAccess, type AppModuleId } from "@/hooks/useAppAccess";
 import { userDisplayName } from "@/lib/userDisplay";
 
@@ -8,19 +11,17 @@ export const Route = createFileRoute("/")({
   component: HubPage,
 });
 
-const ICONS: Record<AppModuleId, typeof Briefcase> = {
-  commerce: Briefcase,
-  finance: Wallet,
-  strategie: Compass,
-};
-
-/** Accueil de l'appli : les modules auxquels le compte a droit. */
+/** Accueil de l'appli : un tableau de bord par module auquel le compte a droit. */
 function HubPage() {
   const { modules, user, signOut, commerceAdmin, hasFinance } = useAppAccess();
 
   // Un seul module : on y va directement.
   const only = modules.length === 1 ? modules[0] : undefined;
   if (only) return <Navigate to={only.href} replace />;
+
+  const has = (id: AppModuleId) => modules.some((m) => m.id === id);
+  const firstName = user ? (userDisplayName(user) || "").split(" ")[0] : "";
+  const today = format(new Date(), "EEEE d MMMM", { locale: fr });
 
   return (
     <div className="min-h-dvh bg-background">
@@ -57,32 +58,22 @@ function HubPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Bonjour</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Choisissez un module.</p>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Bonjour{firstName ? ` ${firstName}` : ""}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              L'essentiel de chaque module, {today}.
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {modules.map((m) => {
-            const Icon = ICONS[m.id];
-            return (
-              <Link
-                key={m.id}
-                to={m.href}
-                className="group flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm transition-colors hover:border-primary/50"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold">{m.label}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{m.description}</p>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="mt-6 grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
+          {has("commerce") ? <CommerceHubPanel /> : null}
+          {has("finance") ? <FinanceHubPanel /> : null}
+          {has("strategie") ? <StrategieHubPanel /> : null}
         </div>
       </main>
     </div>
