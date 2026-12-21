@@ -49,3 +49,15 @@ echo "Import finance OK depuis $F ($(cd "$F" && git rev-parse --short HEAD), $(c
 
 # Mise en forme et corrections automatiques du lint (prettier, prefer-const) sur le code importé.
 npx eslint --fix src/finance src/routes/finance >/dev/null 2>&1 || true
+
+# Edge functions Finance (même projet Supabase) : daf-bridge, daf-invite. _shared/rateLimit.ts de Finance
+# est un sur-ensemble de celui de Commerce (ajoute getEnvInt).
+for fn in daf-bridge daf-invite; do rm -rf "supabase/functions/$fn"; cp -R "$F/supabase/functions/$fn" supabase/functions/; done
+cp "$F/supabase/functions/_shared/rateLimit.ts" supabase/functions/_shared/rateLimit.ts
+# Migrations et cockpit Finance : archivés, jamais exécutés par `supabase db push` (voir supabase/_archive/finance/README.md).
+mkdir -p supabase/_archive/finance
+rm -rf supabase/_archive/finance/migrations supabase/_archive/finance/cockpit-functions
+cp -R "$F/supabase/migrations" supabase/_archive/finance/migrations
+mkdir -p supabase/_archive/finance/cockpit-functions
+cp -R "$F/supabase/functions/cockpit-cron" "$F/supabase/functions/cockpit-webhook" "$F/supabase/functions/_shared" supabase/_archive/finance/cockpit-functions/
+npx prettier --write supabase/functions/daf-bridge supabase/functions/daf-invite supabase/functions/_shared/rateLimit.ts >/dev/null 2>&1 || true

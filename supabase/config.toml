@@ -30,3 +30,10 @@ verify_jwt = true
 
 [functions.veille-lancer-robot]
 verify_jwt = true
+
+# Finance (DAF) : bridge Pennylane, appelé avec une clé partagée (pas de JWT).
+[functions.daf-bridge]
+verify_jwt = false
+
+[functions.daf-invite]
+verify_jwt = true

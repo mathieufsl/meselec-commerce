@@ -9,6 +9,13 @@ export function getEnvBool(name: string, defaultValue = true): boolean {
   return defaultValue;
 }
 
+export function getEnvInt(name: string, defaultValue: number): number {
+  const raw = Deno.env.get(name);
+  if (!raw) return defaultValue;
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) ? n : defaultValue;
+}
+
 export function getClientIp(req: Request): string {
   const h = req.headers;
   const candidates = [
@@ -45,6 +52,7 @@ export type RateLimitResponse = {
   resetAt: number;
 };
 
+// In-memory rate limit store (per isolate). Resets on cold start, which is acceptable.
 const counters = new Map<string, { count: number; expiresAt: number }>();
 
 export async function enforceRateLimit(
@@ -53,6 +61,7 @@ export async function enforceRateLimit(
 ): Promise<RateLimitResponse | null> {
   const enabled = getEnvBool("EDGE_RATE_LIMIT_ENABLED", true);
   if (!enabled) return null;
+
   if (req.method === "OPTIONS") return null;
 
   const limit = Math.max(1, Math.floor(options.limit));
@@ -71,6 +80,7 @@ export async function enforceRateLimit(
   const now = Date.now();
   const key = `${options.prefix}:${identifier}`;
 
+  // Clean expired entry
   const existing = counters.get(key);
   if (existing && existing.expiresAt <= now) {
     counters.delete(key);
@@ -101,6 +111,5 @@ export async function enforceRateLimit(
     };
   }
 
-  void textEncoder;
   return null;
 }
