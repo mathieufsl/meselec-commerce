@@ -5,19 +5,23 @@ import {
   Plus,
   ChevronLeft,
   Menu,
-  X,
   User,
   Sun,
-  Moon,
+  RotateCw,
   GraduationCap,
   LogOut,
   type LucideIcon,
-  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useState } from "react";
 import { MobileOnboarding } from "@/components/commerce/MobileOnboarding";
 import { AppSidebar, sidebarOffsetClass, useSidebarCollapsed } from "@/components/AppSidebar";
@@ -219,12 +223,12 @@ export function AppShell({
 
 /**
  * Barre du bas sur téléphone : les AO en accès direct, toutes les autres sections
- * dans un menu qui s'ouvre à droite.
+ * dans le même menu latéral que Finance (rubriques Modules, Commerce, Compte).
  */
 function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string }) {
   const [open, setOpen] = useState(false);
   const { signOut } = useCommerceAuth();
-  const { hasFinance } = useAppAccess();
+  const { modules } = useAppAccess();
   const navigate = useNavigate();
   const { resolvedTheme, setTheme } = useTheme();
   const sombre = resolvedTheme === "dark";
@@ -235,21 +239,7 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
     onClick: () => void;
     danger?: boolean;
   }> = [
-    ...(hasFinance
-      ? [
-          {
-            label: "Module Finance",
-            icon: Wallet,
-            onClick: () => void navigate({ to: "/finance" }),
-          },
-        ]
-      : []),
     { label: "Mon profil", icon: User, onClick: () => void navigate({ to: "/profil" }) },
-    {
-      label: sombre ? "Thème clair" : "Thème sombre",
-      icon: sombre ? Sun : Moon,
-      onClick: () => setTheme(sombre ? "light" : "dark"),
-    },
     { label: "Revoir le tutoriel", icon: GraduationCap, onClick: openMobileTutorial },
     {
       label: "Déconnexion",
@@ -263,6 +253,29 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
   const ao = items.find((i) => i.to === "/commerce/appels-offres");
   const others = items.filter((i) => i.to !== "/commerce/appels-offres");
   const otherActive = others.find(isActive);
+
+  const groups: Array<{
+    title: string;
+    items: Array<{ to: string; label: string; exact?: boolean | undefined }>;
+  }> = [
+    ...(modules.length > 1
+      ? [
+          {
+            title: "Modules",
+            items: [
+              { to: "/", label: "Accueil RMS", exact: true },
+              ...modules
+                .filter((m) => m.id !== "commerce")
+                .map((m) => ({ to: m.href, label: m.label })),
+            ],
+          },
+        ]
+      : []),
+    {
+      title: "Commerce",
+      items: others.map((i) => ({ to: i.to, label: i.label, exact: i.exact })),
+    },
+  ];
 
   const tabClass = (active: boolean) =>
     cn(
@@ -308,58 +321,90 @@ function MobileNav({ items, pathname }: { items: typeof NAV; pathname: string })
         ) : null}
       </nav>
 
-      {/* Menu plein écran : grands intitulés, fermeture en haut à droite */}
+      {/* Même menu que Finance : panneau à gauche, pages groupées par rubrique. */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          side="right"
-          className="flex h-full w-full max-w-none flex-col gap-0 border-0 bg-background p-0 sm:max-w-none [&>button:first-child]:hidden"
-        >
-          <div className="flex shrink-0 justify-end px-5 pt-[max(1rem,env(safe-area-inset-top))]">
-            <SheetClose
-              aria-label="Fermer le menu"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-border text-foreground active:bg-muted"
-            >
-              <X className="h-5 w-5" />
-            </SheetClose>
-          </div>
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-7">
-            {others.map((item) => {
-              const active = isActive(item);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "py-2.5 text-[2rem] font-bold leading-tight tracking-tight transition-colors active:opacity-60",
-                    active ? "text-primary" : "text-foreground",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="shrink-0 border-t border-border/60 px-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
-            {accountItems.map((it) => (
-              <button
-                key={it.label}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  it.onClick();
-                }}
-                className={cn(
-                  "flex min-h-[44px] w-full items-center gap-3 text-[17px] font-medium active:opacity-60",
-                  it.danger ? "text-destructive" : "text-muted-foreground",
-                )}
-              >
-                <it.icon className="h-5 w-5" />
-                {it.label}
-              </button>
+        <SheetContent side="left" className="w-[86vw] max-w-sm overflow-y-auto p-0">
+          <SheetHeader className="border-b border-border/60 px-4 py-3 text-left">
+            <SheetTitle className="text-base">Autres pages</SheetTitle>
+            <SheetDescription className="text-xs">
+              Les appels d&apos;offres sont dans la barre du bas.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-5 px-4 py-4">
+            {groups.map((group) => (
+              <div key={group.title}>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {group.title}
+                </p>
+                <ul className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = item.exact
+                      ? pathname === item.to
+                      : pathname === item.to || pathname.startsWith(`${item.to}/`);
+                    return (
+                      <li key={item.to}>
+                        <Link
+                          to={item.to}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors",
+                            active
+                              ? "bg-primary/10 font-semibold text-primary"
+                              : "text-foreground active:bg-muted",
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ))}
+
+            <div>
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Compte
+              </p>
+              <ul className="space-y-0.5">
+                {accountItems.map((it) => (
+                  <li key={it.label}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        it.onClick();
+                      }}
+                      className={cn(
+                        "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors active:bg-muted",
+                        it.danger ? "text-destructive" : "text-foreground",
+                      )}
+                    >
+                      <it.icon className="h-4 w-4 text-muted-foreground" />
+                      {it.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex gap-2 border-t border-border/60 pt-4">
+              <Button
+                variant="outline"
+                className="h-11 flex-1"
+                onClick={() => setTheme(sombre ? "light" : "dark")}
+              >
+                <Sun className="mr-2 h-4 w-4" /> Thème
+              </Button>
+              <Button
+                variant="outline"
+                className="h-11 flex-1"
+                onClick={() => window.location.reload()}
+              >
+                <RotateCw className="mr-2 h-4 w-4" /> Actualiser
+              </Button>
+            </div>
           </div>
         </SheetContent>
       </Sheet>

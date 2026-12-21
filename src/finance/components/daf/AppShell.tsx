@@ -99,17 +99,19 @@ function MobileNavSheet({ pathname }: { pathname: string }) {
   const close = () => setOpen(false);
   const { canRead } = useDafPermissions();
   const toggleTheme = useToggleTheme();
-  const { hasCommerce } = useAppAccess();
+  const { modules } = useAppAccess();
 
   // Pas de Accueil / Tréso / Chantiers ici : déjà dans la barre du bas.
   const groups: Array<{ title: string; items: Array<{ to: string; label: string }> }> = [
-    ...(hasCommerce
+    ...(modules.length > 1
       ? [
           {
             title: "Modules",
             items: [
               { to: "/", label: "Accueil RMS" },
-              { to: "/commerce", label: "Commerce" },
+              ...modules
+                .filter((m) => m.id !== "finance")
+                .map((m) => ({ to: m.href, label: m.label })),
             ],
           },
         ]
@@ -166,9 +168,11 @@ function MobileNavSheet({ pathname }: { pathname: string }) {
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
                   const active =
-                    item.to === "/finance"
-                      ? pathname === "/finance" || pathname === "/finance/"
-                      : pathname.startsWith(item.to);
+                    item.to === "/"
+                      ? pathname === "/"
+                      : item.to === "/finance"
+                        ? pathname === "/finance" || pathname === "/finance/"
+                        : pathname === item.to || pathname.startsWith(`${item.to}/`);
                   return (
                     <li key={item.to}>
                       <Link
