@@ -37,5 +37,5 @@ export const COMMERCE_NAV: CommerceNavItem[] = [
   { to: "/commerce/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
   { to: "/commerce/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },
   { to: "/commerce/prospection", label: "Prospection", icon: MapPin, module: "prospection" },
-  { to: "/commerce/admin", label: "Administration", icon: Settings, module: "admin" },
+  { to: "/admin", label: "Administration", icon: Settings, module: "admin" },
 ];
