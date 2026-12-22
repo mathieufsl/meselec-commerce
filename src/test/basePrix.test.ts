@@ -177,3 +177,93 @@ describe("fournisseurs", () => {
     expect(s[0]?.coef?.n).toBe(2);
   });
 });
+
+describe("fiche réponse", () => {
+  it("situe un prix par rapport aux prix connus", async () => {
+    const { positionPrix } = await import("@/lib/basePrix");
+    const v = [90, 95, 100, 100, 105, 110, 120];
+    expect(positionPrix(100, v)?.niveau).toBe("normal");
+    expect(positionPrix(60, v)?.niveau).toBe("tres_bas");
+    expect(positionPrix(150, v)?.niveau).toBe("tres_haut");
+    expect(positionPrix(112, v)?.niveau).toBe("normal");
+    expect(Math.round(positionPrix(110, v)?.ecartMediane ?? 0)).toBe(10);
+    expect(positionPrix(100, [])).toBeNull();
+  });
+
+  it("synthétise prix, achats et prix récents sur l'unité principale", async () => {
+    const { ficheReponse } = await import("@/lib/basePrix");
+    const sources = new Map([
+      ["a", { id: "a", annee: 2024 } as never],
+      ["b", { id: "b", annee: 2026 } as never],
+    ]);
+    const f = ficheReponse(
+      [
+        poste({
+          id: "1",
+          source_id: "a",
+          unite: "u",
+          pu_ht: 100,
+          fourniture_ht: 80,
+          fournisseur_nom: "Eclatec",
+        }),
+        poste({
+          id: "2",
+          source_id: "b",
+          unite: "U",
+          pu_ht: 120,
+          fourniture_ht: 100,
+          fournisseur_nom: "Eclatec",
+        }),
+        poste({ id: "3", source_id: "b", unite: "u", pu_ht: 110 }),
+        poste({ id: "4", source_id: "a", unite: "ml", pu_ht: 5 }),
+      ],
+      sources,
+    );
+    expect(f.uniteMaj).toBe("u");
+    expect(f.comparables).toHaveLength(3);
+    expect(f.stats?.mediane).toBe(110);
+    expect(f.fournisseurs[0]?.nom).toBe("Eclatec");
+    expect(f.fournisseurs[0]?.achat?.mediane).toBe(90);
+    expect(f.recents[0]?.source_id).toBe("b");
+    expect(f.nbSources).toBe(2);
+  });
+
+  it("suggère les articles types et reconnaît la variante", async () => {
+    const { suggererArticles, syntheseReferentiel } = await import("@/lib/basePrix");
+    const refs = [
+      {
+        id: "c",
+        code: "cab-u1000",
+        libelle: "Câble U1000 R2V",
+        activite: "ep",
+        famille: "cable",
+        unite: "ml",
+        variante: "section",
+        priorite: 1,
+      },
+      {
+        id: "m",
+        code: "gc-massif",
+        libelle: "Massif de candélabre",
+        activite: "ep",
+        famille: "genie_civil",
+        unite: "u",
+        variante: "hauteur",
+        priorite: 2,
+      },
+    ];
+    const syn = syntheseReferentiel(
+      [
+        poste({ id: "1", article_id: "c", article_variante: "4x16", unite: "ml", pu_ht: 15 }),
+        poste({ id: "2", article_id: "c", article_variante: "4x25", unite: "ml", pu_ht: 23 }),
+        poste({ id: "3", article_id: "m", article_variante: "6 m", unite: "u", pu_ht: 150 }),
+      ],
+      refs,
+    );
+    const s = suggererArticles("cable 4x16", syn);
+    expect(s[0]?.synthese.ref.id).toBe("c");
+    expect(s[0]?.variante).toBe("4x16");
+    expect(suggererArticles("massif", syn)[0]?.synthese.ref.id).toBe("m");
+    expect(suggererArticles("zzz", syn)).toHaveLength(0);
+  });
+});

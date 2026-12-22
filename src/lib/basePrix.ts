@@ -505,3 +505,175 @@ export function syntheseFournisseurs(
   }
   return out.sort((a, b) => b.postes.length - a.postes.length);
 }
+
+/* ------------------------------------------------------------------ */
+/* Fiche réponse : « combien je mets pour cet article ? »             */
+/* ------------------------------------------------------------------ */
+
+export type NiveauPrix = "tres_bas" | "bas" | "normal" | "haut" | "tres_haut";
+
+export const NIVEAU_LABELS: Record<NiveauPrix, string> = {
+  tres_bas: "Très bas",
+  bas: "Plutôt bas",
+  normal: "Dans la norme",
+  haut: "Plutôt haut",
+  tres_haut: "Très haut",
+};
+
+export type PositionPrix = {
+  niveau: NiveauPrix;
+  /** Écart à la médiane, en %. */
+  ecartMediane: number;
+  /** Part des prix connus inférieurs ou égaux, en %. */
+  percentile: number;
+  stats: Stats;
+};
+
+/**
+ * Situe un prix par rapport aux prix connus.
+ * « Dans la norme » = dans la moitié centrale des prix (entre q1 et q3, avec une tolérance
+ * de 5 % de la médiane). Au-delà d'un écart interquartile supplémentaire : très bas / très haut.
+ */
+export function positionPrix(prix: number, valeurs: number[]): PositionPrix | null {
+  const stats = statistiques(valeurs);
+  if (!stats || !Number.isFinite(prix) || stats.mediane <= 0) return null;
+  const tol = stats.mediane * 0.05;
+  const ecart = Math.max(stats.q3 - stats.q1, stats.mediane * 0.1);
+  let niveau: NiveauPrix = "normal";
+  if (prix < stats.q1 - tol) niveau = prix < stats.q1 - ecart ? "tres_bas" : "bas";
+  else if (prix > stats.q3 + tol) niveau = prix > stats.q3 + ecart ? "tres_haut" : "haut";
+  const v = valeurs.filter((x) => Number.isFinite(x));
+  return {
+    niveau,
+    ecartMediane: ((prix - stats.mediane) / stats.mediane) * 100,
+    percentile: (v.filter((x) => x <= prix).length / v.length) * 100,
+    stats,
+  };
+}
+
+export type AchatFournisseur = {
+  nom: string;
+  n: number;
+  achat: Stats | null;
+  vente: Stats | null;
+};
+
+export type FicheReponse = {
+  postes: PrixPoste[];
+  nbSources: number;
+  uniteMaj: string;
+  /** Lignes dans l'unité principale avec un prix > 0 : base de toutes les statistiques. */
+  comparables: PrixPoste[];
+  stats: Stats | null;
+  fourniture: Stats | null;
+  mo: Stats | null;
+  heures: Stats | null;
+  coef: Stats | null;
+  margeMoy: number | null;
+  nbMarges: number;
+  fournisseurs: AchatFournisseur[];
+  /** Prix les plus récents (année de l'AO décroissante). */
+  recents: PrixPoste[];
+};
+
+export function ficheReponse(
+  postes: PrixPoste[],
+  sourceById?: Map<string, PrixSource>,
+  nbRecents = 8,
+): FicheReponse {
+  const [uniteMaj] = uniteMajoritaire(postes);
+  const comparables = postes.filter(
+    (p) => normaliserUnite(p.unite) === uniteMaj && p.pu_ht != null && p.pu_ht > 0,
+  );
+  const st = (f: (p: PrixPoste) => number | null) =>
+    statistiques(comparables.map((p) => f(p) ?? NaN).filter((x) => x > 0));
+  const marges = comparables.map(margePct).filter((m): m is number => m != null);
+
+  const parF = new Map<string, PrixPoste[]>();
+  for (const p of comparables) {
+    if (!p.fournisseur_nom) continue;
+    const g = parF.get(p.fournisseur_nom);
+    if (g) g.push(p);
+    else parF.set(p.fournisseur_nom, [p]);
+  }
+  const fournisseurs = [...parF.entries()]
+    .map(([nom, g]) => ({
+      nom,
+      n: g.length,
+      achat: statistiques(g.map((p) => p.fourniture_ht ?? NaN).filter((x) => x > 0)),
+      vente: statistiques(g.map((p) => p.pu_ht ?? NaN)),
+    }))
+    .sort((a, b) => b.n - a.n);
+
+  const annee = (p: PrixPoste) => sourceById?.get(p.source_id)?.annee ?? 0;
+  const recents = [...comparables]
+    .sort((a, b) => annee(b) - annee(a) || (a.pu_ht ?? 0) - (b.pu_ht ?? 0))
+    .slice(0, nbRecents);
+
+  return {
+    postes,
+    nbSources: new Set(postes.map((p) => p.source_id)).size,
+    uniteMaj,
+    comparables,
+    stats: statistiques(comparables.map((p) => p.pu_ht ?? NaN)),
+    fourniture: st((p) => p.fourniture_ht),
+    mo: st((p) => p.mo_ht),
+    heures: st((p) => p.heures_mo),
+    coef: statistiques(comparables.map((p) => coefVente(p) ?? NaN)),
+    margeMoy: marges.length ? marges.reduce((a, b) => a + b, 0) / marges.length : null,
+    nbMarges: marges.length,
+    fournisseurs,
+    recents,
+  };
+}
+
+export type Suggestion = {
+  synthese: SyntheseArticle;
+  /** Variante reconnue dans la recherche (ex. « 4x16 » ou « 6 m »), sinon null. */
+  variante: string | null;
+  score: number;
+};
+
+/**
+ * Suggère les articles types correspondant à une recherche. Tous les mots doivent se
+ * retrouver dans le libellé, le code, la famille, l'activité ou une variante de l'article.
+ * Un mot qui correspond à une variante la présélectionne.
+ */
+export function suggererArticles(q: string, syntheses: SyntheseArticle[], max = 8): Suggestion[] {
+  const mots = motsRecherche(q);
+  if (!mots.length) return [];
+  const out: Suggestion[] = [];
+  for (const s of syntheses) {
+    const libelle = normaliserTexte(s.ref.libelle);
+    const autres = normaliserTexte(
+      [
+        s.ref.code.replace(/-/g, " "),
+        s.ref.famille ? (FAMILLE_LABELS[s.ref.famille] ?? s.ref.famille) : "",
+        s.ref.activite ? (ACTIVITE_LABELS[s.ref.activite] ?? s.ref.activite) : "",
+      ].join(" "),
+    );
+    const variantes = s.variantes.map((v) => ({ v, n: normaliserTexte(v.variante) }));
+    let score = 0;
+    let variante: string | null = null;
+    let ok = true;
+    for (const m of mots) {
+      const vMatch =
+        variantes.find((x) => x.n === m || x.n.split(" ")[0] === m) ??
+        variantes.find((x) => x.n.startsWith(m));
+      if (libelle.split(" ").some((w) => w.startsWith(m))) score += 3;
+      else if (libelle.includes(m)) score += 2;
+      else if (autres.includes(m)) score += 1;
+      else if (vMatch) {
+        variante = vMatch.v.variante;
+        score += 2;
+      } else {
+        ok = false;
+        break;
+      }
+      if (!variante && vMatch && /\d/.test(m)) variante = vMatch.v.variante;
+    }
+    if (!ok) continue;
+    out.push({ synthese: s, variante, score: score + Math.log10(1 + s.postes.length) });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, max);
+}

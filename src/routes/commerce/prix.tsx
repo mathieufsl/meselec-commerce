@@ -22,6 +22,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Catalogue,
+  TrouverPrix,
+  type FiltreExpert,
+  type SelectionPrix,
+} from "@/components/commerce/BasePrixReponse";
 import { supabase } from "@/integrations/supabase/client";
 import { formatEuro } from "@/lib/bpuEngine";
 import { cn } from "@/lib/utils";
@@ -139,8 +145,140 @@ type Tri = "pertinence" | "pu_asc" | "pu_desc" | "ao";
 
 const PAS = 150;
 
+type Mode = "prix" | "catalogue" | "fournisseurs" | "expert";
+
+const MODES: Array<{ id: Mode; label: string; aide: string }> = [
+  { id: "prix", label: "Trouver un prix", aide: "Combien je mets pour cet article ?" },
+  { id: "catalogue", label: "Catalogue", aide: "Tous les articles types par activité" },
+  { id: "fournisseurs", label: "Fournisseurs", aide: "Qui fournit quoi, à quel prix d'achat" },
+  { id: "expert", label: "Toutes les données", aide: "Filtres, tableaux bruts et export" },
+];
+
 function BasePrixPage() {
   const { data, isLoading, error } = useBasePrix();
+  const [mode, setMode] = useState<Mode>("prix");
+  const [selection, setSelection] = useState<SelectionPrix | null>(null);
+  const [filtreExpert, setFiltreExpert] = useState<FiltreExpert>({});
+  const [cleExpert, setCleExpert] = useState(0);
+  const [fournOuvert, setFournOuvert] = useState<SyntheseFournisseur | null>(null);
+
+  const postes = useMemo(() => data?.postes ?? [], [data]);
+  const sources = useMemo(() => data?.sources ?? [], [data]);
+  const refs = useMemo(() => data?.refs ?? [], [data]);
+  const fournisseurs = useMemo(() => data?.fournisseurs ?? [], [data]);
+  const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
+  const refById = useMemo(() => new Map(refs.map((r) => [r.id, r])), [refs]);
+  const syntheses = useMemo(() => syntheseReferentiel(postes, refs), [postes, refs]);
+  const parFournisseur = useMemo(
+    () => syntheseFournisseurs(postes, fournisseurs, refById),
+    [postes, fournisseurs, refById],
+  );
+
+  function ouvrirExpert(f: FiltreExpert) {
+    setFiltreExpert(f);
+    setCleExpert((k) => k + 1);
+    setMode("expert");
+  }
+
+  const sousTitre = data
+    ? `${postes.length.toLocaleString("fr-FR")} prix issus de ${sources.length} AO`
+    : undefined;
+
+  return (
+    <AppShell title="Base de prix" {...(sousTitre ? { subtitle: sousTitre } : {})}>
+      {isLoading ? (
+        <div className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Chargement des prix…
+        </div>
+      ) : error || !data ? (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+          Impossible de charger la base de prix : {(error as Error | null)?.message ?? "inconnu"}
+        </p>
+      ) : (
+        <div className="mx-auto max-w-6xl space-y-5">
+          <nav className="grid grid-cols-2 gap-1 rounded-xl border bg-muted/30 p-1 sm:grid-cols-4">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => {
+                  if (m.id === "expert" && mode !== "expert") {
+                    setFiltreExpert({});
+                    setCleExpert((k) => k + 1);
+                  }
+                  setMode(m.id);
+                }}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-left transition-colors",
+                  mode === m.id
+                    ? "bg-background shadow-sm"
+                    : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                )}
+              >
+                <span className="block text-sm font-semibold">{m.label}</span>
+                <span className="hidden text-[11px] leading-tight opacity-80 sm:block">
+                  {m.aide}
+                </span>
+              </button>
+            ))}
+          </nav>
+
+          {mode === "prix" ? (
+            <TrouverPrix
+              postes={postes}
+              sourceById={sourceById}
+              syntheses={syntheses}
+              selection={selection}
+              onSelection={setSelection}
+              onVoirLignes={ouvrirExpert}
+            />
+          ) : mode === "catalogue" ? (
+            <Catalogue
+              syntheses={syntheses}
+              onChoisir={(refId) => {
+                setSelection({ kind: "ref", refId, variante: null });
+                setMode("prix");
+              }}
+            />
+          ) : mode === "fournisseurs" ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Fournisseurs cités dans les chiffrages. Clique sur un fournisseur pour voir ses
+                articles, ses prix d'achat et le coefficient appliqué.
+              </p>
+              <VueFournisseurs lignes={parFournisseur} onOuvrir={setFournOuvert} />
+            </div>
+          ) : (
+            <ExplorateurExpert key={cleExpert} data={data} initial={filtreExpert} />
+          )}
+
+          <AideLecture postes={postes} nbSources={sources.length} nbRefs={refs.length} />
+        </div>
+      )}
+
+      <FicheFournisseur
+        synthese={fournOuvert}
+        onClose={() => setFournOuvert(null)}
+        sourceById={sourceById}
+        onVoirLignes={(id) => {
+          setFournOuvert(null);
+          ouvrirExpert({ fournisseurId: id });
+        }}
+      />
+    </AppShell>
+  );
+}
+
+type DonneesPrix = NonNullable<ReturnType<typeof useBasePrix>["data"]>;
+
+/** Explorateur complet (mode expert) : filtres, onglets et tableaux bruts. */
+function ExplorateurExpert({
+  data,
+  initial,
+}: {
+  data: DonneesPrix;
+  initial?: { refId?: string; fournisseurId?: string; q?: string };
+}) {
   const sources = useMemo(() => data?.sources ?? [], [data]);
   const postes = useMemo(() => data?.postes ?? [], [data]);
   const refs = useMemo(() => data?.refs ?? [], [data]);
@@ -148,18 +286,20 @@ function BasePrixPage() {
   const refById = useMemo(() => new Map(refs.map((r) => [r.id, r])), [refs]);
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
 
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initial?.q ?? "");
   const qDiff = useDeferredValue(q);
   const [activite, setActivite] = useState<string>("");
   const [famille, setFamille] = useState<string>("");
   const [unite, setUnite] = useState<string>("");
   const [sourceId, setSourceId] = useState<string>("");
-  const [refId, setRefId] = useState<string>("");
+  const [refId, setRefId] = useState<string>(initial?.refId ?? "");
   const [refOuvert, setRefOuvert] = useState<SyntheseArticle | null>(null);
-  const [fournisseurId, setFournisseurId] = useState<string>("");
+  const [fournisseurId, setFournisseurId] = useState<string>(initial?.fournisseurId ?? "");
   const [fournOuvert, setFournOuvert] = useState<SyntheseFournisseur | null>(null);
   const [avecDetail, setAvecDetail] = useState(false);
-  const [vue, setVue] = useState<Vue>("referentiel");
+  const [vue, setVue] = useState<Vue>(
+    initial?.refId || initial?.fournisseurId ? "lignes" : "referentiel",
+  );
   const [tri, setTri] = useState<Tri>("pertinence");
   const [limite, setLimite] = useState(PAS);
   const [articleOuvert, setArticleOuvert] = useState<Article | null>(null);
@@ -337,306 +477,284 @@ function BasePrixPage() {
     URL.revokeObjectURL(url);
   }
 
-  const sousTitre = data
-    ? `${postes.length.toLocaleString("fr-FR")} prix issus de ${sources.length} AO`
-    : undefined;
-
   return (
-    <AppShell
-      title="Base de prix"
-      {...(sousTitre ? { subtitle: sousTitre } : {})}
-      actions={
-        <Button
-          size="sm"
-          variant="outline"
-          className="gap-2"
-          onClick={exporter}
-          disabled={!filtres.length}
-        >
-          <Download className="h-4 w-4" />
-          Exporter ({filtres.length.toLocaleString("fr-FR")})
-        </Button>
-      }
-    >
-      {isLoading ? (
-        <div className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement des prix…
+    <>
+      <div className="space-y-4">
+        <div className="flex justify-end">
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-2"
+            onClick={exporter}
+            disabled={!filtres.length}
+          >
+            <Download className="h-4 w-4" />
+            Exporter en CSV ({filtres.length.toLocaleString("fr-FR")} lignes)
+          </Button>
         </div>
-      ) : error ? (
-        <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
-          Impossible de charger la base de prix : {(error as Error).message}
-        </p>
-      ) : (
-        <div className="space-y-4">
-          <AideLecture postes={postes} nbSources={sources.length} nbRefs={refs.length} />
 
-          {/* Recherche et filtres */}
-          <div className="space-y-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                className="h-11 pl-9 text-base"
-                placeholder="Rechercher un article : massif candélabre, lanterne LED, câble 4x16, enrobé…"
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setLimite(PAS);
-                }}
-                autoFocus
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex flex-wrap gap-1 rounded-lg border bg-muted/30 p-0.5">
-                {["", "ep", "vrd", "cfo", "illuminations"].map((a) => (
-                  <button
-                    key={a || "toutes"}
-                    type="button"
-                    onClick={() => {
-                      setActivite(a);
-                      setSourceId("");
-                      setLimite(PAS);
-                    }}
-                    className={cn(
-                      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                      activite === a
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {a ? ACTIVITE_LABELS[a] : "Toutes activités"}
-                  </button>
-                ))}
-              </div>
-              <Filtre
-                value={refId}
-                onChange={(v) => {
-                  setRefId(v);
-                  setLimite(PAS);
-                }}
-                placeholder="Tous les articles types"
-                options={[
-                  ...refs
-                    .filter((r) => !activite || !r.activite || r.activite === activite)
-                    .map((r) => ({ value: r.id, label: r.libelle }))
-                    .sort((a, b) => a.label.localeCompare(b.label, "fr")),
-                  { value: "_aucun", label: "Non rattachées" },
-                ]}
-                className="max-w-[240px]"
-              />
-              <Filtre
-                value={fournisseurId}
-                onChange={(v) => {
-                  setFournisseurId(v);
-                  setLimite(PAS);
-                }}
-                placeholder="Tous les fournisseurs"
-                options={[
-                  ...fournisseurs.map((f) => ({ value: f.id, label: f.nom })),
-                  { value: "_aucun", label: "Sans fournisseur connu" },
-                ]}
-                className="max-w-[200px]"
-              />
-              <Filtre
-                value={famille}
-                onChange={(v) => {
-                  setFamille(v);
-                  setLimite(PAS);
-                }}
-                placeholder="Toutes familles"
-                options={[
-                  ...Object.entries(FAMILLE_LABELS).map(([k, l]) => ({ value: k, label: l })),
-                  { value: "_aucune", label: "Sans famille" },
-                ]}
-              />
-              <Filtre
-                value={unite}
-                onChange={(v) => {
-                  setUnite(v);
-                  setLimite(PAS);
-                }}
-                placeholder="Toutes unités"
-                options={unitesDispo.map(([u, n]) => ({ value: u, label: `${u} (${n})` }))}
-              />
-              <Filtre
-                value={sourceId}
-                onChange={(v) => {
-                  setSourceId(v);
-                  setLimite(PAS);
-                }}
-                placeholder="Tous les AO"
-                options={sources
-                  .filter((s) => !activite || s.activite === activite)
-                  .map((s) => ({ value: s.id, label: s.nom }))}
-                className="max-w-[260px]"
-              />
-              <label className="flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs">
-                <Switch
-                  checked={avecDetail}
-                  onCheckedChange={(v) => {
-                    setAvecDetail(v);
+        {/* Recherche et filtres */}
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="h-11 pl-9 text-base"
+              placeholder="Rechercher un article : massif candélabre, lanterne LED, câble 4x16, enrobé…"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setLimite(PAS);
+              }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1 rounded-lg border bg-muted/30 p-0.5">
+              {["", "ep", "vrd", "cfo", "illuminations"].map((a) => (
+                <button
+                  key={a || "toutes"}
+                  type="button"
+                  onClick={() => {
+                    setActivite(a);
+                    setSourceId("");
                     setLimite(PAS);
                   }}
-                />
-                Avec achat / main-d'œuvre
-              </label>
-              {filtresActifs ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 gap-1 text-xs"
-                  onClick={reinitialiser}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                    activite === a
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
                 >
-                  <X className="h-3.5 w-3.5" /> Effacer
-                </Button>
-              ) : null}
+                  {a ? ACTIVITE_LABELS[a] : "Toutes activités"}
+                </button>
+              ))}
             </div>
-          </div>
-
-          {/* Synthèse de la sélection */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Kpi
-              label="Lignes de prix"
-              valeur={filtres.length.toLocaleString("fr-FR")}
-              detail={`${synthese.nbSources} AO`}
-            />
-            <Kpi
-              label={`Prix médian${synthese.uniteMaj && synthese.uniteMaj !== "—" ? ` (€/${synthese.uniteMaj})` : ""}`}
-              valeur={synthese.stats ? formatEuro(synthese.stats.mediane) : "—"}
-              detail={
-                synthese.stats
-                  ? `sur ${synthese.nbMaj} ligne(s) en ${synthese.uniteMaj}`
-                  : "aucune ligne"
-              }
-            />
-            <Kpi
-              label="Moitié des prix entre"
-              valeur={
-                synthese.stats
-                  ? `${formatEuro(synthese.stats.q1, 0)} et ${formatEuro(synthese.stats.q3, 0)}`
-                  : "—"
-              }
-              detail={
-                synthese.stats
-                  ? `min ${formatEuro(synthese.stats.min)} · max ${formatEuro(synthese.stats.max)}`
-                  : ""
-              }
-            />
-            <Kpi
-              label="Avec détail achat / MO"
-              valeur={
-                filtres.length ? `${Math.round((synthese.nbDetail / filtres.length) * 100)} %` : "—"
-              }
-              detail={`${synthese.nbDetail.toLocaleString("fr-FR")} ligne(s)`}
-            />
-            <Kpi
-              label="Marge nette moyenne"
-              valeur={synthese.margeMoy != null ? `${synthese.margeMoy.toFixed(1)} %` : "—"}
-              detail={
-                synthese.nbMarges ? `sur ${synthese.nbMarges} ligne(s) connues` : "non renseignée"
-              }
-            />
-          </div>
-
-          {synthese.stats && unite === "" && synthese.nbMaj < filtres.length ? (
-            <p className="text-xs text-muted-foreground">
-              Les prix sont dans plusieurs unités : la synthèse porte sur l'unité la plus fréquente
-              ({synthese.uniteMaj}). Choisis une unité pour comparer des prix comparables.
-            </p>
-          ) : null}
-
-          {/* Vues */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Tabs
-              value={vue}
-              onValueChange={(v) => {
-                setVue(v as Vue);
+            <Filtre
+              value={refId}
+              onChange={(v) => {
+                setRefId(v);
                 setLimite(PAS);
               }}
-            >
-              <TabsList>
-                <TabsTrigger value="referentiel">Articles types ({referentiel.length})</TabsTrigger>
-                <TabsTrigger value="articles">
-                  Par libellé ({articles.length.toLocaleString("fr-FR")})
-                </TabsTrigger>
-                <TabsTrigger value="lignes">Toutes les lignes</TabsTrigger>
-                <TabsTrigger value="fournisseurs">
-                  Fournisseurs ({parFournisseur.length})
-                </TabsTrigger>
-                <TabsTrigger value="ao">Par AO ({parAo.length})</TabsTrigger>
-              </TabsList>
-            </Tabs>
-            {vue !== "ao" ? (
-              <Filtre
-                value={tri}
-                onChange={(v) => setTri((v || "pertinence") as Tri)}
-                placeholder=""
-                options={[
-                  {
-                    value: "pertinence",
-                    label: vue === "articles" ? "Les plus fréquents" : "Ordre d'origine",
-                  },
-                  { value: "pu_asc", label: "Prix croissant" },
-                  { value: "pu_desc", label: "Prix décroissant" },
-                  ...(vue === "lignes" ? [{ value: "ao", label: "Par AO" }] : []),
-                ]}
-                sansVide
+              placeholder="Tous les articles types"
+              options={[
+                ...refs
+                  .filter((r) => !activite || !r.activite || r.activite === activite)
+                  .map((r) => ({ value: r.id, label: r.libelle }))
+                  .sort((a, b) => a.label.localeCompare(b.label, "fr")),
+                { value: "_aucun", label: "Non rattachées" },
+              ]}
+              className="max-w-[240px]"
+            />
+            <Filtre
+              value={fournisseurId}
+              onChange={(v) => {
+                setFournisseurId(v);
+                setLimite(PAS);
+              }}
+              placeholder="Tous les fournisseurs"
+              options={[
+                ...fournisseurs.map((f) => ({ value: f.id, label: f.nom })),
+                { value: "_aucun", label: "Sans fournisseur connu" },
+              ]}
+              className="max-w-[200px]"
+            />
+            <Filtre
+              value={famille}
+              onChange={(v) => {
+                setFamille(v);
+                setLimite(PAS);
+              }}
+              placeholder="Toutes familles"
+              options={[
+                ...Object.entries(FAMILLE_LABELS).map(([k, l]) => ({ value: k, label: l })),
+                { value: "_aucune", label: "Sans famille" },
+              ]}
+            />
+            <Filtre
+              value={unite}
+              onChange={(v) => {
+                setUnite(v);
+                setLimite(PAS);
+              }}
+              placeholder="Toutes unités"
+              options={unitesDispo.map(([u, n]) => ({ value: u, label: `${u} (${n})` }))}
+            />
+            <Filtre
+              value={sourceId}
+              onChange={(v) => {
+                setSourceId(v);
+                setLimite(PAS);
+              }}
+              placeholder="Tous les AO"
+              options={sources
+                .filter((s) => !activite || s.activite === activite)
+                .map((s) => ({ value: s.id, label: s.nom }))}
+              className="max-w-[260px]"
+            />
+            <label className="flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs">
+              <Switch
+                checked={avecDetail}
+                onCheckedChange={(v) => {
+                  setAvecDetail(v);
+                  setLimite(PAS);
+                }}
               />
+              Avec achat / main-d'œuvre
+            </label>
+            {filtresActifs ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 gap-1 text-xs"
+                onClick={reinitialiser}
+              >
+                <X className="h-3.5 w-3.5" /> Effacer
+              </Button>
             ) : null}
           </div>
+        </div>
 
-          {vue === "referentiel" ? (
-            <VueReferentiel
-              lignes={referentiel}
-              nbNonRattachees={nbNonRattachees}
-              onOuvrir={setRefOuvert}
-              onNonRattachees={() => {
-                setRefId("_aucun");
-                setVue("articles");
-                setLimite(PAS);
-              }}
-            />
-          ) : vue === "articles" ? (
-            <VueArticles
-              articles={articles.slice(0, limite)}
-              total={articles.length}
-              onOuvrir={setArticleOuvert}
-            />
-          ) : vue === "fournisseurs" ? (
-            <VueFournisseurs lignes={parFournisseur} onOuvrir={setFournOuvert} />
-          ) : vue === "lignes" ? (
-            <VueLignes
-              lignes={lignesTriees.slice(0, limite)}
-              total={lignesTriees.length}
-              sourceById={sourceById}
-              onOuvrir={(p) =>
-                setArticleOuvert(
-                  regrouperArticles(filtres).find((a) => a.postes.some((x) => x.id === p.id)) ??
-                    null,
-                )
-              }
-            />
-          ) : (
-            <VueAo
-              lignes={parAo}
-              onChoisir={(id) => {
-                setSourceId(id);
-                setVue("lignes");
-                setLimite(PAS);
-              }}
-            />
-          )}
+        {/* Synthèse de la sélection */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <Kpi
+            label="Lignes de prix"
+            valeur={filtres.length.toLocaleString("fr-FR")}
+            detail={`${synthese.nbSources} AO`}
+          />
+          <Kpi
+            label={`Prix médian${synthese.uniteMaj && synthese.uniteMaj !== "—" ? ` (€/${synthese.uniteMaj})` : ""}`}
+            valeur={synthese.stats ? formatEuro(synthese.stats.mediane) : "—"}
+            detail={
+              synthese.stats
+                ? `sur ${synthese.nbMaj} ligne(s) en ${synthese.uniteMaj}`
+                : "aucune ligne"
+            }
+          />
+          <Kpi
+            label="Moitié des prix entre"
+            valeur={
+              synthese.stats
+                ? `${formatEuro(synthese.stats.q1, 0)} et ${formatEuro(synthese.stats.q3, 0)}`
+                : "—"
+            }
+            detail={
+              synthese.stats
+                ? `min ${formatEuro(synthese.stats.min)} · max ${formatEuro(synthese.stats.max)}`
+                : ""
+            }
+          />
+          <Kpi
+            label="Avec détail achat / MO"
+            valeur={
+              filtres.length ? `${Math.round((synthese.nbDetail / filtres.length) * 100)} %` : "—"
+            }
+            detail={`${synthese.nbDetail.toLocaleString("fr-FR")} ligne(s)`}
+          />
+          <Kpi
+            label="Marge nette moyenne"
+            valeur={synthese.margeMoy != null ? `${synthese.margeMoy.toFixed(1)} %` : "—"}
+            detail={
+              synthese.nbMarges ? `sur ${synthese.nbMarges} ligne(s) connues` : "non renseignée"
+            }
+          />
+        </div>
 
-          {vue !== "ao" &&
-          vue !== "referentiel" &&
-          limite < (vue === "articles" ? articles.length : lignesTriees.length) ? (
-            <div className="flex justify-center">
-              <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + PAS * 2)}>
-                Afficher plus
-              </Button>
-            </div>
+        {synthese.stats && unite === "" && synthese.nbMaj < filtres.length ? (
+          <p className="text-xs text-muted-foreground">
+            Les prix sont dans plusieurs unités : la synthèse porte sur l'unité la plus fréquente (
+            {synthese.uniteMaj}). Choisis une unité pour comparer des prix comparables.
+          </p>
+        ) : null}
+
+        {/* Vues */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Tabs
+            value={vue}
+            onValueChange={(v) => {
+              setVue(v as Vue);
+              setLimite(PAS);
+            }}
+          >
+            <TabsList>
+              <TabsTrigger value="referentiel">Articles types ({referentiel.length})</TabsTrigger>
+              <TabsTrigger value="articles">
+                Par libellé ({articles.length.toLocaleString("fr-FR")})
+              </TabsTrigger>
+              <TabsTrigger value="lignes">Toutes les lignes</TabsTrigger>
+              <TabsTrigger value="fournisseurs">Fournisseurs ({parFournisseur.length})</TabsTrigger>
+              <TabsTrigger value="ao">Par AO ({parAo.length})</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {vue !== "ao" ? (
+            <Filtre
+              value={tri}
+              onChange={(v) => setTri((v || "pertinence") as Tri)}
+              placeholder=""
+              options={[
+                {
+                  value: "pertinence",
+                  label: vue === "articles" ? "Les plus fréquents" : "Ordre d'origine",
+                },
+                { value: "pu_asc", label: "Prix croissant" },
+                { value: "pu_desc", label: "Prix décroissant" },
+                ...(vue === "lignes" ? [{ value: "ao", label: "Par AO" }] : []),
+              ]}
+              sansVide
+            />
           ) : null}
         </div>
-      )}
+
+        {vue === "referentiel" ? (
+          <VueReferentiel
+            lignes={referentiel}
+            nbNonRattachees={nbNonRattachees}
+            onOuvrir={setRefOuvert}
+            onNonRattachees={() => {
+              setRefId("_aucun");
+              setVue("articles");
+              setLimite(PAS);
+            }}
+          />
+        ) : vue === "articles" ? (
+          <VueArticles
+            articles={articles.slice(0, limite)}
+            total={articles.length}
+            onOuvrir={setArticleOuvert}
+          />
+        ) : vue === "fournisseurs" ? (
+          <VueFournisseurs lignes={parFournisseur} onOuvrir={setFournOuvert} />
+        ) : vue === "lignes" ? (
+          <VueLignes
+            lignes={lignesTriees.slice(0, limite)}
+            total={lignesTriees.length}
+            sourceById={sourceById}
+            onOuvrir={(p) =>
+              setArticleOuvert(
+                regrouperArticles(filtres).find((a) => a.postes.some((x) => x.id === p.id)) ?? null,
+              )
+            }
+          />
+        ) : (
+          <VueAo
+            lignes={parAo}
+            onChoisir={(id) => {
+              setSourceId(id);
+              setVue("lignes");
+              setLimite(PAS);
+            }}
+          />
+        )}
+
+        {vue !== "ao" &&
+        vue !== "referentiel" &&
+        limite < (vue === "articles" ? articles.length : lignesTriees.length) ? (
+          <div className="flex justify-center">
+            <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + PAS * 2)}>
+              Afficher plus
+            </Button>
+          </div>
+        ) : null}
+      </div>
 
       <FicheFournisseur
         synthese={fournOuvert}
@@ -668,7 +786,7 @@ function BasePrixPage() {
         postes={postes}
         sourceById={sourceById}
       />
-    </AppShell>
+    </>
   );
 }
 
