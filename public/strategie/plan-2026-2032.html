@@ -216,29 +216,40 @@ td.i{width:126px}
   #s-syn{break-after:page}
 }
 
-/* Organigramme */
+/* Organigramme (schéma) */
 .org-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .org-tot{font-size:13px;color:var(--mute);margin-bottom:14px}.org-tot b{color:var(--ink);font-weight:700}
-.org-top{display:flex;justify-content:center;margin-bottom:18px}
-.org-top div{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-ink);border-radius:12px;padding:8px 18px;font-weight:700;font-size:14px}
-.org-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
-.org-col{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:10px;display:grid;gap:8px}
-.org-col>h4{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 2px 0}
-.org-col>h4 i{width:9px;height:9px;border-radius:99px;flex:none}
-.org-col>h4 span{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)}
-.org-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:4px 2px 0}
-.org-p{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;display:grid;gap:5px}
-.org-p .h{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;line-height:1.3}
-.org-p .h small{margin-left:auto;font-weight:600;color:var(--mute);white-space:nowrap}
-.org-p input{width:100%;min-height:32px;border:1px dashed var(--line);border-radius:7px;background:transparent;padding:4px 8px;font-size:13px;color:var(--ink);text-align:left}
-.org-p input:not(:placeholder-shown){border-style:solid;background:var(--input)}
-.org-p input::placeholder{color:var(--mute);font-style:italic}
-.org-p .seat{position:relative}
-.org-p .seat.new input{border-color:color-mix(in srgb,var(--good) 55%,transparent)}
-.org-p .seat.new::after{content:"Nouveau";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--good);pointer-events:none}
-.org-p .seat.new input{padding-right:62px}
-.org-empty{font-size:12px;color:var(--mute);font-style:italic;padding:2px}
-@media print{.org-p input{border:0}}
+.oc{overflow-x:auto;padding:4px 2px 10px;--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
+.oc-in{min-width:920px}
+.ob{--t:var(--brand);border:1.5px solid color-mix(in srgb,var(--t) 55%,var(--line));background:color-mix(in srgb,var(--t) 13%,var(--card));border-radius:10px;padding:8px 10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ob .tt{font-weight:700;font-size:13px;line-height:1.25;color:var(--ink)}
+.ob .tt small{font-weight:600;color:var(--mute);margin-left:4px}
+.ob .nm{display:grid;gap:3px;margin-top:6px}
+.ob input{width:100%;min-height:28px;border:1px dashed transparent;border-radius:6px;background:transparent;padding:3px 6px;font-size:13px;color:var(--ink);text-align:center}
+.ob input:hover,.ob input:focus{border-color:var(--line);background:var(--input)}
+.ob input::placeholder{color:var(--mute);font-style:italic}
+.ob input.new{border-color:color-mix(in srgb,var(--good) 60%,transparent);color:var(--good)}
+.ob input.new::placeholder{color:var(--good)}
+.ob.root{--t:var(--brand);width:240px;margin:0 auto}
+.ob.head .tt{font-size:14px}
+.oc-stem{width:2px;height:22px;background:var(--ln);margin:0 auto}
+.oc-row{display:flex;gap:18px;align-items:flex-start}
+.oc-col{position:relative;flex:1 1 0;min-width:210px;padding-top:22px}
+.oc-col::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--ln)}
+.oc-col::after{content:"";position:absolute;top:0;left:-9px;right:-9px;border-top:2px solid var(--ln)}
+.oc-col:first-child::after{left:50%}.oc-col:last-child::after{right:50%}
+.oc-col:only-child::after{display:none}
+.oc-bloc{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-align:center;margin-bottom:5px;color:var(--mute)}
+.oc-kids{margin-left:22px}
+.oc-kid{position:relative;padding:10px 0 0 18px}
+.oc-kid::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ln)}
+.oc-kid:last-child::before{bottom:auto;height:30px}
+.oc-kid::after{content:"";position:absolute;left:0;top:30px;width:18px;border-top:2px solid var(--ln)}
+.oc-grp{position:relative;padding:12px 0 0 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.oc-grp::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ln)}
+.oc-kid .ob{text-align:left}.oc-kid .ob input{text-align:left}
+.org-empty{font-size:12px;color:var(--mute);font-style:italic;text-align:center;padding:6px}
+@media print{.ob input{border:0}.oc-in{min-width:0}}
 </style>
 <script>
 /* Pont RMS : thème + synchronisation des données du modèle (localStorage meselec_*) vers l'appli. */
@@ -899,7 +910,7 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   orgSec.id = "s-org";
   orgSec.innerHTML =
     '<div class="in"><div class="org-hd"><h2>Organigramme</h2><div class="yrs" id="org_yrs" role="tablist" aria-label="Année de l\'organigramme"></div></div>' +
-    '<p class="org-tot" id="org_tot"></p><div class="org-top"><div>RMS · Direction générale</div></div><div class="org-cols" id="org_cols"></div></div>';
+    '<p class="org-tot" id="org_tot"></p><div class="oc" id="org_cols"></div></div>';
   var trajSec = D.getElementById("s-traj");
   if (trajSec) trajSec.parentNode.insertBefore(orgSec, trajSec);
   if (navIn) {
@@ -911,6 +922,18 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   }
   var orgYear = null, orgDirty = false;
   function escO(x) { return String(x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function seatsHtml(q, p, c, prev, i) {
+    var noms = NOMS[q] || [], h = "";
+    for (var s = 0; s < c; s++) {
+      var nouveau = i > 0 && s >= prev;
+      h += '<input type="text" class="' + (nouveau ? "new" : "") + '" data-nk="' + escO(q) + '" data-ns="' + s + '" value="' + escO(noms[s] || "") +
+        '" placeholder="' + (nouveau ? "À recruter" : "Nom") + '" aria-label="' + escO(p.l) + " " + (s + 1) + '">';
+    }
+    return '<div class="nm">' + h + "</div>";
+  }
+  function boxHtml(q, p, c, prev, i, cls, color) {
+    return '<div class="ob ' + (cls || "") + '" style="--t:' + color + '"><div class="tt">' + escO(p.l) + (c > 1 ? "<small>× " + c + "</small>" : "") + "</div>" + seatsHtml(q, p, c, prev, i) + "</div>";
+  }
   function drawOrg() {
     var M = window.__rmsR, HC = window.__rmsHC;
     if (!M || !HC) return;
@@ -922,33 +945,34 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
     D.getElementById("org_yrs").innerHTML = Y.map(function (y) {
       return '<button type="button" role="tab" aria-selected="' + (y === orgYear) + '" class="' + (y === orgYear ? "on" : "") + '" data-y="' + y + '">' + y + "</button>";
     }).join("");
-    var total = 0, totPrev = 0;
+    var total = 1, totPrev = 1;
     var cols = ORGB.map(function (B) {
-      var postes = Object.keys(HC).filter(function (q) { return HC[q].b === B[0]; }).map(function (q) { return [q, HC[q]]; });
-      var nb = 0, html = "", lastG = null;
-      postes.forEach(function (e) {
-        var q = e[0], p = e[1], c = Math.max(0, Math.round(p.c[i] || 0)), prev = i ? Math.max(0, Math.round(p.c[i - 1] || 0)) : c;
+      var postes = Object.keys(HC).filter(function (q) { return HC[q].b === B[0]; }).map(function (q) {
+        var p = HC[q], c = Math.max(0, Math.round(p.c[i] || 0)), prev = i ? Math.max(0, Math.round(p.c[i - 1] || 0)) : c;
         totPrev += prev;
-        if (!c) return;
-        nb += c;
-        if (p.g && p.g !== lastG && ORGG[p.g]) { html += '<p class="org-grp">' + ORGG[p.g] + "</p>"; lastG = p.g; }
-        var noms = NOMS[q] || [], seats = "";
-        for (var s = 0; s < c; s++) {
-          var nouveau = i > 0 && s >= prev;
-          seats += '<div class="seat' + (nouveau ? " new" : "") + '"><input type="text" data-nk="' + escO(q) + '" data-ns="' + s + '" value="' + escO(noms[s] || "") +
-            '" placeholder="' + (nouveau ? "À recruter" : "Nom à définir") + '" aria-label="' + escO(p.l) + " " + (s + 1) + '"></div>';
-        }
-        html += '<div class="org-p"><div class="h">' + escO(p.l) + (c > 1 ? "<small>× " + c + "</small>" : "") + "</div>" + seats + "</div>";
-      });
+        return { q: q, p: p, c: c, prev: prev };
+      }).filter(function (x) { return x.c > 0; });
+      var nb = postes.reduce(function (t, x) { return t + x.c; }, 0);
       total += nb;
-      return '<div class="org-col"><h4><i style="background:' + B[2] + '"></i>' + B[1] + "<span>" + nb + " pers.</span></h4>" +
-        (html || '<p class="org-empty">Personne en ' + orgYear + "</p>") + "</div>";
+      if (!postes.length) {
+        return '<div class="oc-col"><p class="oc-bloc">' + B[1] + '</p><p class="org-empty">Personne en ' + orgYear + "</p></div>";
+      }
+      // Le premier poste du bloc (responsable) est la tête ; les autres sont rattachés dessous.
+      var head = postes[0], kids = "", lastG = head.p.g;
+      postes.slice(1).forEach(function (x) {
+        if (x.p.g && x.p.g !== lastG && ORGG[x.p.g]) { kids += '<div class="oc-grp">' + ORGG[x.p.g] + "</div>"; lastG = x.p.g; }
+        kids += '<div class="oc-kid">' + boxHtml(x.q, x.p, x.c, x.prev, i, "", B[2]) + "</div>";
+      });
+      return '<div class="oc-col"><p class="oc-bloc">' + B[1] + " · " + nb + " pers.</p>" + boxHtml(head.q, head.p, head.c, head.prev, i, "head", B[2]) +
+        (kids ? '<div class="oc-kids">' + kids + "</div>" : "") + "</div>";
     });
+    var dg = { l: "Direction générale" };
     var d = total - totPrev;
     D.getElementById("org_tot").innerHTML = "<b>" + total + " personne" + (total > 1 ? "s" : "") + "</b> en " + orgYear +
       (i > 0 ? " · " + (d > 0 ? "+" + d + " par rapport à " + Y[i - 1] : d < 0 ? d + " par rapport à " + Y[i - 1] : "effectif stable depuis " + Y[i - 1]) : "") +
-      " · les places « Nouveau » sont les recrutements de l'année";
-    D.getElementById("org_cols").innerHTML = cols.join("");
+      " · cliquez sur une case pour mettre un nom ; en vert, les recrutements de l'année";
+    D.getElementById("org_cols").innerHTML =
+      '<div class="oc-in">' + boxHtml("dg|Direction générale", dg, 1, 1, i, "root head", "var(--brand)") + '<div class="oc-stem"></div><div class="oc-row">' + cols.join("") + "</div></div>";
   }
   D.getElementById("org_yrs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-y]");
