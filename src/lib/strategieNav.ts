@@ -8,6 +8,7 @@ export const STRAT_SECTIONS = [
   { id: "s-fin", label: "Finance" },
   { id: "s-fg", label: "Frais généraux" },
   { id: "s-suivi", label: "Trésorerie" },
+  { id: "s-org", label: "Organigramme" },
   { id: "s-traj", label: "Trajectoire 6 ans" },
 ] as const;
 
