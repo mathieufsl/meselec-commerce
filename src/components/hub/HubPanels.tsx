@@ -364,10 +364,10 @@ function FinanceSummary() {
 const KIND_LABEL = { manual: "Manuelle", auto: "Auto (quotidienne)", restore: "Restauration" };
 
 export function StrategieHubPanel() {
-  const stateQ = useQuery({ queryKey: ["strat-plan-state"], queryFn: loadStratPlanState });
+  const stateQ = useQuery({ queryKey: ["strat-plan-state"], queryFn: () => loadStratPlanState() });
   const versionsQ = useQuery({
     queryKey: ["strat-plan-versions"],
-    queryFn: listStratPlanVersions,
+    queryFn: () => listStratPlanVersions(),
     retry: false,
   });
 

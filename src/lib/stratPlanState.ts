@@ -37,12 +37,12 @@ export function isStratPlanState(x: unknown): x is StratPlanState {
   return s.v === 1 && typeof s.ls === "object" && s.ls !== null && Array.isArray(s.inputs);
 }
 
-export async function loadStratPlanState(): Promise<StratPlanLoadResult> {
-  const { data, error } = await db
-    .from("strat_plan_states")
-    .select("state, updated_at")
-    .eq("id", STRAT_PLAN_ID)
-    .maybeSingle();
+/** Charge une version de travail (par défaut : la version officielle). */
+export async function loadStratPlanState(planId?: string): Promise<StratPlanLoadResult> {
+  const base = db.from("strat_plan_states").select("state, updated_at");
+  const { data, error } = await (
+    planId ? base.eq("id", planId) : base.order("is_official", { ascending: false }).limit(1)
+  ).maybeSingle();
   if (error) {
     return { remote: false, reason: error.message ?? "Erreur de chargement" };
   }
@@ -56,12 +56,21 @@ export async function loadStratPlanState(): Promise<StratPlanLoadResult> {
 export async function saveStratPlanState(
   state: StratPlanState,
   userId: string | null,
+  planId: string = STRAT_PLAN_ID,
 ): Promise<Date> {
-  const { data, error } = await db
-    .from("strat_plan_states")
-    .upsert({ id: STRAT_PLAN_ID, state, updated_by: userId }, { onConflict: "id" })
-    .select("updated_at")
-    .single();
+  const { data, error } =
+    planId === STRAT_PLAN_ID
+      ? await db
+          .from("strat_plan_states")
+          .upsert({ id: planId, state, updated_by: userId }, { onConflict: "id" })
+          .select("updated_at")
+          .single()
+      : await db
+          .from("strat_plan_states")
+          .update({ state, updated_by: userId })
+          .eq("id", planId)
+          .select("updated_at")
+          .single();
   if (error) throw new Error(error.message ?? "Enregistrement impossible");
   return data?.updated_at ? new Date(data.updated_at) : new Date();
 }
@@ -126,11 +135,13 @@ export type StratPlanVersion = {
   createdByName: string | null;
 };
 
-export async function listStratPlanVersions(): Promise<StratPlanVersion[]> {
+export async function listStratPlanVersions(
+  planId: string = STRAT_PLAN_ID,
+): Promise<StratPlanVersion[]> {
   const { data, error } = await db
     .from("strat_plan_versions")
     .select("id, label, kind, created_at, created_by_name")
-    .eq("plan_id", STRAT_PLAN_ID)
+    .eq("plan_id", planId)
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw new Error(error.message ?? "Historique indisponible");
@@ -157,9 +168,10 @@ export async function createStratPlanVersion(args: {
   state: StratPlanState;
   userId: string | null;
   userName: string | null;
+  planId?: string;
 }): Promise<void> {
   const { error } = await db.from("strat_plan_versions").insert({
-    plan_id: STRAT_PLAN_ID,
+    plan_id: args.planId ?? STRAT_PLAN_ID,
     label: args.label,
     kind: args.kind,
     state: args.state,
@@ -186,13 +198,13 @@ export async function deleteStratPlanVersion(id: string): Promise<void> {
 }
 
 /** Une version automatique par jour : vrai si aucune version auto n'existe encore aujourd'hui. */
-export async function needsDailyAutoVersion(): Promise<boolean> {
+export async function needsDailyAutoVersion(planId: string = STRAT_PLAN_ID): Promise<boolean> {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
   const { count, error } = await db
     .from("strat_plan_versions")
     .select("id", { count: "exact", head: true })
-    .eq("plan_id", STRAT_PLAN_ID)
+    .eq("plan_id", planId)
     .eq("kind", "auto")
     .gte("created_at", start.toISOString());
   if (error) return false;
@@ -222,4 +234,105 @@ export function parseStratPlanFile(text: string): StratPlanState {
   const state = parsed && typeof parsed === "object" && "state" in parsed ? parsed.state : parsed;
   if (!isStratPlanState(state)) throw new Error("Ce fichier n'est pas une sauvegarde du plan.");
   return state;
+}
+
+// ---------------------------------------------------------------------------
+// Versions de travail (chacune modifiable et enregistrée à part)
+// ---------------------------------------------------------------------------
+
+export type StratPlanBranch = {
+  id: string;
+  label: string;
+  isOfficial: boolean;
+  updatedAt: Date | null;
+  createdByName: string | null;
+};
+
+/** Version de travail choisie sur cet appareil (absente = version officielle). */
+const BRANCH_KEY = "rms_strat_branch";
+
+export function getStoredBranchId(): string | null {
+  try {
+    return window.localStorage.getItem(BRANCH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function storeBranchId(id: string | null): void {
+  try {
+    if (id) window.localStorage.setItem(BRANCH_KEY, id);
+    else window.localStorage.removeItem(BRANCH_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export async function listStratPlanBranches(): Promise<StratPlanBranch[]> {
+  const { data, error } = await db
+    .from("strat_plan_states")
+    .select("id, label, is_official, updated_at, created_by_name")
+    .order("is_official", { ascending: false })
+    .order("updated_at", { ascending: false });
+  if (error) throw new Error(error.message ?? "Versions indisponibles");
+  return (
+    (data ?? []) as Array<{
+      id: string;
+      label: string | null;
+      is_official: boolean | null;
+      updated_at: string | null;
+      created_by_name: string | null;
+    }>
+  ).map((r) => ({
+    id: String(r.id),
+    label: String(r.label ?? r.id),
+    isOfficial: Boolean(r.is_official),
+    updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    createdByName: r.created_by_name ?? null,
+  }));
+}
+
+export async function createStratPlanBranch(args: {
+  label: string;
+  state: StratPlanState;
+  userId: string | null;
+  userName: string | null;
+}): Promise<StratPlanBranch> {
+  const id = crypto.randomUUID();
+  const { data, error } = await db
+    .from("strat_plan_states")
+    .insert({
+      id,
+      label: args.label,
+      state: args.state,
+      is_official: false,
+      updated_by: args.userId,
+      created_by: args.userId,
+      created_by_name: args.userName,
+    })
+    .select("updated_at")
+    .single();
+  if (error) throw new Error(error.message ?? "Version non créée");
+  return {
+    id,
+    label: args.label,
+    isOfficial: false,
+    updatedAt: data?.updated_at ? new Date(data.updated_at) : new Date(),
+    createdByName: args.userName,
+  };
+}
+
+export async function renameStratPlanBranch(id: string, label: string): Promise<void> {
+  const { error } = await db.from("strat_plan_states").update({ label }).eq("id", id);
+  if (error) throw new Error(error.message ?? "Renommage impossible");
+}
+
+export async function deleteStratPlanBranch(id: string): Promise<void> {
+  const { error } = await db.from("strat_plan_states").delete().eq("id", id);
+  if (error) throw new Error(error.message ?? "Suppression impossible");
+}
+
+export async function setOfficialStratPlanBranch(id: string): Promise<void> {
+  const { error } = await db.rpc("strat_set_official_plan", { p_id: id });
+  if (error) throw new Error(error.message ?? "Changement impossible");
 }

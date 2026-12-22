@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   CloudOff,
   Download,
+  Eye,
   History,
   Loader2,
   RotateCcw,
@@ -75,6 +76,10 @@ export function StratVersionsSheet({
   onCreateVersion,
   onRestoreVersion,
   onImportState,
+  onViewVersion,
+  viewingId,
+  planId,
+  planLabel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -85,6 +90,10 @@ export function StratVersionsSheet({
   onCreateVersion: (label: string) => Promise<void>;
   onRestoreVersion: (version: StratPlanVersion) => Promise<void>;
   onImportState: (state: StratPlanState, fileName: string) => Promise<void>;
+  onViewVersion: (version: StratPlanVersion) => void;
+  viewingId: string | null;
+  planId: string;
+  planLabel: string;
 }) {
   const [versions, setVersions] = useState<StratPlanVersion[]>([]);
   const [loading, setLoading] = useState(false);
@@ -98,13 +107,13 @@ export function StratVersionsSheet({
     if (!remote) return;
     setLoading(true);
     try {
-      setVersions(await listStratPlanVersions());
+      setVersions(await listStratPlanVersions(planId));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
-  }, [remote]);
+  }, [remote, planId]);
 
   useEffect(() => {
     if (open) void refresh();
@@ -154,11 +163,11 @@ export function StratVersionsSheet({
           <SheetHeader className="border-b px-5 py-4 text-left">
             <SheetTitle className="flex items-center gap-2">
               <History className="h-4 w-4 text-[color:var(--color-primary)]" />
-              Sauvegarde et versions
+              Historique de « {planLabel} »
             </SheetTitle>
             <SheetDescription>
-              Chaque modification est enregistrée automatiquement. Figez une version avant un
-              changement important pour pouvoir y revenir.
+              Chaque modification de cette version de travail est enregistrée automatiquement. Figez
+              une copie avant un changement important pour pouvoir y revenir.
             </SheetDescription>
           </SheetHeader>
 
@@ -195,7 +204,7 @@ export function StratVersionsSheet({
             {remote && canEdit ? (
               <div className="mt-5">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Figer une version
+                  Figer une copie
                 </p>
                 <div className="flex gap-2">
                   <Input
@@ -302,30 +311,42 @@ export function StratVersionsSheet({
                               {KIND_LABEL[v.kind]}
                             </Badge>
                           </div>
-                          {canEdit ? (
-                            <div className="mt-2 flex gap-1.5">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-7 px-2.5 text-xs"
-                                disabled={busy !== null}
-                                onClick={() => setConfirmRestore(v)}
-                              >
-                                <RotateCcw className="mr-1 h-3.5 w-3.5" />
-                                Restaurer
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
-                                disabled={busy !== null}
-                                onClick={() => setConfirmDelete(v)}
-                                aria-label={`Supprimer ${v.label}`}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          ) : null}
+                          <div className="mt-2 flex gap-1.5">
+                            <Button
+                              size="sm"
+                              variant={viewingId === v.id ? "default" : "outline"}
+                              className="h-7 px-2.5 text-xs"
+                              disabled={busy !== null}
+                              onClick={() => onViewVersion(v)}
+                            >
+                              <Eye className="mr-1 h-3.5 w-3.5" />
+                              {viewingId === v.id ? "Affichée" : "Afficher"}
+                            </Button>
+                            {canEdit ? (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 px-2.5 text-xs"
+                                  disabled={busy !== null}
+                                  onClick={() => setConfirmRestore(v)}
+                                >
+                                  <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                                  Restaurer
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                                  disabled={busy !== null}
+                                  onClick={() => setConfirmDelete(v)}
+                                  aria-label={`Supprimer ${v.label}`}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </>
+                            ) : null}
+                          </div>
                         </div>
                       </li>
                     ))}
