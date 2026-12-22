@@ -44,7 +44,7 @@ export function CashPassPanel({
 
   return (
     <Panel
-      title="Trésorerie à 30 jours — Ça passe ?"
+      title="Trésorerie à 30 jours · Ça passe ?"
       className={className}
       bodyClassName="space-y-3 p-3"
       actions={

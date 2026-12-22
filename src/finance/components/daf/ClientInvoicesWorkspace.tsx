@@ -1354,7 +1354,7 @@ function InvoiceDetailPanel({
           size={compact ? "lg" : "xl"}
         />
         <p className="mt-1 text-xs text-muted-foreground">
-          {selectedVue.aEncaisserNous > 0 ? "à encaisser (nous)" : "total TTC — soldée"}
+          {selectedVue.aEncaisserNous > 0 ? "à encaisser (nous)" : "total TTC, soldée"}
           {(selected.amountTva ?? 0) !== 0 ? ` · TVA ${fmtEuro(selected.amountTva ?? 0)}` : ""}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1499,7 +1499,7 @@ function InvoiceDetailPanel({
               <div className="space-y-1.5 rounded-md border border-border/50 bg-background px-2.5 py-2">
                 <p className="text-[11px] font-medium">Associer un virement banque</p>
                 <p className="text-[10px] text-muted-foreground">
-                  Crédits proches de l&apos;avance théorique — clique pour marquer reçue.
+                  Crédits proches de l&apos;avance théorique, clique pour marquer reçue.
                 </p>
                 <ul className="space-y-1">
                   {virementsFactor.map((v) => (

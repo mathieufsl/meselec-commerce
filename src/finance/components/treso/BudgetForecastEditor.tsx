@@ -199,7 +199,7 @@ export function BudgetForecastEditor({
           </h2>
           <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">
             Montants <span className="font-medium text-foreground">TTC prévus (F)</span> par compte
-            Excel — ils alimentent la grille mensuelle. Vider une case = supprimer la ligne budget.
+            Excel, ils alimentent la grille mensuelle. Vider une case = supprimer la ligne budget.
             CA, paie et TVA restent gérés ailleurs.
           </p>
         </div>
@@ -305,7 +305,7 @@ export function BudgetForecastEditor({
                   colSpan={1 + months.length}
                   className="px-3 py-6 text-center text-sm text-muted-foreground"
                 >
-                  Aucune ligne budget pour l’instant — importe Excel ou saisis un montant.
+                  Aucune ligne budget pour l’instant, importe Excel ou saisis un montant.
                 </td>
               </tr>
             ) : null}

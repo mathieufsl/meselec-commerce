@@ -204,7 +204,7 @@ export function AdminPage() {
 
   async function handleSaveModules() {
     if (!modulesTarget?.user_id) {
-      toast.error("Ce compte n'a pas encore d'utilisateur Auth — créez le compte complet d'abord");
+      toast.error("Ce compte n'a pas encore d'utilisateur Auth, créez le compte complet d'abord");
       return;
     }
     try {
@@ -683,7 +683,7 @@ export function AdminPage() {
           <DialogHeader>
             <DialogTitle>Modifier les accès</DialogTitle>
             <DialogDescription>
-              {modulesTarget?.email} — « Lecteur » peut consulter, « Éditeur » peut aussi modifier.
+              {modulesTarget?.email} · « Lecteur » peut consulter, « Éditeur » peut aussi modifier.
             </DialogDescription>
           </DialogHeader>
           <CommerceModuleRolePicker

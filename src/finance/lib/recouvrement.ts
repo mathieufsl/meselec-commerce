@@ -51,11 +51,11 @@ export type VueRecouvrement = {
 export const STATUT_RECOUVREMENT_LABEL: Record<StatutRecouvrement, string> = {
   soldee: "Soldée",
   a_venir: "À venir",
-  en_retard_client: "À relancer — client",
-  a_deposer_factor: "À déposer — factor",
+  en_retard_client: "À relancer, client",
+  a_deposer_factor: "À déposer, factor",
   partiel_factor: "Partiel factor",
   retenue_a_liberer: "Retenue à libérer",
-  a_relancer_factor: "À relancer — factor",
+  a_relancer_factor: "À relancer, factor",
 };
 
 export const STATUT_RECOUVREMENT_TONE: Record<StatutRecouvrement, string> = {

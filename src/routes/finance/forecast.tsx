@@ -463,7 +463,7 @@ function ForecastPage() {
         </Panel>
 
         <Panel
-          title={`Décaissements forecast — ${labelMonth(opexMonth)}`}
+          title={`Décaissements forecast · ${labelMonth(opexMonth)}`}
           actions={
             <div className="flex items-center gap-2">
               <select

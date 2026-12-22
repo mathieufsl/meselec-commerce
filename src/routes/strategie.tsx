@@ -59,7 +59,7 @@ import {
 } from "@/lib/stratPlanState";
 
 export const Route = createFileRoute("/strategie")({
-  head: () => ({ meta: [{ title: "Stratégie — RMS" }] }),
+  head: () => ({ meta: [{ title: "Stratégie · RMS" }] }),
   component: StrategieRoute,
 });
 

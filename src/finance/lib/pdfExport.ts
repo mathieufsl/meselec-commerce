@@ -42,7 +42,7 @@ export function openBankerPdf(store: DafStore, societeLabel?: string) {
 <html lang="fr">
 <head>
 <meta charset="utf-8"/>
-<title>Synthèse financière — ${title}</title>
+<title>Synthèse financière · ${title}</title>
 <style>
   @page { size: A4; margin: 16mm; }
   body { font-family: Inter, system-ui, sans-serif; color: #12171b; font-size: 12px; }
@@ -61,7 +61,7 @@ export function openBankerPdf(store: DafStore, societeLabel?: string) {
 </head>
 <body>
   <button class="noprint" onclick="window.print()" style="margin-bottom:12px;padding:8px 12px;">Imprimer / PDF</button>
-  <h1>Synthèse financière — ${title}</h1>
+  <h1>Synthèse financière · ${title}</h1>
   <p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · Solde banque ${bank.hint}</p>
 
   <div class="kpis">
@@ -76,7 +76,7 @@ export function openBankerPdf(store: DafStore, societeLabel?: string) {
   <h2>Prévision trésorerie (3 mois)</h2>
   <table><thead><tr><th>Mois</th><th style="text-align:right">Solde fin</th></tr></thead><tbody>${forecastRows}</tbody></table>
 
-  <h2>BFR — historique</h2>
+  <h2>BFR, historique</h2>
   <p>Créances ${fmtEuro(bfr.creances)} − Dettes ${fmtEuro(bfr.dettes)} = <strong>${fmtEuro(bfr.bfr)}</strong></p>
   <table><thead><tr><th>Mois</th><th style="text-align:right">BFR</th></tr></thead><tbody>${bfrHist}</tbody></table>
 

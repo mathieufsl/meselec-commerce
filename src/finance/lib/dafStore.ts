@@ -305,7 +305,7 @@ export function useDafStoreMutation() {
   function setStore(updater: (prev: DafStore) => DafStore) {
     if (isConsolidated) {
       throw new Error(
-        "Modification impossible en vue consolidée — sélectionnez une seule société.",
+        "Modification impossible en vue consolidée, sélectionnez une seule société.",
       );
     }
     const code = DAF_SOCIETE_BY_ID[selectedSocieteIds[0]!]?.code ?? "MESELEC";

@@ -106,7 +106,7 @@ export function AoImportBanner({ aoId }: AoImportBannerProps) {
 
       if (skipped.length > 0) {
         setSkipNotice(
-          `${skipped.length} fichier${skipped.length > 1 ? "s" : ""} ignoré${skipped.length > 1 ? "s" : ""} — seuls Mémoire technique, CCTP et DPGF sont acceptés (détection par nom de fichier).`,
+          `${skipped.length} fichier${skipped.length > 1 ? "s" : ""} ignoré${skipped.length > 1 ? "s" : ""}, seuls Mémoire technique, CCTP et DPGF sont acceptés (détection par nom de fichier).`,
         );
         window.setTimeout(() => setSkipNotice(null), 8000);
       } else {
@@ -217,7 +217,7 @@ export function AoImportBanner({ aoId }: AoImportBannerProps) {
             {successFlash
               ? "Document(s) déposé(s)"
               : expanded
-                ? "Relâchez — Mémoire · CCTP · DPGF"
+                ? "Relâchez · Mémoire · CCTP · DPGF"
                 : "Déposer un document"}
           </p>
           {!expanded ? (

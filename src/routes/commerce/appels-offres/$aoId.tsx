@@ -352,7 +352,7 @@ function AoDetailPage() {
       .from("ao_reponses")
       .update({ statut: result.mode === "reponse" ? "finalise" : "brouillon" })
       .eq("id", rep.id);
-    setMsg(`${rows.length} ligne(s) importée(s) — ${libelle}`);
+    setMsg(`${rows.length} ligne(s) importée(s) · ${libelle}`);
     await refresh();
   }
 
@@ -385,7 +385,7 @@ function AoDetailPage() {
         type_intervention: ao.type_marche,
         montant_devis: montant,
         lignes_chiffrage: lignes.map((l, i) => ({
-          description: `${l.numero_prix} — ${l.designation}`,
+          description: `${l.numero_prix} · ${l.designation}`,
           quantite: l.quantite,
           prix_unitaire: l.pu_ht,
           total: l.montant,
@@ -402,7 +402,7 @@ function AoDetailPage() {
         societe_attribuee_id: ao.societe_attribuee_id ?? societes[0]?.id ?? null,
       });
 
-      setMsg(`Handoff OK — chantier ERP ${result.chantier_id}`);
+      setMsg(`Handoff OK, chantier ERP ${result.chantier_id}`);
     } catch (err) {
       setMsg(`Handoff échoué : ${(err as Error).message}`);
     } finally {
@@ -631,7 +631,7 @@ function AoDetailPage() {
                 {reponses.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                      Aucune réponse — importez un fichier Excel ou créez un chiffrage.
+                      Aucune réponse, importez un fichier Excel ou créez un chiffrage.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -666,7 +666,7 @@ function AoDetailPage() {
 
           {reponse ? (
             <Panel
-              title={`Lignes — ${reponse.libelle}`}
+              title={`Lignes · ${reponse.libelle}`}
               description={`${lignes.length} ligne(s) · ${formatEuro(reponse.montant_retenu ?? sumReponseLignes(lignes))} HT`}
               bodyClassName="p-0"
             >
@@ -716,7 +716,7 @@ function AoDetailPage() {
               >
                 {reponses.map((r) => (
                   <option key={r.id} value={r.id}>
-                    v{r.version} — {r.libelle}
+                    v{r.version} · {r.libelle}
                   </option>
                 ))}
               </select>
@@ -762,7 +762,7 @@ function AoDetailPage() {
                 {lignes.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">
-                      Aucune ligne — importez un Excel ou ajoutez depuis le catalogue.
+                      Aucune ligne, importez un Excel ou ajoutez depuis le catalogue.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -843,7 +843,7 @@ function AoDetailPage() {
             <ul className="space-y-2 text-sm">
               {memoires.map((m) => (
                 <li key={m.id} className="rounded border px-3 py-2">
-                  <strong>{m.titre}</strong> — {m.statut}
+                  <strong>{m.titre}</strong> · {m.statut}
                 </li>
               ))}
             </ul>

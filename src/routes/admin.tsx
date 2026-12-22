@@ -63,7 +63,7 @@ import {
 } from "@/lib/unifiedAccess";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Administration — RMS" }] }),
+  head: () => ({ meta: [{ title: "Administration · RMS" }] }),
   component: AdminPage,
 });
 

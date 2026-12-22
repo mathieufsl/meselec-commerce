@@ -89,7 +89,7 @@ export function BpuExcelImportPanel({
           <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
             <FileSpreadsheet className="h-4 w-4" />
             <span>
-              <strong className="text-foreground">{preview.meta.fileName}</strong> — feuille « {preview.sheetName} »
+              <strong className="text-foreground">{preview.meta.fileName}</strong>, feuille « {preview.sheetName} »
             </span>
             <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
               {preview.format}

@@ -112,7 +112,7 @@ export function resumeAnalyseLignes(analyse: VeilleAnalyse): string[] {
   const v = analyse.visite;
   lignes.push(
     `${VISITE_LABELS[v.exigee]}${v.dates.length ? ` (${v.dates.join(", ")})` : ""}${
-      v.modalites ? ` — ${v.modalites}` : ""
+      v.modalites ? ` · ${v.modalites}` : ""
     }`,
   );
   if (analyse.certifications.length) {

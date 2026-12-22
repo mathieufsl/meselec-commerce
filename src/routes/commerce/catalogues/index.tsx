@@ -110,7 +110,7 @@ function CataloguesPage() {
               <SheetHeader>
                 <SheetTitle>Gestion des catalogues</SheetTitle>
                 <SheetDescription>
-                  Création et imports — réservé aux mises à jour ponctuelles.
+                  Création et imports, réservé aux mises à jour ponctuelles.
                 </SheetDescription>
               </SheetHeader>
               <div className="mt-6 space-y-6">

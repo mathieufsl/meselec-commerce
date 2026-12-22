@@ -441,7 +441,7 @@ export function controleDoublonsDemandeFacture(e: EntiteInput, flux: TresoFlux[]
     used.add(fa.id);
     items.push({
       label: da.tiers || da.libelle,
-      detail: `DA ${da.montant.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} € · facture ${fa.tiers || fa.libelle} ${fa.montant.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} € — retirez la demande dans Suivi ou le flux en trop`,
+      detail: `DA ${da.montant.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} € · facture ${fa.tiers || fa.libelle} ${fa.montant.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €, retirez la demande dans Suivi ou le flux en trop`,
       montant: da.montant,
     });
   }

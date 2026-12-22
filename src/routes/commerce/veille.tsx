@@ -106,13 +106,13 @@ import { useSecondes } from "@/hooks/useSecondes";
 export const Route = createFileRoute("/commerce/veille")({
   head: () => ({
     meta: [
-      { title: "Veille appels d'offres — Meselec Commerce" },
+      { title: "Veille appels d'offres · Meselec Commerce" },
       {
         name: "description",
         content:
           "Annonces d'appels d'offres publics collectées automatiquement (BOAMP), filtrées sur l'éclairage public, les réseaux électriques, le CFO et la VRD en Île-de-France, dans l'Oise (60) et l'Eure (27).",
       },
-      { property: "og:title", content: "Veille appels d'offres — Meselec Commerce" },
+      { property: "og:title", content: "Veille appels d'offres · Meselec Commerce" },
       {
         property: "og:description",
         content:
@@ -258,7 +258,7 @@ function joursRestants(value: string | null): number | null {
 function Echeance({ date, className }: { date: string | null; className?: string }) {
   const j = joursRestants(date);
   if (j == null) {
-    return <span className={cn("text-muted-foreground", className)}>Limite —</span>;
+    return <span className={cn("text-muted-foreground", className)}>Pas de date limite</span>;
   }
   const label = j < 0 ? "Clos" : j === 0 ? "Aujourd'hui" : `J-${j}`;
   return (

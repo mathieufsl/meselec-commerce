@@ -103,7 +103,7 @@ export function AoDocumentTriptych({
             <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
               <div>
                 <Paperclip className="mx-auto mb-2 h-10 w-10 opacity-30" />
-                <p>Référence seule — pas de fichier à prévisualiser</p>
+                <p>Référence seule, pas de fichier à prévisualiser</p>
                 {selected.notes ? (
                   <p className="mt-2 text-xs">{selected.notes}</p>
                 ) : null}

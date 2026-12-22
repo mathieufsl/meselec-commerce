@@ -207,7 +207,7 @@ function SituationPage() {
                 {!cashPass.passes && cashPass.tensionDate ? (
                   <li className="bg-[var(--daf-bad-soft)] px-2.5 py-1.5 text-[var(--daf-bad)]">
                     Tension trésorerie le {cashPass.tensionDate.slice(8, 10)}/
-                    {cashPass.tensionDate.slice(5, 7)} — point bas {fmtEuro(cashPass.lowestPoint)}.
+                    {cashPass.tensionDate.slice(5, 7)}, point bas {fmtEuro(cashPass.lowestPoint)}.
                   </li>
                 ) : null}
                 {k.alert ? (

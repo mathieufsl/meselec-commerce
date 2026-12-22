@@ -280,7 +280,7 @@ export function AoCreateWizard({
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          Étape {currentStep + 1} / {STEPS.length} — {currentStepMeta?.label}
+          Étape {currentStep + 1} / {STEPS.length} · {currentStepMeta?.label}
         </p>
       </div>
     </>

@@ -1195,7 +1195,7 @@ function GestionTreso() {
               ? `Affaires à terminer : ${suggestionsEnAttente} suggestions`
               : "Affaires à terminer"
           }
-          title="Affaires commencées — reliquat à facturer le mois suivant"
+          title="Affaires commencées, reliquat à facturer le mois suivant"
         >
           <HardHat className="h-4 w-4" />
           {suggestionsEnAttente ? (

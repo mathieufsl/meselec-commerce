@@ -141,7 +141,7 @@ export function toCreatePayload(form: AoCreateFormState, statut: AoStatut = "non
     }));
 
   const typeMarche = secteurs
-    .map((s) => `${s.secteur} — ${s.nature_marche}`)
+    .map((s) => `${s.secteur} · ${s.nature_marche}`)
     .join(" ; ");
 
   return {

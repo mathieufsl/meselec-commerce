@@ -156,13 +156,13 @@ const Email = ({
       <Head />
       <Preview>
         {aMontrer > 0
-          ? `${prioritaires.length} prioritaire(s), ${aCreuser.length} à creuser — veille du ${date ?? ''}`
-          : `Aucune nouvelle annonce AO pertinente — veille du ${date ?? ''}`}
+          ? `${prioritaires.length} prioritaire(s), ${aCreuser.length} à creuser, veille du ${date ?? ''}`
+          : `Aucune nouvelle annonce AO pertinente, veille du ${date ?? ''}`}
       </Preview>
       <Body style={main}>
         <Container style={container}>
           <Heading style={title}>Veille appels d'offres</Heading>
-          <Text style={subtitle}>Récapitulatif quotidien — {date ?? "aujourd\u2019hui"}</Text>
+          <Text style={subtitle}>Récapitulatif quotidien · {date ?? "aujourd\u2019hui"}</Text>
 
           {qualifIndisponible && nonQualifiees.length > 0 ? (
             <Section style={warnBox}>
@@ -203,7 +203,7 @@ const Email = ({
               + {aCreuser.length - MAX_A_CREUSER} autre(s) à creuser (scores plus bas)
               {appUrl ? (
                 <>
-                  {' — '}
+                  {' · '}
                   <Link href={appUrl} style={cardLink}>
                     voir dans l'écran Veille
                   </Link>
@@ -224,7 +224,7 @@ const Email = ({
               {horsSujet.length} annonce(s) hors sujet masquée(s)
               {appUrl ? (
                 <>
-                  {' — '}
+                  {' · '}
                   <Link href={appUrl} style={cardLink}>
                     voir dans l'écran Veille
                   </Link>
@@ -243,7 +243,7 @@ const Email = ({
 
           <Hr style={hr} />
           <Text style={footer}>
-            RMS Commerce — veille automatique (BOAMP, Maximilien, PLACE, AWS), qualifiée par IA. Vous recevez cet e-mail car
+            RMS Commerce, veille automatique (BOAMP, Maximilien, PLACE, AWS), qualifiée par IA. Vous recevez cet e-mail car
             votre adresse est dans la liste des destinataires de la veille.
           </Text>
         </Container>
@@ -259,10 +259,10 @@ export const template = {
     const date = data['date'] ?? ''
     const { prioritaires, aCreuser, nonQualifiees } = trierAnnoncesRecap(annonces)
     if (prioritaires.length + aCreuser.length > 0)
-      return `Veille AO — ${prioritaires.length} prioritaire(s), ${aCreuser.length} à creuser (${date})`
+      return `Veille AO · ${prioritaires.length} prioritaire(s), ${aCreuser.length} à creuser (${date})`
     if (nonQualifiees.length > 0)
-      return `Veille AO — ${nonQualifiees.length} nouvelle(s) annonce(s) (${date})`
-    return `Veille AO — aucune nouvelle annonce pertinente (${date})`
+      return `Veille AO · ${nonQualifiees.length} nouvelle(s) annonce(s) (${date})`
+    return `Veille AO, aucune nouvelle annonce pertinente (${date})`
   },
   displayName: 'Récapitulatif quotidien veille AO',
   previewData: {
@@ -271,7 +271,7 @@ export const template = {
     retenues: 6,
     annonces: [
       {
-        intitule: 'Modernisation de l’éclairage public — centre-bourg',
+        intitule: 'Modernisation de l’éclairage public, centre-bourg',
         acheteur: 'Ville de Boulogne-Billancourt',
         departement: '92',
         date_limite: '2026-09-25',
@@ -293,7 +293,7 @@ export const template = {
         ],
       },
       {
-        intitule: 'Travaux VRD et réseaux — opération logements',
+        intitule: 'Travaux VRD et réseaux, opération logements',
         acheteur: 'CA de Marne-la-Vallée',
         departement: '77',
         date_limite: '2026-09-30',

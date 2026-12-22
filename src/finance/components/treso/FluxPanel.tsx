@@ -213,7 +213,7 @@ function MontantChargeInput({
       </div>
       <p className="text-xs text-muted-foreground">
         {estime != null
-          ? `Estimation : ${fmtEur(estime)} — ↺ restaure l'estimation.`
+          ? `Estimation : ${fmtEur(estime)} · ↺ restaure l'estimation.`
           : "Estimation automatique tant que la DSN n'est pas connue. Saisir le total réel ici."}
       </p>
     </Field>
@@ -1262,7 +1262,7 @@ function CaProjeteForm({
             {target.affactureOverride
               ? "Override sur cette affaire (prioritaire)."
               : target.client
-                ? "Hérité du client — s'applique aussi à ses factures Pennylane."
+                ? "Hérité du client, s'applique aussi à ses factures Pennylane."
                 : "Non renseigné côté client."}
             {target.erpFactorable != null
               ? target.erpFactorable
@@ -1711,7 +1711,7 @@ function CalculeForm({
               <div>
                 <SheetTitle>Détail du mois</SheetTitle>
                 <SheetDescription>
-                  Aucun flux prévu ici — ajoutez une entrée ou une sortie.
+                  Aucun flux prévu ici, ajoutez une entrée ou une sortie.
                 </SheetDescription>
               </div>
               {onNouveau ? (

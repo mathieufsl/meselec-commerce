@@ -414,7 +414,7 @@ export function useResumerAvis() {
       // a bien été fait et enregistré côté serveur : on le relit avant d'afficher l'erreur.
       const enregistre = await lireResumeEnregistre(input.id).catch(() => null);
       if (enregistre && !input.force) return { ok: true, resume: enregistre };
-      return { ok: false, error: `${message} — réessayez.` };
+      return { ok: false, error: `${message}, réessayez.` };
     },
     onSuccess: (res, input) => {
       if (!res.ok) return;

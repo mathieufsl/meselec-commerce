@@ -315,7 +315,7 @@ function ChantiersPage() {
               toutes les factures du client en trésorerie
               {store.projectedCaSnapshot?.rows.some((r) => r.factorable != null)
                 ? " (prérempli depuis le flag factorisable Suivi si fourni)."
-                : " — le flag factorisable pourra venir de Suivi à la prochaine sync."}
+                : ", le flag factorisable pourra venir de Suivi à la prochaine sync."}
             </p>
           </Panel>
         ) : (

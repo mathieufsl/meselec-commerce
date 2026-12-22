@@ -86,7 +86,7 @@ export function AoCommentsSheet({ aoId, commentCount, className }: AoCommentsShe
               </div>
             ) : comments.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                Aucun commentaire — soyez le premier à écrire.
+                Aucun commentaire, soyez le premier à écrire.
               </p>
             ) : (
               comments.map((c) => (

@@ -7,7 +7,7 @@ import { useAppAccess, type AppModuleId } from "@/hooks/useAppAccess";
 import { userDisplayName } from "@/lib/userDisplay";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Accueil — RMS" }] }),
+  head: () => ({ meta: [{ title: "Accueil · RMS" }] }),
   component: HubPage,
 });
 

@@ -317,7 +317,7 @@ export async function syncErpCacheForSociete(
       step: "bank-transactions",
       status: bankTxSkipped ? "skipped" : "done",
       detail: bankTxSkipped
-        ? "Scope indisponible — ignoré"
+        ? "Scope indisponible, ignoré"
         : `${bankTxCount} transactions${mode === "light" ? " (récentes)" : ""}`,
     });
     await sleep(pause);
@@ -379,7 +379,7 @@ export async function syncErpCacheForSociete(
         societeCode,
         step: "supplier-invoices",
         status: "skipped",
-        detail: "Indisponible — cache conservé",
+        detail: "Indisponible, cache conservé",
       });
     }
     await sleep(pause);
@@ -475,7 +475,7 @@ export async function syncErpCacheForSociete(
         societeCode,
         step: "masse-salariale",
         status: "skipped",
-        detail: `${raisonSuivi(err)} — salariés conservés`,
+        detail: `${raisonSuivi(err)}, salariés conservés`,
       });
     }
   } else {
@@ -522,7 +522,7 @@ export async function syncErpCacheForSociete(
         societeCode,
         step: "demandes-achat",
         status: "skipped",
-        detail: `${raisonSuivi(err)} — demandes conservées`,
+        detail: `${raisonSuivi(err)}, demandes conservées`,
       });
     }
   } else {

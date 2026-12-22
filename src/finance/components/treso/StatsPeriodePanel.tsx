@@ -175,7 +175,7 @@ export function StatsPeriodePanel({
             Stats période
           </SheetTitle>
           <SheetDescription>
-            Totaux encaissements / décaissements — clique pour voir le détail des flux.
+            Totaux encaissements / décaissements, clique pour voir le détail des flux.
             {categorie ? (
               <>
                 {" "}

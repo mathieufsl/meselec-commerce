@@ -91,8 +91,8 @@ export function AoDocumentFullscreenViewer({
                 <FileText className="h-12 w-12 opacity-30" />
                 <p>
                   {doc.fichier_url
-                    ? "Document hébergé sur SharePoint — pas d'aperçu intégré."
-                    : "Référence seule — pas de fichier à afficher."}
+                    ? "Document hébergé sur SharePoint, pas d'aperçu intégré."
+                    : "Référence seule, pas de fichier à afficher."}
                 </p>
                 {doc.notes ? <p className="text-xs">{doc.notes}</p> : null}
                 {doc.fichier_url ? (

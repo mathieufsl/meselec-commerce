@@ -60,8 +60,8 @@ function DocumentPreviewPane({
           <Paperclip className="mx-auto mb-2 h-10 w-10 opacity-30" />
           <p>
             {doc.fichier_url
-              ? "Document hébergé sur SharePoint — pas d'aperçu intégré"
-              : "Référence seule — pas de fichier à prévisualiser"}
+              ? "Document hébergé sur SharePoint, pas d'aperçu intégré"
+              : "Référence seule, pas de fichier à prévisualiser"}
           </p>
           {doc.notes ? <p className="mt-2 text-xs">{doc.notes}</p> : null}
           {doc.fichier_url ? (
@@ -489,7 +489,7 @@ function QuickReferenceForm({ aoId, onDone }: { aoId: string; onDone: () => Prom
       try {
         new URL(trimmedUrl);
       } catch {
-        setError("Lien invalide — il doit commencer par http:// ou https://");
+        setError("Lien invalide, il doit commencer par http:// ou https://");
         return;
       }
     }

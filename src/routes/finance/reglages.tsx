@@ -351,7 +351,7 @@ function AdminPage() {
               </p>
             ) : (
               <p className="mt-1 text-[11px] text-warning">
-                Aucune sync complète récente — lancez-en une pour le P&amp;L / fournisseurs.
+                Aucune sync complète récente, lancez-en une pour le P&amp;L / fournisseurs.
               </p>
             )}
           </div>

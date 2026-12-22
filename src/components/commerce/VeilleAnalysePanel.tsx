@@ -361,7 +361,7 @@ export function VeilleAnalysePanel({
           <p className="text-[11px] text-muted-foreground">
             {VEILLE_ANALYSE_STATUT_LABELS[annonce.analyse_statut]}
             {analyse.documents_analyses?.length
-              ? ` — ${analyse.documents_analyses.join(", ")}`
+              ? ` · ${analyse.documents_analyses.join(", ")}`
               : ""}
             {analyse.usage
               ? ` · ${analyse.usage.modele.replace("claude-", "").replace(/-(\d)-(\d)$/, " $1.$2")} · ${(
@@ -381,7 +381,7 @@ export function VeilleAnalysePanel({
               <p className="font-semibold">Visite</p>
               <p className="text-muted-foreground">
                 {analyse.visite.modalites ?? "Modalités non précisées"}
-                {analyse.visite.source ? ` — ${analyse.visite.source}` : ""}
+                {analyse.visite.source ? ` · ${analyse.visite.source}` : ""}
               </p>
             </div>
           ) : null}
@@ -393,7 +393,7 @@ export function VeilleAnalysePanel({
                 {analyse.certifications.map((c) => (
                   <li key={c.nom}>
                     <span className="text-foreground">{c.nom}</span> ({EXIGENCE_LABELS[c.exigence]})
-                    {c.detail ? ` — ${c.detail}` : ""}
+                    {c.detail ? ` · ${c.detail}` : ""}
                     {c.source ? ` [${c.source}]` : ""}
                   </li>
                 ))}

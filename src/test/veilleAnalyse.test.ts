@@ -21,7 +21,7 @@ const analyse: VeilleAnalyse = {
 describe("resumeAnalyseLignes", () => {
   it("résume visite, certifications et questions", () => {
     expect(resumeAnalyseLignes(analyse)).toEqual([
-      "Visite obligatoire (14/10/2026 à 10h) — Rendez-vous auprès des services techniques",
+      "Visite obligatoire (14/10/2026 à 10h) · Rendez-vous auprès des services techniques",
       "Certifications : Qualifelec EP2 ou équivalent, AIPR exigée",
       "Questions jusqu'au : 20/10/2026",
     ]);

@@ -43,7 +43,7 @@ export function AnalytiquePnlTcdView() {
 
   return (
     <div className="space-y-3">
-      <Panel title="P&L TCD — agrégat Forecast par catégorie pilotage">
+      <Panel title="P&L TCD, agrégat Forecast par catégorie pilotage">
         <StickyTable maxHeight="min(60vh, 560px)">
           <Table>
             <TableHeader>
@@ -93,7 +93,7 @@ export function AnalytiqueTresoTcdView() {
 
   return (
     <div className="space-y-3">
-      <Panel title="Tréso TCD — flux par nature">
+      <Panel title="Tréso TCD, flux par nature">
         <StickyTable>
           <Table>
             <TableHeader>
@@ -287,7 +287,7 @@ export function AnalytiqueSimulationView() {
 
   return (
     <div className="space-y-3">
-      <Panel title="Simulation trésorerie — figée vs dynamique">
+      <Panel title="Simulation trésorerie, figée vs dynamique">
         <Table>
           <TableHeader>
             <TableRow className="text-[11px]">

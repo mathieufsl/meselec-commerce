@@ -523,7 +523,7 @@ export function construireIndexRecherche(
       date: today,
       sens: "entree",
       montant: 0,
-      titre: "CA projeté — non synchronisé",
+      titre: "CA projeté, non synchronisé",
       detail:
         "Le CA live Suivi ne remonte pas tout seul : Actualiser (ou Valider le mois) dans Suivi, puis Sync « Pilotage chantiers » ici",
       statut: "Manquant",

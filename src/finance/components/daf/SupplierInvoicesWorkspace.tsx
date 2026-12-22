@@ -441,7 +441,7 @@ export function SupplierInvoicesWorkspace() {
                 <p className="text-sm font-medium">Aperçu PDF</p>
                 <p className="max-w-sm text-xs text-muted-foreground">
                   {pdfError ||
-                    (pdfLoading ? "Chargement…" : "PDF indisponible — relancez Sync Pennylane.")}
+                    (pdfLoading ? "Chargement…" : "PDF indisponible, relancez Sync Pennylane.")}
                 </p>
               </div>
             )}

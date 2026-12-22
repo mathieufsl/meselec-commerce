@@ -69,7 +69,7 @@ function normalizeSecteurs(secteurs: AoSecteurDraft[]) {
 
 export function toPayload(form: AoDetailFormState) {
   const secteurs = normalizeSecteurs(form.secteurs);
-  const typeMarche = secteurs.map((s) => `${s.secteur} — ${s.nature_marche}`).join(" ; ");
+  const typeMarche = secteurs.map((s) => `${s.secteur} · ${s.nature_marche}`).join(" ; ");
 
   return {
     ao: {

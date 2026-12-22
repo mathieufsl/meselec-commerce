@@ -608,7 +608,7 @@ export function ReglagesPanel({
             {stats?.caMensuelSource === "historique" ? (
               <p className="text-[11px] text-muted-foreground">
                 Pas de CA projeté syncé : dans Suivi Actualiser (ou Valider le mois), puis sync «
-                Pilotage chantiers » ici — ou force un CA ci-dessus.
+                Pilotage chantiers » ici, ou force un CA ci-dessus.
               </p>
             ) : null}
             <NumField
