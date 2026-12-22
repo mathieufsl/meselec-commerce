@@ -216,42 +216,52 @@ td.i{width:126px}
   #s-syn{break-after:page}
 }
 
-/* Organigramme (schéma) */
+/* Organigramme : Direction générale au centre, pôles autour */
 .org-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.org-tot{font-size:13px;color:var(--mute);margin-bottom:14px}.org-tot b{color:var(--ink);font-weight:700}
-.oc{overflow-x:auto;padding:4px 2px 10px;--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
-.oc-in{min-width:920px}
-.ob{--t:var(--brand);border:1.5px solid color-mix(in srgb,var(--t) 55%,var(--line));background:color-mix(in srgb,var(--t) 13%,var(--card));border-radius:10px;padding:8px 10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.org-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.org-tools .tb{display:flex;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:3px}
+.org-tools .tb button{margin:0;min-height:28px;min-width:30px;padding:3px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:13px;font-weight:600}
+.org-tools .tb button:hover{background:var(--card)}
+.org-tools .tb span{align-self:center;font-size:12px;color:var(--mute);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.org-tot{font-size:13px;color:var(--mute);margin-bottom:14px}.org-tot b{color:var(--ink);font-weight:700}.org-tot b.ko{color:var(--bad)}
+.oc{overflow:auto;padding:4px 2px 12px}
+.oc2{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;column-gap:40px;row-gap:44px;min-width:860px;zoom:var(--z,1)}
+.oc2-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.oc2-lines path{fill:none;stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:2}
+.oc2-mid{grid-column:1/3;grid-row:2;justify-self:center;width:300px;position:relative;z-index:1}
+.oc2-q{position:relative;z-index:1;border:1.5px solid color-mix(in srgb,var(--t) 40%,var(--line));background:color-mix(in srgb,var(--t) 6%,var(--card));border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.oc2-q.q0{grid-column:1;grid-row:1;flex-direction:column-reverse;align-self:end}.oc2-q.q1{grid-column:2;grid-row:1;flex-direction:column-reverse;align-self:end}
+.oc2-q.q2{grid-column:1;grid-row:3;align-self:start}.oc2-q.q3{grid-column:2;grid-row:3;align-self:start}
+.oc2-team{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;align-items:start}
+.oc2-grp{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:2px}
+.ob{--t:var(--brand);border:1.5px solid color-mix(in srgb,var(--t) 55%,var(--line));background:color-mix(in srgb,var(--t) 12%,var(--card));border-radius:10px;padding:8px 10px;text-align:center}
 .ob .tt{font-weight:700;font-size:13px;line-height:1.25;color:var(--ink)}
 .ob .tt small{font-weight:600;color:var(--mute);margin-left:4px}
-.ob .nm{display:grid;gap:3px;margin-top:6px}
+.ob .nm{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:3px;margin-top:6px}
+.ob .nm>.later,.ob .nm>.orph{grid-column:1/-1}
+.ob .nm.one{grid-template-columns:1fr}
 .ob input{width:100%;min-height:28px;border:1px dashed transparent;border-radius:6px;background:transparent;padding:3px 6px;font-size:13px;color:var(--ink);text-align:center}
 .ob input:hover,.ob input:focus{border-color:var(--line);background:var(--input)}
 .ob input::placeholder{color:var(--mute);font-style:italic}
 .ob input.new{border-color:color-mix(in srgb,var(--good) 60%,transparent);color:var(--good)}
 .ob input.new::placeholder{color:var(--good)}
-.ob.root{--t:var(--brand);width:240px;margin:0 auto}
-.ob.head .tt{font-size:14px}
-.oc-stem{width:2px;height:22px;background:var(--ln);margin:0 auto}
-.oc-row{display:flex;gap:18px;align-items:flex-start}
-.oc-col{position:relative;flex:1 1 0;min-width:210px;padding-top:22px}
-.oc-col::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--ln)}
-.oc-col::after{content:"";position:absolute;top:0;left:-9px;right:-9px;border-top:2px solid var(--ln)}
-.oc-col:first-child::after{left:50%}.oc-col:last-child::after{right:50%}
-.oc-col:only-child::after{display:none}
+.ob .later{font-size:11px;color:var(--mute);font-style:italic}
+.ob.root{padding:16px 14px;box-shadow:0 6px 20px color-mix(in srgb,var(--brand) 22%,transparent);border-width:2px}
+.ob.root .tt{font-size:17px}
 .ob.pole{background:var(--t);border-color:var(--t);color:#fff;padding:10px 12px}
 .ob.pole .tt{color:#fff;font-size:15px}.ob.pole .sub{font-size:12px;font-weight:600;opacity:.9;margin-top:2px}
-.oc-col>.oc-stem{height:16px}
-.oc-kids{margin-left:22px}
-.oc-kid{position:relative;padding:10px 0 0 18px}
-.oc-kid::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ln)}
-.oc-kid:last-child::before{bottom:auto;height:30px}
-.oc-kid::after{content:"";position:absolute;left:0;top:30px;width:18px;border-top:2px solid var(--ln)}
-.oc-grp{position:relative;padding:12px 0 0 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
-.oc-grp::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ln)}
-.oc-kid .ob{text-align:left}.oc-kid .ob input{text-align:left}
+.ob.head{border-width:2px}
+.orph{display:flex;align-items:center;gap:4px;margin-top:3px;border:1.5px solid var(--bad);background:var(--bad-soft);border-radius:6px;padding:2px 4px}
+.orph input{color:var(--bad);font-weight:600;border:0!important;background:transparent!important;min-height:24px}
+.orph button{margin:0;min-height:22px;padding:0 6px;border:0;background:transparent;color:var(--bad);font-size:15px;line-height:1}
+.ob.gone{--t:var(--bad);border-style:dashed}
+.ob .why{font-size:11px;color:var(--bad);margin-top:3px}
 .org-empty{font-size:12px;color:var(--mute);font-style:italic;text-align:center;padding:6px}
-@media print{.ob input{border:0}.oc-in{min-width:0}}
+#s-org.plein{position:fixed;inset:0;z-index:100;margin:0;padding:0;overflow:auto;background:var(--bg)!important}
+#s-org.plein>.in{max-width:none;min-height:100%;border-radius:0}
+#s-org:fullscreen{overflow:auto;background:var(--bg)!important;padding:0;margin:0}
+#s-org:fullscreen>.in{max-width:none;min-height:100%;border-radius:0}
+@media print{.ob input{border:0}.oc2{min-width:0}.org-tools{display:none}}
 </style>
 <script>
 /* Pont RMS : thème + synchronisation des données du modèle (localStorage meselec_*) vers l'appli. */
@@ -911,7 +921,7 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   orgSec.className = "band";
   orgSec.id = "s-org";
   orgSec.innerHTML =
-    '<div class="in"><div class="org-hd"><h2>Organigramme</h2><div class="yrs" id="org_yrs" role="tablist" aria-label="Année de l\'organigramme"></div></div>' +
+    '<div class="in"><div class="org-hd"><h2>Organigramme</h2><div class="org-tools"><div class="tb" aria-label="Zoom"><button type="button" data-z="-1" title="Dézoomer">−</button><span id="org_zv">100 %</span><button type="button" data-z="1" title="Zoomer">+</button></div><div class="yrs" id="org_yrs" role="tablist" aria-label="Année de l\'organigramme"></div><div class="tb"><button type="button" id="org_fs" title="Ouvrir en plein écran">⛶ Plein écran</button></div></div></div>' +
     '<p class="org-tot" id="org_tot"></p><div class="oc" id="org_cols"></div></div>';
   var trajSec = D.getElementById("s-traj");
   if (trajSec) trajSec.parentNode.insertBefore(orgSec, trajSec);
@@ -924,14 +934,25 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   }
   var orgYear = null, orgDirty = false;
   function escO(x) { return String(x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function maxCount(p) { return Math.max.apply(null, (p.c || []).map(function (v) { return Math.round(v || 0); }).concat([0])); }
+  function orphHtml(q, s, nom) {
+    return '<div class="orph" title="Cette place n\'existe plus dans le plan (effectif réduit ou poste supprimé). Le nom est gardé : réaffectez-le ou retirez-le.">' +
+      '<input type="text" data-nk="' + escO(q) + '" data-ns="' + s + '" value="' + escO(nom) + '" aria-label="Nom sans place">' +
+      '<button type="button" data-del="' + escO(q) + '" data-ds="' + s + '" title="Retirer ce nom">×</button></div>';
+  }
   function seatsHtml(q, p, c, prev, i) {
-    var noms = NOMS[q] || [], h = "";
+    var noms = NOMS[q] || [], h = "", mx = Math.max(maxCount(p), c), plusTard = 0;
     for (var s = 0; s < c; s++) {
       var nouveau = i > 0 && s >= prev;
       h += '<input type="text" class="' + (nouveau ? "new" : "") + '" data-nk="' + escO(q) + '" data-ns="' + s + '" value="' + escO(noms[s] || "") +
         '" placeholder="' + (nouveau ? "À recruter" : "Nom") + '" aria-label="' + escO(p.l) + " " + (s + 1) + '">';
     }
-    return '<div class="nm">' + h + "</div>";
+    // Places prévues une autre année : nom gardé, affiché discrètement.
+    for (var t = c; t < mx; t++) if (noms[t]) plusTard++;
+    if (plusTard) h += '<div class="later">+ ' + plusTard + " nom" + (plusTard > 1 ? "s" : "") + " sur une autre année</div>";
+    // Noms au-delà de toute place prévue : jamais supprimés, en rouge.
+    for (var o = mx; o < noms.length; o++) if (noms[o]) { h += orphHtml(q, o, noms[o]); orphelins++; }
+    return '<div class="nm' + (c <= 1 ? " one" : "") + '">' + h + "</div>";
   }
   function boxHtml(q, p, c, prev, i, cls, color) {
     return '<div class="ob ' + (cls || "") + '" style="--t:' + color + '"><div class="tt">' + escO(p.l) + (c > 1 ? "<small>× " + c + "</small>" : "") + "</div>" + seatsHtml(q, p, c, prev, i) + "</div>";
@@ -939,11 +960,13 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   function poleHtml(B, nb) {
     return '<div class="ob pole" style="--t:' + B[2] + '"><div class="tt">Pôle ' + B[1] + '</div><div class="sub">' + nb + " personne" + (nb > 1 ? "s" : "") + "</div></div>";
   }
+  var orphelins = 0;
   function drawOrg() {
     var M = window.__rmsR, HC = window.__rmsHC;
     if (!M || !HC) return;
-    if (orgSec.contains(D.activeElement)) { orgDirty = true; return; }
+    if (orgSec.contains(D.activeElement) && D.activeElement.tagName === "INPUT") { orgDirty = true; return; }
     orgDirty = false;
+    orphelins = 0;
     var Y = M.Y;
     if (orgYear == null || Y.indexOf(orgYear) < 0) orgYear = Y[0];
     var i = Y.indexOf(orgYear);
@@ -951,34 +974,100 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
       return '<button type="button" role="tab" aria-selected="' + (y === orgYear) + '" class="' + (y === orgYear ? "on" : "") + '" data-y="' + y + '">' + y + "</button>";
     }).join("");
     var total = 1, totPrev = 1;
-    var cols = ORGB.map(function (B) {
+    var quads = ORGB.map(function (B, qi) {
       var postes = Object.keys(HC).filter(function (q) { return HC[q].b === B[0]; }).map(function (q) {
         var p = HC[q], c = Math.max(0, Math.round(p.c[i] || 0)), prev = i ? Math.max(0, Math.round(p.c[i - 1] || 0)) : c;
         totPrev += prev;
         return { q: q, p: p, c: c, prev: prev };
-      }).filter(function (x) { return x.c > 0; });
-      var nb = postes.reduce(function (t, x) { return t + x.c; }, 0);
-      total += nb;
-      if (!postes.length) {
-        return '<div class="oc-col">' + poleHtml(B, 0) + '<p class="org-empty">Personne en ' + orgYear + "</p></div>";
-      }
-      // Le premier poste du bloc (responsable) est la tête ; les autres sont rattachés dessous.
-      var head = postes[0], kids = "", lastG = head.p.g;
-      postes.slice(1).forEach(function (x) {
-        if (x.p.g && x.p.g !== lastG && ORGG[x.p.g]) { kids += '<div class="oc-grp">' + ORGG[x.p.g] + "</div>"; lastG = x.p.g; }
-        kids += '<div class="oc-kid">' + boxHtml(x.q, x.p, x.c, x.prev, i, "", B[2]) + "</div>";
       });
-      return '<div class="oc-col">' + poleHtml(B, nb) + '<div class="oc-stem"></div>' + boxHtml(head.q, head.p, head.c, head.prev, i, "head", B[2]) +
-        (kids ? '<div class="oc-kids">' + kids + "</div>" : "") + "</div>";
+      var actifs = postes.filter(function (x) { return x.c > 0; });
+      // Postes absents cette année mais avec des noms hors de toute place : signalés aussi.
+      var orphPostes = postes.filter(function (x) { return !x.c && (NOMS[x.q] || []).slice(maxCount(x.p)).some(Boolean); });
+      // Postes supprimés ou renommés dans le plan, dont des noms restent.
+      var disparus = Object.keys(NOMS).filter(function (q) { return q.indexOf(B[0] + "|") === 0 && !HC[q] && (NOMS[q] || []).some(Boolean); });
+      var nb = actifs.reduce(function (t, x) { return t + x.c; }, 0);
+      total += nb;
+      var team = "", lastG = null, head = actifs[0];
+      actifs.slice(1).forEach(function (x) {
+        if (x.p.g && x.p.g !== lastG && ORGG[x.p.g] && x.p.g !== (head && head.p.g)) { team += '<div class="oc2-grp">' + ORGG[x.p.g] + "</div>"; lastG = x.p.g; }
+        team += boxHtml(x.q, x.p, x.c, x.prev, i, "", B[2]);
+      });
+      orphPostes.forEach(function (x) { team += boxHtml(x.q, x.p, 0, 0, i, "gone", B[2]).replace('</div><div class="nm">', '</div><div class="why">Aucune place en ' + orgYear + '</div><div class="nm">'); });
+      disparus.forEach(function (q) {
+        var noms = NOMS[q], h = "";
+        noms.forEach(function (nm, s) { if (nm) { h += orphHtml(q, s, nm); orphelins++; } });
+        team += '<div class="ob gone"><div class="tt">' + escO(q.slice(B[0].length + 1)) + '</div><div class="why">Poste retiré du plan</div><div class="nm">' + h + "</div></div>";
+      });
+      return '<div class="oc2-q q' + qi + '" style="--t:' + B[2] + '" data-pole="' + qi + '">' + poleHtml(B, nb) +
+        (head ? boxHtml(head.q, head.p, head.c, head.prev, i, "head", B[2]) : '<p class="org-empty">Personne en ' + orgYear + "</p>") +
+        (team ? '<div class="oc2-team">' + team + "</div>" : "") + "</div>";
     });
-    var dg = { l: "Direction générale" };
     var d = total - totPrev;
     D.getElementById("org_tot").innerHTML = "<b>" + total + " personne" + (total > 1 ? "s" : "") + "</b> en " + orgYear +
       (i > 0 ? " · " + (d > 0 ? "+" + d + " par rapport à " + Y[i - 1] : d < 0 ? d + " par rapport à " + Y[i - 1] : "effectif stable depuis " + Y[i - 1]) : "") +
-      " · cliquez sur une case pour mettre un nom ; en vert, les recrutements de l'année";
+      (orphelins ? ' · <b class="ko">' + orphelins + " nom" + (orphelins > 1 ? "s" : "") + " sans place</b> (en rouge)" : "") +
+      " · en vert, les recrutements de l'année";
     D.getElementById("org_cols").innerHTML =
-      '<div class="oc-in">' + boxHtml("dg|Direction générale", dg, 1, 1, i, "root head", "var(--brand)") + '<div class="oc-stem"></div><div class="oc-row">' + cols.join("") + "</div></div>";
+      '<div class="oc2"><svg class="oc2-lines" aria-hidden="true"></svg>' + quads.join("") +
+      '<div class="oc2-mid">' + boxHtml("dg|Direction générale", { l: "Direction générale", c: [1] }, 1, 1, i, "root head", "var(--brand)") + "</div></div>";
+    drawLines();
   }
+  // Traits : de la Direction générale, au centre, vers l'en-tête de chaque pôle.
+  function drawLines() {
+    var g = D.querySelector("#org_cols .oc2"), svg = g && g.querySelector(".oc2-lines"), dg = g && g.querySelector(".oc2-mid .ob");
+    if (!g || !svg || !dg) return;
+    var z = parseFloat(getComputedStyle(g).zoom) || 1, o = g.getBoundingClientRect();
+    var rel = function (r) { return { l: (r.left - o.left) / z, r: (r.right - o.left) / z, t: (r.top - o.top) / z, b: (r.bottom - o.top) / z }; };
+    var c = rel(dg.getBoundingClientRect()), cx = (c.l + c.r) / 2, paths = "";
+    g.querySelectorAll(".oc2-q").forEach(function (q) {
+      var pole = q.querySelector(".ob.pole");
+      if (!pole) return;
+      var p = rel(pole.getBoundingClientRect()), px = (p.l + p.r) / 2, haut = p.b <= c.t;
+      var y0 = haut ? c.t : c.b, y1 = haut ? p.b : p.t, ym = (y0 + y1) / 2;
+      paths += '<path d="M' + cx + "," + y0 + " V" + ym + " H" + px + " V" + y1 + '"/>';
+    });
+    svg.innerHTML = paths;
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { drawLines(); }).observe(orgSec);
+  orgSec.addEventListener("click", function (e) {
+    var del = e.target.closest && e.target.closest("button[data-del]");
+    if (!del) return;
+    var arr = (NOMS[del.dataset.del] || []).slice();
+    arr[+del.dataset.ds] = "";
+    while (arr.length && !arr[arr.length - 1]) arr.pop();
+    if (arr.length) NOMS[del.dataset.del] = arr; else delete NOMS[del.dataset.del];
+    try { localStorage.setItem(NK, JSON.stringify(NOMS)); } catch (_) {}
+    drawOrg();
+  });
+  // Zoom − / +, mémorisé sur ce poste.
+  var ZK = "rms_org_zoom", zoom = parseFloat(localStorage.getItem(ZK) || "1") || 1;
+  function applyZoom() {
+    zoom = Math.min(1.6, Math.max(0.4, Math.round(zoom * 10) / 10));
+    orgSec.style.setProperty("--z", String(zoom));
+    D.getElementById("org_zv").textContent = Math.round(zoom * 100) + " %";
+    try { localStorage.setItem(ZK, String(zoom)); } catch (_) {}
+    requestAnimationFrame(drawLines);
+  }
+  orgSec.querySelectorAll("button[data-z]").forEach(function (b) {
+    b.addEventListener("click", function () { zoom += 0.1 * +b.dataset.z; applyZoom(); });
+  });
+  applyZoom();
+  // Plein écran : vrai plein écran si le navigateur l'autorise, sinon la section couvre la page.
+  var fsBtn = D.getElementById("org_fs");
+  function majFs() {
+    var on = D.fullscreenElement === orgSec || orgSec.classList.contains("plein");
+    fsBtn.textContent = on ? "✕ Quitter le plein écran" : "⛶ Plein écran";
+    requestAnimationFrame(drawLines);
+  }
+  fsBtn.addEventListener("click", function () {
+    if (D.fullscreenElement === orgSec) { D.exitFullscreen(); return; }
+    if (orgSec.classList.contains("plein")) { orgSec.classList.remove("plein"); majFs(); return; }
+    var go = orgSec.requestFullscreen ? orgSec.requestFullscreen() : null;
+    if (go && go.catch) go.catch(function () { orgSec.classList.add("plein"); majFs(); });
+    else if (!go) { orgSec.classList.add("plein"); majFs(); }
+  });
+  D.addEventListener("fullscreenchange", majFs);
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape" && orgSec.classList.contains("plein")) { orgSec.classList.remove("plein"); majFs(); } });
   D.getElementById("org_yrs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-y]");
     if (!b) return;

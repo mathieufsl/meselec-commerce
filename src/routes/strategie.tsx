@@ -698,6 +698,8 @@ function StrategiePage() {
             key={frameKey}
             ref={iframeRef}
             title="Plan 2026-2032"
+            allow="fullscreen"
+            allowFullScreen
             src={`${STRAT_PLAN_SRC}?theme=${initialTheme}`}
             className="min-h-0 w-full flex-1 border-0 bg-background"
           />
