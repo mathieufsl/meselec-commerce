@@ -58,19 +58,28 @@ export async function saveStratPlanState(
   userId: string | null,
   planId: string = STRAT_PLAN_ID,
 ): Promise<Date> {
-  const { data, error } =
-    planId === STRAT_PLAN_ID
-      ? await db
-          .from("strat_plan_states")
-          .upsert({ id: planId, state, updated_by: userId }, { onConflict: "id" })
-          .select("updated_at")
-          .single()
-      : await db
-          .from("strat_plan_states")
-          .update({ state, updated_by: userId })
-          .eq("id", planId)
-          .select("updated_at")
-          .single();
+  // Toujours un update : la ligne existe (créée par la migration ou par createStratPlanBranch).
+  // Un upsert sans « label » échouerait sur la contrainte NOT NULL.
+  const { data, error } = await db
+    .from("strat_plan_states")
+    .update({ state, updated_by: userId })
+    .eq("id", planId)
+    .select("updated_at")
+    .maybeSingle();
+  if (!error && !data) {
+    const ins = await db
+      .from("strat_plan_states")
+      .insert({
+        id: planId,
+        state,
+        updated_by: userId,
+        label: planId === STRAT_PLAN_ID ? "Version officielle" : "Version de travail",
+      })
+      .select("updated_at")
+      .single();
+    if (ins.error) throw new Error(ins.error.message ?? "Enregistrement impossible");
+    return ins.data?.updated_at ? new Date(ins.data.updated_at) : new Date();
+  }
   if (error) throw new Error(error.message ?? "Enregistrement impossible");
   return data?.updated_at ? new Date(data.updated_at) : new Date();
 }
