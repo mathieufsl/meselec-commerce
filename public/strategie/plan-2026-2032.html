@@ -239,7 +239,9 @@ td.i{width:126px}
 .oc-col::after{content:"";position:absolute;top:0;left:-9px;right:-9px;border-top:2px solid var(--ln)}
 .oc-col:first-child::after{left:50%}.oc-col:last-child::after{right:50%}
 .oc-col:only-child::after{display:none}
-.oc-bloc{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-align:center;margin-bottom:5px;color:var(--mute)}
+.ob.pole{background:var(--t);border-color:var(--t);color:#fff;padding:10px 12px}
+.ob.pole .tt{color:#fff;font-size:15px}.ob.pole .sub{font-size:12px;font-weight:600;opacity:.9;margin-top:2px}
+.oc-col>.oc-stem{height:16px}
 .oc-kids{margin-left:22px}
 .oc-kid{position:relative;padding:10px 0 0 18px}
 .oc-kid::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ln)}
@@ -934,6 +936,9 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   function boxHtml(q, p, c, prev, i, cls, color) {
     return '<div class="ob ' + (cls || "") + '" style="--t:' + color + '"><div class="tt">' + escO(p.l) + (c > 1 ? "<small>× " + c + "</small>" : "") + "</div>" + seatsHtml(q, p, c, prev, i) + "</div>";
   }
+  function poleHtml(B, nb) {
+    return '<div class="ob pole" style="--t:' + B[2] + '"><div class="tt">Pôle ' + B[1] + '</div><div class="sub">' + nb + " personne" + (nb > 1 ? "s" : "") + "</div></div>";
+  }
   function drawOrg() {
     var M = window.__rmsR, HC = window.__rmsHC;
     if (!M || !HC) return;
@@ -955,7 +960,7 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
       var nb = postes.reduce(function (t, x) { return t + x.c; }, 0);
       total += nb;
       if (!postes.length) {
-        return '<div class="oc-col"><p class="oc-bloc">' + B[1] + '</p><p class="org-empty">Personne en ' + orgYear + "</p></div>";
+        return '<div class="oc-col">' + poleHtml(B, 0) + '<p class="org-empty">Personne en ' + orgYear + "</p></div>";
       }
       // Le premier poste du bloc (responsable) est la tête ; les autres sont rattachés dessous.
       var head = postes[0], kids = "", lastG = head.p.g;
@@ -963,7 +968,7 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
         if (x.p.g && x.p.g !== lastG && ORGG[x.p.g]) { kids += '<div class="oc-grp">' + ORGG[x.p.g] + "</div>"; lastG = x.p.g; }
         kids += '<div class="oc-kid">' + boxHtml(x.q, x.p, x.c, x.prev, i, "", B[2]) + "</div>";
       });
-      return '<div class="oc-col"><p class="oc-bloc">' + B[1] + " · " + nb + " pers.</p>" + boxHtml(head.q, head.p, head.c, head.prev, i, "head", B[2]) +
+      return '<div class="oc-col">' + poleHtml(B, nb) + '<div class="oc-stem"></div>' + boxHtml(head.q, head.p, head.c, head.prev, i, "head", B[2]) +
         (kids ? '<div class="oc-kids">' + kids + "</div>" : "") + "</div>";
     });
     var dg = { l: "Direction générale" };
