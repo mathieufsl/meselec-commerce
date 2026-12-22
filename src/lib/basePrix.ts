@@ -32,6 +32,20 @@ export type PrixPoste = {
   sous_traitant: string | null;
   fichier: string | null;
   feuille: string | null;
+  article_id: string | null;
+  article_variante: string | null;
+};
+
+/** Article type du référentiel (table prix_articles). */
+export type ArticleRef = {
+  id: string;
+  code: string;
+  libelle: string;
+  activite: string | null;
+  famille: string | null;
+  unite: string | null;
+  variante: string | null;
+  priorite: number;
 };
 
 export const ACTIVITE_LABELS: Record<string, string> = {
@@ -317,4 +331,80 @@ export function exporterCsv(postes: PrixPoste[], sources: Map<string, PrixSource
       .join(";");
   });
   return "\uFEFF" + [entete.join(";"), ...lignes].join("\r\n");
+}
+
+/** « 5,00 m » → « 5 m », « 2,50 m » → « 2,5 m ». */
+export function normaliserVariante(v: string | null | undefined): string | null {
+  if (!v) return null;
+  return v.replace(/,(\d*?)0+(?=\D|$)/, (_m, d: string) => (d ? `,${d}` : "")).trim();
+}
+
+function nombreDe(v: string): number {
+  const m = v.match(/^(\d+)(?:x(\d+))?(?:,(\d+))?/);
+  if (!m) return Number.POSITIVE_INFINITY;
+  return Number(m[1]) * 1000 + Number(m[2] ?? 0) + Number(`0.${m[3] ?? 0}`);
+}
+
+export type GroupeVariante = { variante: string; postes: PrixPoste[]; stats: Stats | null };
+
+export type SyntheseArticle = {
+  ref: ArticleRef;
+  postes: PrixPoste[];
+  nbSources: number;
+  uniteMaj: string;
+  nbUniteMaj: number;
+  stats: Stats | null;
+  variantes: GroupeVariante[];
+};
+
+/** Unité la plus fréquente d'un ensemble de lignes. */
+export function uniteMajoritaire(postes: PrixPoste[]): [string, number] {
+  const c = new Map<string, number>();
+  for (const p of postes) {
+    const u = normaliserUnite(p.unite);
+    c.set(u, (c.get(u) ?? 0) + 1);
+  }
+  return [...c.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["—", 0];
+}
+
+/** Regroupe les lignes par article type, avec statistiques sur l'unité principale et par variante. */
+export function syntheseReferentiel(postes: PrixPoste[], refs: ArticleRef[]): SyntheseArticle[] {
+  const parId = new Map<string, PrixPoste[]>();
+  for (const p of postes) {
+    if (!p.article_id) continue;
+    const arr = parId.get(p.article_id);
+    if (arr) arr.push(p);
+    else parId.set(p.article_id, [p]);
+  }
+  const out: SyntheseArticle[] = [];
+  for (const ref of refs) {
+    const arr = parId.get(ref.id);
+    if (!arr?.length) continue;
+    const [uniteMaj, nbUniteMaj] = uniteMajoritaire(arr);
+    const surUnite = arr.filter((p) => normaliserUnite(p.unite) === uniteMaj);
+    const parVar = new Map<string, PrixPoste[]>();
+    for (const p of surUnite) {
+      const v = normaliserVariante(p.article_variante);
+      if (!v) continue;
+      const g = parVar.get(v);
+      if (g) g.push(p);
+      else parVar.set(v, [p]);
+    }
+    out.push({
+      ref,
+      postes: arr,
+      nbSources: new Set(arr.map((p) => p.source_id)).size,
+      uniteMaj,
+      nbUniteMaj,
+      stats: statistiques(surUnite.map((p) => p.pu_ht ?? NaN)),
+      variantes: [...parVar.entries()]
+        .map(([variante, g]) => ({
+          variante,
+          postes: g,
+          stats: statistiques(g.map((p) => p.pu_ht ?? NaN)),
+        }))
+        .sort((a, b) => nombreDe(a.variante) - nombreDe(b.variante)),
+    });
+  }
+  return out;
 }

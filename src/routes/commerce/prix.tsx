@@ -38,7 +38,10 @@ import {
   prixComparables,
   regrouperArticles,
   statistiques,
+  syntheseReferentiel,
   type Article,
+  type ArticleRef,
+  type SyntheseArticle,
   type PrixPoste,
   type PrixSource,
 } from "@/lib/basePrix";
@@ -60,7 +63,7 @@ const NUM_COLS = [
 ] as const;
 
 const SELECT_POSTES =
-  "id,source_id,numero,section,designation,unite,famille,fournisseur,sous_traitant,fichier,feuille," +
+  "id,source_id,numero,section,designation,unite,famille,fournisseur,sous_traitant,fichier,feuille,article_id,article_variante," +
   NUM_COLS.join(",");
 
 function toNum(v: unknown): number | null {
@@ -79,6 +82,12 @@ function useBasePrix() {
         .select("id,code,nom,client,activite,annee,ao_id,fichier_reponse")
         .order("nom");
       if (e1) throw e1;
+      const { data: refs, error: e2 } = await supabase
+        .from("prix_articles" as never)
+        .select("id,code,libelle,activite,famille,unite,variante,priorite")
+        .eq("actif", true)
+        .order("priorite");
+      if (e2) throw e2;
       const postes: PrixPoste[] = [];
       const PAGE = 1000;
       for (let from = 0; ; from += PAGE) {
@@ -96,12 +105,16 @@ function useBasePrix() {
         }
         if (rows.length < PAGE) break;
       }
-      return { sources: (src ?? []) as PrixSource[], postes };
+      return {
+        sources: (src ?? []) as PrixSource[],
+        refs: (refs ?? []) as unknown as ArticleRef[],
+        postes,
+      };
     },
   });
 }
 
-type Vue = "articles" | "lignes" | "ao";
+type Vue = "referentiel" | "articles" | "lignes" | "ao";
 type Tri = "pertinence" | "pu_asc" | "pu_desc" | "ao";
 
 const PAS = 150;
@@ -110,6 +123,8 @@ function BasePrixPage() {
   const { data, isLoading, error } = useBasePrix();
   const sources = useMemo(() => data?.sources ?? [], [data]);
   const postes = useMemo(() => data?.postes ?? [], [data]);
+  const refs = useMemo(() => data?.refs ?? [], [data]);
+  const refById = useMemo(() => new Map(refs.map((r) => [r.id, r])), [refs]);
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
 
   const [q, setQ] = useState("");
@@ -118,8 +133,10 @@ function BasePrixPage() {
   const [famille, setFamille] = useState<string>("");
   const [unite, setUnite] = useState<string>("");
   const [sourceId, setSourceId] = useState<string>("");
+  const [refId, setRefId] = useState<string>("");
+  const [refOuvert, setRefOuvert] = useState<SyntheseArticle | null>(null);
   const [avecDetail, setAvecDetail] = useState(false);
-  const [vue, setVue] = useState<Vue>("articles");
+  const [vue, setVue] = useState<Vue>("referentiel");
   const [tri, setTri] = useState<Tri>("pertinence");
   const [limite, setLimite] = useState(PAS);
   const [articleOuvert, setArticleOuvert] = useState<Article | null>(null);
@@ -131,11 +148,18 @@ function BasePrixPage() {
         postes.map((p) => [
           p.id,
           normaliserTexte(
-            [p.designation, p.section, p.fournisseur, p.sous_traitant, p.numero].join(" "),
+            [
+              p.designation,
+              p.section,
+              p.fournisseur,
+              p.sous_traitant,
+              p.numero,
+              p.article_id ? refById.get(p.article_id)?.libelle : null,
+            ].join(" "),
           ),
         ]),
       ),
-    [postes],
+    [postes, refById],
   );
 
   const filtres = useMemo(() => {
@@ -144,6 +168,8 @@ function BasePrixPage() {
       const s = sourceById.get(p.source_id);
       if (activite && s?.activite !== activite) return false;
       if (sourceId && p.source_id !== sourceId) return false;
+      if (refId && (refId === "_aucun" ? p.article_id != null : p.article_id !== refId))
+        return false;
       if (famille && (famille === "_aucune" ? p.famille != null : p.famille !== famille))
         return false;
       if (unite && normaliserUnite(p.unite) !== unite) return false;
@@ -151,7 +177,16 @@ function BasePrixPage() {
       if (mots.length && !correspond(index.get(p.id) ?? "", mots)) return false;
       return true;
     });
-  }, [postes, sourceById, activite, sourceId, famille, unite, avecDetail, qDiff, index]);
+  }, [postes, sourceById, activite, sourceId, refId, famille, unite, avecDetail, qDiff, index]);
+
+  const referentiel = useMemo(() => {
+    const r = syntheseReferentiel(filtres, refs);
+    if (tri === "pu_asc") r.sort((a, b) => (a.stats?.mediane ?? 0) - (b.stats?.mediane ?? 0));
+    else if (tri === "pu_desc") r.sort((a, b) => (b.stats?.mediane ?? 0) - (a.stats?.mediane ?? 0));
+    else r.sort((a, b) => b.postes.length - a.postes.length);
+    return r;
+  }, [filtres, refs, tri]);
+  const nbNonRattachees = useMemo(() => filtres.filter((p) => !p.article_id).length, [filtres]);
 
   const unitesDispo = useMemo(() => {
     const c = new Map<string, number>();
@@ -230,7 +265,9 @@ function BasePrixPage() {
       .sort((a, b) => b.n - a.n);
   }, [filtres, sourceById]);
 
-  const filtresActifs = Boolean(q || activite || famille || unite || sourceId || avecDetail);
+  const filtresActifs = Boolean(
+    q || activite || famille || unite || sourceId || refId || avecDetail,
+  );
 
   function reinitialiser() {
     setQ("");
@@ -238,6 +275,7 @@ function BasePrixPage() {
     setFamille("");
     setUnite("");
     setSourceId("");
+    setRefId("");
     setAvecDetail(false);
     setLimite(PAS);
   }
@@ -321,6 +359,22 @@ function BasePrixPage() {
                   </button>
                 ))}
               </div>
+              <Filtre
+                value={refId}
+                onChange={(v) => {
+                  setRefId(v);
+                  setLimite(PAS);
+                }}
+                placeholder="Tous les articles types"
+                options={[
+                  ...refs
+                    .filter((r) => !activite || !r.activite || r.activite === activite)
+                    .map((r) => ({ value: r.id, label: r.libelle }))
+                    .sort((a, b) => a.label.localeCompare(b.label, "fr")),
+                  { value: "_aucun", label: "Non rattachées" },
+                ]}
+                className="max-w-[240px]"
+              />
               <Filtre
                 value={famille}
                 onChange={(v) => {
@@ -439,8 +493,9 @@ function BasePrixPage() {
               }}
             >
               <TabsList>
+                <TabsTrigger value="referentiel">Articles types ({referentiel.length})</TabsTrigger>
                 <TabsTrigger value="articles">
-                  Par article ({articles.length.toLocaleString("fr-FR")})
+                  Par libellé ({articles.length.toLocaleString("fr-FR")})
                 </TabsTrigger>
                 <TabsTrigger value="lignes">Toutes les lignes</TabsTrigger>
                 <TabsTrigger value="ao">Par AO ({parAo.length})</TabsTrigger>
@@ -465,7 +520,18 @@ function BasePrixPage() {
             ) : null}
           </div>
 
-          {vue === "articles" ? (
+          {vue === "referentiel" ? (
+            <VueReferentiel
+              lignes={referentiel}
+              nbNonRattachees={nbNonRattachees}
+              onOuvrir={setRefOuvert}
+              onNonRattachees={() => {
+                setRefId("_aucun");
+                setVue("articles");
+                setLimite(PAS);
+              }}
+            />
+          ) : vue === "articles" ? (
             <VueArticles
               articles={articles.slice(0, limite)}
               total={articles.length}
@@ -494,7 +560,9 @@ function BasePrixPage() {
             />
           )}
 
-          {vue !== "ao" && limite < (vue === "articles" ? articles.length : lignesTriees.length) ? (
+          {vue !== "ao" &&
+          vue !== "referentiel" &&
+          limite < (vue === "articles" ? articles.length : lignesTriees.length) ? (
             <div className="flex justify-center">
               <Button variant="outline" size="sm" onClick={() => setLimite((l) => l + PAS * 2)}>
                 Afficher plus
@@ -503,6 +571,18 @@ function BasePrixPage() {
           ) : null}
         </div>
       )}
+
+      <FicheReferentiel
+        synthese={refOuvert}
+        onClose={() => setRefOuvert(null)}
+        sourceById={sourceById}
+        onVoirLignes={(id) => {
+          setRefOuvert(null);
+          setRefId(id);
+          setVue("lignes");
+          setLimite(PAS);
+        }}
+      />
 
       <FicheArticle
         article={articleOuvert}
@@ -947,5 +1027,217 @@ function TablePrix({
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+function VueReferentiel({
+  lignes,
+  nbNonRattachees,
+  onOuvrir,
+  onNonRattachees,
+}: {
+  lignes: SyntheseArticle[];
+  nbNonRattachees: number;
+  onOuvrir: (a: SyntheseArticle) => void;
+  onNonRattachees: () => void;
+}) {
+  return (
+    <Panel
+      title={`${lignes.length} article(s) type(s)`}
+      description="Chaque prix est rattaché à un article type, quel que soit son libellé. Le prix médian porte sur l'unité principale de l'article. Clique pour le détail par section, hauteur ou puissance."
+      bodyClassName="p-0"
+    >
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Article type</TableHead>
+            <TableHead className="hidden w-40 md:table-cell">Famille</TableHead>
+            <TableHead className="w-20 text-right">Prix</TableHead>
+            <TableHead className="w-14 text-right">AO</TableHead>
+            <TableHead className="w-16">Unité</TableHead>
+            <TableHead className="w-28 text-right">Médian</TableHead>
+            <TableHead className="hidden w-44 text-right lg:table-cell">
+              Moitié des prix entre
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lignes.map((l) => (
+            <TableRow
+              key={l.ref.id}
+              className="cursor-pointer hover:bg-muted/40"
+              onClick={() => onOuvrir(l)}
+            >
+              <TableCell>
+                <p className="text-sm font-medium">{l.ref.libelle}</p>
+                {l.variantes.length > 1 ? (
+                  <p className="text-[11px] text-muted-foreground">
+                    {l.variantes.length} variantes (
+                    {l.variantes
+                      .slice(0, 4)
+                      .map((v) => v.variante)
+                      .join(", ")}
+                    {l.variantes.length > 4 ? "…" : ""})
+                  </p>
+                ) : null}
+              </TableCell>
+              <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
+                {l.ref.famille ? (FAMILLE_LABELS[l.ref.famille] ?? l.ref.famille) : ""}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">{l.postes.length}</TableCell>
+              <TableCell className="text-right tabular-nums">{l.nbSources}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">{l.uniteMaj}</TableCell>
+              <TableCell className="text-right font-semibold tabular-nums">
+                {l.stats ? formatEuro(l.stats.mediane) : ""}
+              </TableCell>
+              <TableCell className="hidden text-right text-xs tabular-nums text-muted-foreground lg:table-cell">
+                {l.stats && l.stats.n > 1
+                  ? `${formatEuro(l.stats.q1, 0)} – ${formatEuro(l.stats.q3, 0)}`
+                  : ""}
+              </TableCell>
+            </TableRow>
+          ))}
+          {nbNonRattachees > 0 ? (
+            <TableRow className="cursor-pointer hover:bg-muted/40" onClick={onNonRattachees}>
+              <TableCell colSpan={7} className="text-sm text-muted-foreground">
+                {nbNonRattachees.toLocaleString("fr-FR")} ligne(s) pas encore rattachée(s) à un
+                article type : voir le détail
+              </TableCell>
+            </TableRow>
+          ) : null}
+        </TableBody>
+      </Table>
+    </Panel>
+  );
+}
+
+function FicheReferentiel({
+  synthese,
+  onClose,
+  sourceById,
+  onVoirLignes,
+}: {
+  synthese: SyntheseArticle | null;
+  onClose: () => void;
+  sourceById: Map<string, PrixSource>;
+  onVoirLignes: (refId: string) => void;
+}) {
+  const [variante, setVariante] = useState<string | null>(null);
+  const affichees = useMemo(() => {
+    if (!synthese) return [];
+    if (!variante) return synthese.postes;
+    return synthese.variantes.find((v) => v.variante === variante)?.postes ?? [];
+  }, [synthese, variante]);
+
+  return (
+    <Sheet
+      open={synthese != null}
+      onOpenChange={(o) => {
+        if (!o) {
+          setVariante(null);
+          onClose();
+        }
+      }}
+    >
+      <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
+        {synthese ? (
+          <>
+            <SheetHeader>
+              <SheetTitle className="pr-6 text-base leading-snug">
+                {synthese.ref.libelle}
+              </SheetTitle>
+              <SheetDescription>
+                {synthese.postes.length} prix dans {synthese.nbSources} AO · unité principale :{" "}
+                {synthese.uniteMaj} ({synthese.nbUniteMaj} prix)
+              </SheetDescription>
+            </SheetHeader>
+
+            {synthese.stats ? (
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <Kpi
+                  label={`Prix médian (€/${synthese.uniteMaj})`}
+                  valeur={formatEuro(synthese.stats.mediane)}
+                  detail={`sur ${synthese.stats.n} prix`}
+                />
+                <Kpi
+                  label="Moitié entre"
+                  valeur={`${formatEuro(synthese.stats.q1, 0)} – ${formatEuro(synthese.stats.q3, 0)}`}
+                />
+                <Kpi
+                  label="Extrêmes"
+                  valeur={`${formatEuro(synthese.stats.min, 0)} – ${formatEuro(synthese.stats.max, 0)}`}
+                />
+              </div>
+            ) : null}
+
+            {synthese.variantes.length ? (
+              <>
+                <h3 className="mb-2 mt-6 text-sm font-semibold">
+                  Par{" "}
+                  {synthese.ref.variante === "section"
+                    ? "section"
+                    : synthese.ref.variante === "hauteur"
+                      ? "hauteur"
+                      : "puissance"}{" "}
+                  (en {synthese.uniteMaj})
+                </h3>
+                <div className="overflow-x-auto rounded-lg border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Variante</TableHead>
+                        <TableHead className="text-right">Prix</TableHead>
+                        <TableHead className="text-right">Min</TableHead>
+                        <TableHead className="text-right">Médian</TableHead>
+                        <TableHead className="text-right">Max</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {synthese.variantes.map((v) => (
+                        <TableRow
+                          key={v.variante}
+                          className={cn(
+                            "cursor-pointer hover:bg-muted/40",
+                            variante === v.variante && "bg-primary/5",
+                          )}
+                          onClick={() => setVariante(variante === v.variante ? null : v.variante)}
+                        >
+                          <TableCell className="text-sm font-medium">{v.variante}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {v.postes.length}
+                          </TableCell>
+                          <TableCell className="text-right text-xs tabular-nums text-muted-foreground">
+                            {v.stats && v.stats.n > 1 ? formatEuro(v.stats.min) : ""}
+                          </TableCell>
+                          <TableCell className="text-right font-semibold tabular-nums">
+                            {v.stats ? formatEuro(v.stats.mediane) : ""}
+                          </TableCell>
+                          <TableCell className="text-right text-xs tabular-nums text-muted-foreground">
+                            {v.stats && v.stats.n > 1 ? formatEuro(v.stats.max) : ""}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Clique sur une variante pour filtrer les prix ci-dessous.
+                </p>
+              </>
+            ) : null}
+
+            <div className="mb-2 mt-6 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">
+                {variante ? `Prix pour ${variante}` : "Tous les prix"} ({affichees.length})
+              </h3>
+              <Button size="sm" variant="outline" onClick={() => onVoirLignes(synthese.ref.id)}>
+                Voir dans le tableau
+              </Button>
+            </div>
+            <TablePrix postes={affichees} sourceById={sourceById} avecDesignation />
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
   );
 }

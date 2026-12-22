@@ -34,6 +34,8 @@ function poste(p: Partial<PrixPoste>): PrixPoste {
     sous_traitant: null,
     fichier: null,
     feuille: null,
+    article_id: null,
+    article_variante: null,
     ...p,
   };
 }
@@ -97,5 +99,45 @@ describe("basePrix", () => {
     const csv = exporterCsv([poste({ designation: 'Câble "R2V"; 4x16', pu_ht: 12.5 })], new Map());
     expect(csv).toContain('"Câble ""R2V""; 4x16"');
     expect(csv).toContain("12,5");
+  });
+});
+
+describe("référentiel", () => {
+  it("normalise les variantes", async () => {
+    const { normaliserVariante } = await import("@/lib/basePrix");
+    expect(normaliserVariante("5,00 m")).toBe("5 m");
+    expect(normaliserVariante("2,50 m")).toBe("2,5 m");
+    expect(normaliserVariante("4x16 mm²")).toBe("4x16 mm²");
+    expect(normaliserVariante("12x2,5 mm²")).toBe("12x2,5 mm²");
+  });
+
+  it("synthétise par article et par variante", async () => {
+    const { syntheseReferentiel } = await import("@/lib/basePrix");
+    const ref = {
+      id: "a1",
+      code: "res-cable",
+      libelle: "Câble",
+      activite: "ep",
+      famille: "reseaux",
+      unite: "ml",
+      variante: "section",
+      priorite: 50,
+    };
+    const base = { designation: "câble", unite: "ml", article_id: "a1" };
+    const s = syntheseReferentiel(
+      [
+        poste({ ...base, id: "1", pu_ht: 10, article_variante: "4x16 mm²" }),
+        poste({ ...base, id: "2", source_id: "s2", pu_ht: 20, article_variante: "4x16 mm²" }),
+        poste({ ...base, id: "3", pu_ht: 5, article_variante: "4x6 mm²" }),
+        poste({ ...base, id: "4", pu_ht: 99, unite: "u" }),
+        poste({ id: "5", designation: "autre", pu_ht: 1 }),
+      ],
+      [ref],
+    );
+    expect(s).toHaveLength(1);
+    expect(s[0]?.uniteMaj).toBe("ml");
+    expect(s[0]?.stats?.n).toBe(3);
+    expect(s[0]?.variantes.map((v) => v.variante)).toEqual(["4x6 mm²", "4x16 mm²"]);
+    expect(s[0]?.variantes[1]?.stats?.mediane).toBe(15);
   });
 });
