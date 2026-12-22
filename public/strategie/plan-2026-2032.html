@@ -257,6 +257,41 @@ td.i{width:126px}
 .ob.gone{--t:var(--bad);border-style:dashed}
 .ob .why{font-size:11px;color:var(--bad);margin-top:3px}
 .org-empty{font-size:12px;color:var(--mute);font-style:italic;text-align:center;padding:6px}
+.org-prog{display:grid;grid-template-columns:minmax(220px,1.3fr) repeat(5,minmax(110px,1fr));gap:10px;margin:4px 0 16px}
+.org-prog .pc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.org-prog .pc .lb{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-prog .pc .vl{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.org-prog .pc.main .vl{font-size:30px}
+.org-prog .pc .vl small{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
+.org-prog .opb{height:7px;border-radius:9px;background:color-mix(in srgb,var(--t,var(--brand)) 15%,transparent);overflow:hidden;margin-top:6px}
+.org-prog .opb i{display:block;height:100%;border-radius:9px;background:var(--t,var(--brand));transition:width .25s}
+.org-prog .pc.ok .vl{color:var(--good)}
+@media(max-width:900px){.org-prog{grid-template-columns:1fr 1fr}.org-prog .pc.main{grid-column:1/-1}}
+.org-tools .tb button.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ol{display:grid;gap:14px}
+.ol-flt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.ol-flt input{width:auto;min-height:0;margin:0}
+.ol-c{border:1.5px solid color-mix(in srgb,var(--t) 40%,var(--line));border-radius:14px;overflow:hidden;background:var(--card)}
+.ol-h{display:flex;align-items:center;gap:12px;padding:10px 14px;background:color-mix(in srgb,var(--t) 12%,var(--card));font-weight:700}
+.ol-h .n{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.ol-h .opb{display:block;flex:none;width:120px;height:7px;border-radius:9px;background:color-mix(in srgb,var(--t) 18%,transparent);overflow:hidden}
+.ol-h .opb i{display:block;height:100%;background:var(--t)}
+.ol table{width:100%;border-collapse:collapse}
+.ol td{padding:5px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.ol td.p{width:34%;font-weight:600;color:var(--ink)}
+.ol td.p small{display:block;font-weight:500;color:var(--mute)}
+.ol td.k{width:60px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.ol td.s{width:150px;font-size:12px;text-align:right}
+.ol td input{width:100%;text-align:left;min-height:38px;font-size:15px;border:1.5px solid var(--line);border-radius:8px;background:var(--input);padding:6px 10px;color:var(--ink)}
+.ol td input:focus{border-color:var(--brand);outline:2px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.ol td input:not(:placeholder-shown){background:var(--card);font-weight:600}
+.ol tr.cont td{border-top-color:transparent}
+.ol .tag{display:inline-block;border-radius:20px;padding:1px 8px;font-weight:600}
+.ol .tag.new{background:var(--good-soft,#e7f7ee);color:var(--good)}
+.ol .tag.ok{color:var(--good)}
+.ol tr.ko td{background:var(--bad-soft)}
+.ol tr.ko input{border-color:var(--bad);color:var(--bad)}
+.ol tr.ko button{margin:0;border:0;background:transparent;color:var(--bad);font-weight:700;cursor:pointer}
 #s-org.plein{position:fixed;inset:0;z-index:100;margin:0;padding:0;overflow:auto;background:var(--bg)!important}
 #s-org.plein>.in{max-width:none;min-height:100%;border-radius:0}
 #s-org:fullscreen{overflow:auto;background:var(--bg)!important;padding:0;margin:0}
@@ -921,8 +956,8 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
   orgSec.className = "band";
   orgSec.id = "s-org";
   orgSec.innerHTML =
-    '<div class="in"><div class="org-hd"><h2>Organigramme</h2><div class="org-tools"><div class="tb" aria-label="Zoom"><button type="button" data-z="-1" title="Dézoomer">−</button><span id="org_zv">100 %</span><button type="button" data-z="1" title="Zoomer">+</button></div><div class="yrs" id="org_yrs" role="tablist" aria-label="Année de l\'organigramme"></div><div class="tb"><button type="button" id="org_fs" title="Ouvrir en plein écran">⛶ Plein écran</button></div></div></div>' +
-    '<p class="org-tot" id="org_tot"></p><div class="oc" id="org_cols"></div></div>';
+    '<div class="in"><div class="org-hd"><h2>Organigramme</h2><div class="org-tools"><div class="tb" aria-label="Affichage"><button type="button" data-mode="schema">Schéma</button><button type="button" data-mode="liste">✎ Liste à remplir</button></div><div class="tb" id="org_ztb" aria-label="Zoom"><button type="button" data-z="-1" title="Dézoomer">−</button><span id="org_zv">100 %</span><button type="button" data-z="1" title="Zoomer">+</button></div><div class="yrs" id="org_yrs" role="tablist" aria-label="Année de l\'organigramme"></div><div class="tb"><button type="button" id="org_fs" title="Ouvrir en plein écran">⛶ Plein écran</button></div></div></div>' +
+    '<p class="org-tot" id="org_tot"></p><div class="org-prog" id="org_prog"></div><div class="oc" id="org_cols"></div></div>';
   var trajSec = D.getElementById("s-traj");
   if (trajSec) trajSec.parentNode.insertBefore(orgSec, trajSec);
   if (navIn) {
@@ -961,10 +996,81 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
     return '<div class="ob pole" style="--t:' + B[2] + '"><div class="tt">Pôle ' + B[1] + '</div><div class="sub">' + nb + " personne" + (nb > 1 ? "s" : "") + "</div></div>";
   }
   var orphelins = 0;
+  var MK = "rms_org_mode", orgMode = localStorage.getItem(MK) === "liste" ? "liste" : "schema", vides = false;
+  var DGP = { l: "Direction générale", c: [1] };
+  // Places de l'année i : Direction générale puis chaque poste de chaque pôle.
+  function placesAnnee(i) {
+    var HC = window.__rmsHC || {};
+    var res = [{ B: ["dg", "Direction", "var(--brand)"], q: "dg|Direction générale", p: DGP, c: 1, prev: 1 }];
+    ORGB.forEach(function (B) {
+      Object.keys(HC).filter(function (q) { return HC[q].b === B[0]; }).forEach(function (q) {
+        var p = HC[q], c = Math.max(0, Math.round(p.c[i] || 0)), prev = i ? Math.max(0, Math.round(p.c[i - 1] || 0)) : c;
+        if (c > 0) res.push({ B: B, q: q, p: p, c: c, prev: prev });
+      });
+    });
+    return res;
+  }
+  function rempli(q, s) { return !!((NOMS[q] || [])[s] || "").trim(); }
+  function pctO(a, b) { return b ? Math.round((a / b) * 100) : 100; }
+  function drawProg() {
+    var M = window.__rmsR;
+    if (!M) return;
+    var i = M.Y.indexOf(orgYear), pl = placesAnnee(i), tot = 0, ok = 0, par = {};
+    pl.forEach(function (x) {
+      var k = x.B[0], o = par[k] || (par[k] = { B: x.B, t: 0, f: 0 });
+      for (var s = 0; s < x.c; s++) { tot++; o.t++; if (rempli(x.q, s)) { ok++; o.f++; } }
+    });
+    var cell = function (lb, f, t, col, main) {
+      var v = pctO(f, t);
+      return '<div class="pc' + (main ? " main" : "") + (v === 100 ? " ok" : "") + '" style="--t:' + col + '"><div class="lb">' + lb + '</div><div class="vl">' + v + " %<small>" + f + " / " + t + '</small></div><div class="opb"><i style="width:' + v + '%"></i></div></div>';
+    };
+    var h = cell("Organigramme " + orgYear + " complété", ok, tot, "var(--brand)", true);
+    h += cell("Direction", par.dg.f, par.dg.t, "var(--brand)");
+    ORGB.forEach(function (B) { var o = par[B[0]] || { f: 0, t: 0 }; h += cell("Pôle " + B[1], o.f, o.t, B[2]); });
+    D.getElementById("org_prog").innerHTML = h;
+    orgSec.querySelectorAll(".ol-c[data-k]").forEach(function (c) {
+      var o = par[c.dataset.k];
+      if (!o) return;
+      var v = pctO(o.f, o.t);
+      c.querySelector(".ol-h .n").textContent = o.f + " / " + o.t + " · " + v + " %";
+      c.querySelector(".ol-h .opb i").style.width = v + "%";
+    });
+  }
+  function listeHtml(i, Y) {
+    var pl = placesAnnee(i), html = "", groupes = [["dg", "Direction générale", "var(--brand)"]].concat(ORGB);
+    groupes.forEach(function (B) {
+      var rows = "";
+      pl.filter(function (x) { return x.B[0] === B[0]; }).forEach(function (x) {
+        var first = true;
+        for (var s = 0; s < x.c; s++) {
+          if (vides && rempli(x.q, s)) continue;
+          var nouveau = i > 0 && s >= x.prev;
+          var tag = nouveau ? '<span class="tag new">Recrutement ' + orgYear + "</span>" : i > 0 ? '<span class="tag">Déjà en ' + Y[i - 1] + "</span>" : "";
+          rows += '<tr class="' + (first ? "" : "cont") + '"><td class="p">' + (first ? escO(x.p.l) + (x.c > 1 ? "<small>" + x.c + " places</small>" : "") : "") +
+            '</td><td class="k">n° ' + (s + 1) + '</td><td><input type="text" data-nk="' + escO(x.q) + '" data-ns="' + s + '" value="' + escO((NOMS[x.q] || [])[s] || "") +
+            '" placeholder="' + (nouveau ? "À recruter" : "Prénom Nom") + '" aria-label="' + escO(x.p.l) + " n° " + (s + 1) + '"></td><td class="s">' + tag + "</td></tr>";
+          first = false;
+        }
+      });
+      // Noms sans place (effectif réduit, poste retiré) : jamais supprimés, en rouge.
+      Object.keys(NOMS).filter(function (q) { return q.indexOf(B[0] + "|") === 0; }).forEach(function (q) {
+        var HC = window.__rmsHC || {}, mx = q === "dg|Direction générale" ? 1 : HC[q] ? Math.max(maxCount(HC[q]), 0) : 0;
+        (NOMS[q] || []).forEach(function (nm, s) {
+          if (!nm || s < mx) return;
+          orphelins++;
+          rows += '<tr class="ko"><td class="p">' + escO(q.slice(B[0].length + 1)) + "<small>" + (HC[q] ? "effectif réduit" : "poste retiré du plan") + '</small></td><td class="k">n° ' + (s + 1) +
+            '</td><td><input type="text" data-nk="' + escO(q) + '" data-ns="' + s + '" value="' + escO(nm) + '"></td><td class="s"><button type="button" data-del="' + escO(q) + '" data-ds="' + s + '">× Retirer</button></td></tr>';
+        });
+      });
+      html += '<div class="ol-c" data-k="' + B[0] + '" style="--t:' + B[2] + '"><div class="ol-h">' + (B[0] === "dg" ? "Direction générale" : "Pôle " + B[1]) +
+        '<span class="n"></span><span class="opb"><i></i></span></div>' + (rows ? "<table>" + rows + "</table>" : '<p class="org-empty">' + (vides ? "Tout est rempli 👍" : "Personne en " + orgYear) + "</p>") + "</div>";
+    });
+    return '<div class="ol"><label class="ol-flt"><input type="checkbox" id="org_vides"' + (vides ? " checked" : "") + "> Afficher seulement les places sans nom</label>" + html + "</div>";
+  }
   function drawOrg() {
     var M = window.__rmsR, HC = window.__rmsHC;
     if (!M || !HC) return;
-    if (orgSec.contains(D.activeElement) && D.activeElement.tagName === "INPUT") { orgDirty = true; return; }
+    if (orgSec.contains(D.activeElement) && D.activeElement.type === "text") { orgDirty = true; return; }
     orgDirty = false;
     orphelins = 0;
     var Y = M.Y;
@@ -1006,11 +1112,20 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
     D.getElementById("org_tot").innerHTML = "<b>" + total + " personne" + (total > 1 ? "s" : "") + "</b> en " + orgYear +
       (i > 0 ? " · " + (d > 0 ? "+" + d + " par rapport à " + Y[i - 1] : d < 0 ? d + " par rapport à " + Y[i - 1] : "effectif stable depuis " + Y[i - 1]) : "") +
       (orphelins ? ' · <b class="ko">' + orphelins + " nom" + (orphelins > 1 ? "s" : "") + " sans place</b> (en rouge)" : "") +
-      " · en vert, les recrutements de l'année";
+      " · un nom reste sur sa place les années suivantes";
+    orgSec.querySelectorAll("button[data-mode]").forEach(function (b) { b.classList.toggle("on", b.dataset.mode === orgMode); });
+    D.getElementById("org_ztb").style.display = orgMode === "liste" ? "none" : "";
+    if (orgMode === "liste") {
+      orphelins = 0;
+      D.getElementById("org_cols").innerHTML = listeHtml(i, Y);
+      drawProg();
+      return;
+    }
     D.getElementById("org_cols").innerHTML =
       '<div class="oc2"><svg class="oc2-lines" aria-hidden="true"></svg>' + quads.join("") +
-      '<div class="oc2-mid">' + boxHtml("dg|Direction générale", { l: "Direction générale", c: [1] }, 1, 1, i, "root head", "var(--brand)") + "</div></div>";
+      '<div class="oc2-mid">' + boxHtml("dg|Direction générale", DGP, 1, 1, i, "root head", "var(--brand)") + "</div></div>";
     drawLines();
+    drawProg();
   }
   // Traits : de la Direction générale, au centre, vers l'en-tête de chaque pôle.
   function drawLines() {
@@ -1084,10 +1199,20 @@ if(LEG){const end=()=>{if(!LEG)return;LEG=false;PV.exp=PV.exp||{};Y.forEach(y=>{
     while (arr.length && !arr[arr.length - 1]) arr.pop();
     if (!arr.length) delete NOMS[t.dataset.nk];
     try { localStorage.setItem(NK, JSON.stringify(NOMS)); } catch (_) {}
+    drawProg();
   });
   orgSec.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.dataset.nk == null) return;
+    e.preventDefault();
+    var all = [].slice.call(orgSec.querySelectorAll("input[data-nk]")), k = all.indexOf(e.target), n = all[k + (e.shiftKey ? -1 : 1)];
+    if (n) { n.focus(); n.select(); } else e.target.blur();
   });
+  orgSec.addEventListener("click", function (e) {
+    var m = e.target.closest && e.target.closest("button[data-mode]");
+    if (m) { orgMode = m.dataset.mode; try { localStorage.setItem(MK, orgMode); } catch (_) {} drawOrg(); }
+    if (e.target.id === "org_vides") { vides = e.target.checked; setTimeout(drawOrg, 0); }
+  });
+
   orgSec.addEventListener("focusout", function () {
     setTimeout(function () { if (orgDirty && !orgSec.contains(D.activeElement)) drawOrg(); }, 0);
   });
