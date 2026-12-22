@@ -34,6 +34,26 @@ export type PrixPoste = {
   feuille: string | null;
   article_id: string | null;
   article_variante: string | null;
+  fournisseur_id: string | null;
+  /** Nom harmonisé du fournisseur (ou nom saisi si non reconnu), calculé au chargement. */
+  fournisseur_nom: string | null;
+};
+
+/** Fiche fournisseur harmonisée (table fournisseurs_commerciaux). */
+export type Fournisseur = {
+  id: string;
+  nom: string;
+  type_fournisseur: string | null;
+  specialites: string[] | null;
+};
+
+export const TYPE_FOURNISSEUR_LABELS: Record<string, string> = {
+  fabricant: "Fabricant",
+  distributeur: "Distributeur",
+  loueur: "Loueur",
+  sous_traitant: "Sous-traitant",
+  bureau_etudes: "Bureau d'études",
+  autre: "Autre",
 };
 
 /** Article type du référentiel (table prix_articles). */
@@ -407,4 +427,81 @@ export function syntheseReferentiel(postes: PrixPoste[], refs: ArticleRef[]): Sy
     });
   }
   return out;
+}
+
+/** Prix de vente divisé par le prix d'achat de la fourniture (1,40 = vendu 40 % au-dessus de l'achat). */
+export function coefVente(p: Pick<PrixPoste, "pu_ht" | "fourniture_ht">): number | null {
+  if (!p.pu_ht || !p.fourniture_ht || p.fourniture_ht <= 0) return null;
+  return p.pu_ht / p.fourniture_ht;
+}
+
+function moyenne(v: number[]): number | null {
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
+export type LigneFournisseurArticle = {
+  cle: string;
+  libelle: string;
+  postes: PrixPoste[];
+  achat: Stats | null;
+  vente: Stats | null;
+  coef: Stats | null;
+};
+
+export type SyntheseFournisseur = {
+  fournisseur: Fournisseur;
+  postes: PrixPoste[];
+  nbSources: number;
+  nbAvecAchat: number;
+  coef: Stats | null;
+  margeMoy: number | null;
+  articles: LigneFournisseurArticle[];
+};
+
+/** Regroupe les lignes par fournisseur, puis par article type (ou libellé si non rattaché). */
+export function syntheseFournisseurs(
+  postes: PrixPoste[],
+  fournisseurs: Fournisseur[],
+  refById: Map<string, ArticleRef>,
+): SyntheseFournisseur[] {
+  const parF = new Map<string, PrixPoste[]>();
+  for (const p of postes) {
+    if (!p.fournisseur_id) continue;
+    const arr = parF.get(p.fournisseur_id);
+    if (arr) arr.push(p);
+    else parF.set(p.fournisseur_id, [p]);
+  }
+  const out: SyntheseFournisseur[] = [];
+  for (const f of fournisseurs) {
+    const arr = parF.get(f.id);
+    if (!arr?.length) continue;
+    const parA = new Map<string, { libelle: string; postes: PrixPoste[] }>();
+    for (const p of arr) {
+      const ref = p.article_id ? refById.get(p.article_id) : undefined;
+      const cle = ref ? ref.id : `lib:${normaliserTexte(p.designation)}`;
+      const g = parA.get(cle);
+      if (g) g.postes.push(p);
+      else parA.set(cle, { libelle: ref?.libelle ?? p.designation, postes: [p] });
+    }
+    const coefs = arr.map(coefVente).filter((c): c is number => c != null);
+    out.push({
+      fournisseur: f,
+      postes: arr,
+      nbSources: new Set(arr.map((p) => p.source_id)).size,
+      nbAvecAchat: arr.filter((p) => p.fourniture_ht != null).length,
+      coef: statistiques(coefs),
+      margeMoy: moyenne(arr.map(margePct).filter((m): m is number => m != null)),
+      articles: [...parA.entries()]
+        .map(([cle, g]) => ({
+          cle,
+          libelle: g.libelle,
+          postes: g.postes,
+          achat: statistiques(g.postes.map((p) => p.fourniture_ht ?? NaN)),
+          vente: statistiques(g.postes.map((p) => p.pu_ht ?? NaN)),
+          coef: statistiques(g.postes.map(coefVente).filter((c): c is number => c != null)),
+        }))
+        .sort((a, b) => b.postes.length - a.postes.length),
+    });
+  }
+  return out.sort((a, b) => b.postes.length - a.postes.length);
 }

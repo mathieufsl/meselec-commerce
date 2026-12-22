@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Loader2, Search, X } from "lucide-react";
+import { ChevronDown, Download, HelpCircle, Loader2, Search, X } from "lucide-react";
 import { AppShell, Panel } from "@/components/commerce/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +38,12 @@ import {
   prixComparables,
   regrouperArticles,
   statistiques,
+  syntheseFournisseurs,
   syntheseReferentiel,
+  TYPE_FOURNISSEUR_LABELS,
+  coefVente,
+  type Fournisseur,
+  type SyntheseFournisseur,
   type Article,
   type ArticleRef,
   type SyntheseArticle,
@@ -63,7 +68,7 @@ const NUM_COLS = [
 ] as const;
 
 const SELECT_POSTES =
-  "id,source_id,numero,section,designation,unite,famille,fournisseur,sous_traitant,fichier,feuille,article_id,article_variante," +
+  "id,source_id,numero,section,designation,unite,famille,fournisseur,sous_traitant,fichier,feuille,article_id,article_variante,fournisseur_id," +
   NUM_COLS.join(",");
 
 function toNum(v: unknown): number | null {
@@ -88,6 +93,13 @@ function useBasePrix() {
         .eq("actif", true)
         .order("priorite");
       if (e2) throw e2;
+      const { data: fourn, error: e3 } = await supabase
+        .from("fournisseurs_commerciaux" as never)
+        .select("id,nom,type_fournisseur,specialites")
+        .order("nom");
+      if (e3) throw e3;
+      const fournisseurs = (fourn ?? []) as unknown as Fournisseur[];
+      const nomF = new Map(fournisseurs.map((f) => [f.id, f.nom]));
       const postes: PrixPoste[] = [];
       const PAGE = 1000;
       for (let from = 0; ; from += PAGE) {
@@ -101,6 +113,13 @@ function useBasePrix() {
         for (const r of rows) {
           const p = { ...r } as Record<string, unknown>;
           for (const c of NUM_COLS) p[c] = toNum(r[c]);
+          const saisi = [r["fournisseur"], r["sous_traitant"]]
+            .map((x) => (typeof x === "string" ? x.trim() : ""))
+            .find((x) => x && x.toLowerCase() !== "x");
+          p["fournisseur_nom"] =
+            (typeof r["fournisseur_id"] === "string" ? nomF.get(r["fournisseur_id"]) : undefined) ??
+            saisi ??
+            null;
           postes.push(p as unknown as PrixPoste);
         }
         if (rows.length < PAGE) break;
@@ -108,13 +127,14 @@ function useBasePrix() {
       return {
         sources: (src ?? []) as PrixSource[],
         refs: (refs ?? []) as unknown as ArticleRef[],
+        fournisseurs,
         postes,
       };
     },
   });
 }
 
-type Vue = "referentiel" | "articles" | "lignes" | "ao";
+type Vue = "referentiel" | "fournisseurs" | "articles" | "lignes" | "ao";
 type Tri = "pertinence" | "pu_asc" | "pu_desc" | "ao";
 
 const PAS = 150;
@@ -124,6 +144,7 @@ function BasePrixPage() {
   const sources = useMemo(() => data?.sources ?? [], [data]);
   const postes = useMemo(() => data?.postes ?? [], [data]);
   const refs = useMemo(() => data?.refs ?? [], [data]);
+  const fournisseurs = useMemo(() => data?.fournisseurs ?? [], [data]);
   const refById = useMemo(() => new Map(refs.map((r) => [r.id, r])), [refs]);
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
 
@@ -135,6 +156,8 @@ function BasePrixPage() {
   const [sourceId, setSourceId] = useState<string>("");
   const [refId, setRefId] = useState<string>("");
   const [refOuvert, setRefOuvert] = useState<SyntheseArticle | null>(null);
+  const [fournisseurId, setFournisseurId] = useState<string>("");
+  const [fournOuvert, setFournOuvert] = useState<SyntheseFournisseur | null>(null);
   const [avecDetail, setAvecDetail] = useState(false);
   const [vue, setVue] = useState<Vue>("referentiel");
   const [tri, setTri] = useState<Tri>("pertinence");
@@ -151,6 +174,7 @@ function BasePrixPage() {
             [
               p.designation,
               p.section,
+              p.fournisseur_nom,
               p.fournisseur,
               p.sous_traitant,
               p.numero,
@@ -168,6 +192,11 @@ function BasePrixPage() {
       const s = sourceById.get(p.source_id);
       if (activite && s?.activite !== activite) return false;
       if (sourceId && p.source_id !== sourceId) return false;
+      if (
+        fournisseurId &&
+        (fournisseurId === "_aucun" ? p.fournisseur_id != null : p.fournisseur_id !== fournisseurId)
+      )
+        return false;
       if (refId && (refId === "_aucun" ? p.article_id != null : p.article_id !== refId))
         return false;
       if (famille && (famille === "_aucune" ? p.famille != null : p.famille !== famille))
@@ -177,7 +206,19 @@ function BasePrixPage() {
       if (mots.length && !correspond(index.get(p.id) ?? "", mots)) return false;
       return true;
     });
-  }, [postes, sourceById, activite, sourceId, refId, famille, unite, avecDetail, qDiff, index]);
+  }, [
+    postes,
+    sourceById,
+    activite,
+    sourceId,
+    refId,
+    fournisseurId,
+    famille,
+    unite,
+    avecDetail,
+    qDiff,
+    index,
+  ]);
 
   const referentiel = useMemo(() => {
     const r = syntheseReferentiel(filtres, refs);
@@ -186,6 +227,10 @@ function BasePrixPage() {
     else r.sort((a, b) => b.postes.length - a.postes.length);
     return r;
   }, [filtres, refs, tri]);
+  const parFournisseur = useMemo(
+    () => syntheseFournisseurs(filtres, fournisseurs, refById),
+    [filtres, fournisseurs, refById],
+  );
   const nbNonRattachees = useMemo(() => filtres.filter((p) => !p.article_id).length, [filtres]);
 
   const unitesDispo = useMemo(() => {
@@ -266,7 +311,7 @@ function BasePrixPage() {
   }, [filtres, sourceById]);
 
   const filtresActifs = Boolean(
-    q || activite || famille || unite || sourceId || refId || avecDetail,
+    q || activite || famille || unite || sourceId || refId || fournisseurId || avecDetail,
   );
 
   function reinitialiser() {
@@ -276,6 +321,7 @@ function BasePrixPage() {
     setUnite("");
     setSourceId("");
     setRefId("");
+    setFournisseurId("");
     setAvecDetail(false);
     setLimite(PAS);
   }
@@ -322,6 +368,8 @@ function BasePrixPage() {
         </p>
       ) : (
         <div className="space-y-4">
+          <AideLecture postes={postes} nbSources={sources.length} nbRefs={refs.length} />
+
           {/* Recherche et filtres */}
           <div className="space-y-3">
             <div className="relative">
@@ -374,6 +422,19 @@ function BasePrixPage() {
                   { value: "_aucun", label: "Non rattachées" },
                 ]}
                 className="max-w-[240px]"
+              />
+              <Filtre
+                value={fournisseurId}
+                onChange={(v) => {
+                  setFournisseurId(v);
+                  setLimite(PAS);
+                }}
+                placeholder="Tous les fournisseurs"
+                options={[
+                  ...fournisseurs.map((f) => ({ value: f.id, label: f.nom })),
+                  { value: "_aucun", label: "Sans fournisseur connu" },
+                ]}
+                className="max-w-[200px]"
               />
               <Filtre
                 value={famille}
@@ -498,6 +559,9 @@ function BasePrixPage() {
                   Par libellé ({articles.length.toLocaleString("fr-FR")})
                 </TabsTrigger>
                 <TabsTrigger value="lignes">Toutes les lignes</TabsTrigger>
+                <TabsTrigger value="fournisseurs">
+                  Fournisseurs ({parFournisseur.length})
+                </TabsTrigger>
                 <TabsTrigger value="ao">Par AO ({parAo.length})</TabsTrigger>
               </TabsList>
             </Tabs>
@@ -537,6 +601,8 @@ function BasePrixPage() {
               total={articles.length}
               onOuvrir={setArticleOuvert}
             />
+          ) : vue === "fournisseurs" ? (
+            <VueFournisseurs lignes={parFournisseur} onOuvrir={setFournOuvert} />
           ) : vue === "lignes" ? (
             <VueLignes
               lignes={lignesTriees.slice(0, limite)}
@@ -571,6 +637,18 @@ function BasePrixPage() {
           ) : null}
         </div>
       )}
+
+      <FicheFournisseur
+        synthese={fournOuvert}
+        onClose={() => setFournOuvert(null)}
+        sourceById={sourceById}
+        onVoirLignes={(id) => {
+          setFournOuvert(null);
+          setFournisseurId(id);
+          setVue("lignes");
+          setLimite(PAS);
+        }}
+      />
 
       <FicheReferentiel
         synthese={refOuvert}
@@ -791,7 +869,7 @@ function VueLignes({
                     {m != null ? `${m.toFixed(1)} %` : ""}
                   </TableCell>
                   <TableCell className="hidden max-w-[8rem] truncate text-xs xl:table-cell">
-                    {p.fournisseur ?? p.sous_traitant ?? ""}
+                    {p.fournisseur_nom ?? ""}
                   </TableCell>
                 </TableRow>
               );
@@ -967,6 +1045,7 @@ function TablePrix({
             <TableHead>AO</TableHead>
             <TableHead className="text-right">PU HT</TableHead>
             <TableHead className="text-right">Achat</TableHead>
+            <TableHead className="text-right">Coef.</TableHead>
             <TableHead className="text-right">MO</TableHead>
             <TableHead className="text-right">Marge</TableHead>
             <TableHead>Fournisseur</TableHead>
@@ -1008,6 +1087,9 @@ function TablePrix({
                   {formatEuro(p.fourniture_ht)}
                 </TableCell>
                 <TableCell className="text-right text-xs tabular-nums">
+                  {fmtCoef(coefVente(p))}
+                </TableCell>
+                <TableCell className="text-right text-xs tabular-nums">
                   {p.mo_ht != null ? formatEuro(p.mo_ht) : ""}
                   {p.heures_mo != null ? (
                     <span className="block text-[10px] text-muted-foreground">
@@ -1019,7 +1101,7 @@ function TablePrix({
                   {m != null ? `${m.toFixed(1)} %` : ""}
                 </TableCell>
                 <TableCell className="max-w-[120px] truncate text-xs">
-                  {p.fournisseur ?? p.sous_traitant ?? ""}
+                  {p.fournisseur_nom ?? ""}
                 </TableCell>
               </TableRow>
             );
@@ -1239,5 +1321,350 @@ function FicheReferentiel({
         ) : null}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function fmtCoef(c: number | null | undefined): string {
+  return c == null
+    ? ""
+    : `× ${c.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function VueFournisseurs({
+  lignes,
+  onOuvrir,
+}: {
+  lignes: SyntheseFournisseur[];
+  onOuvrir: (f: SyntheseFournisseur) => void;
+}) {
+  return (
+    <Panel
+      title={`${lignes.length} fournisseur(s)`}
+      description="Fournisseurs prévus par les chiffreurs dans les offres, noms harmonisés. Le coefficient compare notre prix de vente au prix d'achat de la fourniture."
+      bodyClassName="p-0"
+    >
+      {lignes.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">
+          Aucun fournisseur sur cette sélection. Le fournisseur n'est renseigné que sur une petite
+          partie des prix.
+        </p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Fournisseur</TableHead>
+              <TableHead className="w-32">Type</TableHead>
+              <TableHead className="hidden lg:table-cell">Ce qu'on lui achète</TableHead>
+              <TableHead className="w-16 text-right">Prix</TableHead>
+              <TableHead className="w-14 text-right">AO</TableHead>
+              <TableHead
+                className="w-28 text-right"
+                title="Prix de vente ÷ prix d'achat fourniture, valeur médiane"
+              >
+                Coef. médian
+              </TableHead>
+              <TableHead className="w-24 text-right">Marge</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {lignes.map((l) => (
+              <TableRow
+                key={l.fournisseur.id}
+                className="cursor-pointer hover:bg-muted/40"
+                onClick={() => onOuvrir(l)}
+              >
+                <TableCell className="text-sm font-medium">{l.fournisseur.nom}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {l.fournisseur.type_fournisseur
+                    ? (TYPE_FOURNISSEUR_LABELS[l.fournisseur.type_fournisseur] ?? "")
+                    : "À classer"}
+                </TableCell>
+                <TableCell className="hidden max-w-[360px] lg:table-cell">
+                  <p className="truncate text-xs text-muted-foreground">
+                    {l.articles
+                      .slice(0, 4)
+                      .map((a) => a.libelle)
+                      .join(" · ")}
+                  </p>
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{l.postes.length}</TableCell>
+                <TableCell className="text-right tabular-nums">{l.nbSources}</TableCell>
+                <TableCell className="text-right font-semibold tabular-nums">
+                  {fmtCoef(l.coef?.mediane)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {l.margeMoy != null ? `${l.margeMoy.toFixed(1)} %` : ""}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Panel>
+  );
+}
+
+function FicheFournisseur({
+  synthese,
+  onClose,
+  sourceById,
+  onVoirLignes,
+}: {
+  synthese: SyntheseFournisseur | null;
+  onClose: () => void;
+  sourceById: Map<string, PrixSource>;
+  onVoirLignes: (id: string) => void;
+}) {
+  const [cle, setCle] = useState<string | null>(null);
+  const affichees = useMemo(() => {
+    if (!synthese) return [];
+    if (!cle) return synthese.postes;
+    return synthese.articles.find((a) => a.cle === cle)?.postes ?? [];
+  }, [synthese, cle]);
+  const aos = useMemo(
+    () =>
+      synthese
+        ? [...new Set(synthese.postes.map((p) => p.source_id))]
+            .map((id) => sourceById.get(id)?.client ?? sourceById.get(id)?.nom ?? "")
+            .filter(Boolean)
+        : [],
+    [synthese, sourceById],
+  );
+
+  return (
+    <Sheet
+      open={synthese != null}
+      onOpenChange={(o) => {
+        if (!o) {
+          setCle(null);
+          onClose();
+        }
+      }}
+    >
+      <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
+        {synthese ? (
+          <>
+            <SheetHeader>
+              <SheetTitle className="pr-6 text-base">{synthese.fournisseur.nom}</SheetTitle>
+              <SheetDescription>
+                {synthese.fournisseur.type_fournisseur
+                  ? `${TYPE_FOURNISSEUR_LABELS[synthese.fournisseur.type_fournisseur] ?? ""} · `
+                  : ""}
+                {synthese.postes.length} prix dans {synthese.nbSources} AO ({aos.join(", ")})
+              </SheetDescription>
+            </SheetHeader>
+
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <Kpi
+                label="Prix avec achat connu"
+                valeur={`${synthese.nbAvecAchat} / ${synthese.postes.length}`}
+              />
+              <Kpi
+                label="Coefficient médian"
+                valeur={fmtCoef(synthese.coef?.mediane) || "—"}
+                detail="prix de vente ÷ prix d'achat"
+              />
+              <Kpi
+                label="Marge nette moyenne"
+                valeur={synthese.margeMoy != null ? `${synthese.margeMoy.toFixed(1)} %` : "—"}
+              />
+            </div>
+
+            <h3 className="mb-2 mt-6 text-sm font-semibold">Par article</h3>
+            <div className="overflow-x-auto rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Article</TableHead>
+                    <TableHead className="text-right">Prix</TableHead>
+                    <TableHead className="text-right">Achat médian</TableHead>
+                    <TableHead className="text-right">Vente médiane</TableHead>
+                    <TableHead className="text-right">Coef.</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {synthese.articles.map((a) => (
+                    <TableRow
+                      key={a.cle}
+                      className={cn(
+                        "cursor-pointer hover:bg-muted/40",
+                        cle === a.cle && "bg-primary/5",
+                      )}
+                      onClick={() => setCle(cle === a.cle ? null : a.cle)}
+                    >
+                      <TableCell className="max-w-[280px]">
+                        <p className="line-clamp-2 text-sm">{a.libelle}</p>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{a.postes.length}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {a.achat ? formatEuro(a.achat.mediane) : ""}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        {a.vente ? formatEuro(a.vente.mediane) : ""}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {fmtCoef(a.coef?.mediane)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Clique sur un article pour filtrer les prix ci-dessous.
+            </p>
+
+            <div className="mb-2 mt-6 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Prix ({affichees.length})</h3>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onVoirLignes(synthese.fournisseur.id)}
+              >
+                Voir dans le tableau
+              </Button>
+            </div>
+            <TablePrix postes={affichees} sourceById={sourceById} avecDesignation />
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+const GLOSSAIRE: Array<[string, string]> = [
+  [
+    "Article type",
+    "Famille de prix comparables (ex. « Mât / candélabre », « Câble BT souterrain »). Chaque prix y est rangé automatiquement d'après son libellé, quel que soit l'AO ou la façon dont le chiffreur l'a écrit.",
+  ],
+  [
+    "Variante",
+    "La caractéristique qui fait varier le prix dans un article : section du câble (4x16 mm²), hauteur du mât (8 m), puissance du luminaire (60 W).",
+  ],
+  [
+    "Prix médian",
+    "Le prix du milieu : la moitié des prix sont en dessous, la moitié au-dessus. Plus fiable que la moyenne, car un prix aberrant ne le déforme pas.",
+  ],
+  [
+    "Moitié des prix entre",
+    "La fourchette où se trouvent les prix « normaux » (on écarte le quart le plus bas et le quart le plus haut). Un prix hors de cette fourchette mérite une vérification.",
+  ],
+  [
+    "Prix d'achat",
+    "Coût de la fourniture prévu par le chiffreur dans sa décomposition (catalogue ou devis fournisseur), hors main-d'œuvre.",
+  ],
+  [
+    "Coefficient",
+    "Prix de vente ÷ prix d'achat de la fourniture. × 1,50 = on vend 50 % au-dessus de l'achat ; le prix de vente inclut aussi la pose.",
+  ],
+  [
+    "Marge nette",
+    "Ce qui reste après fourniture, main-d'œuvre, matériel, frais généraux et aléas, en % du prix de vente. Connue seulement quand le chiffreur a fait une décomposition complète.",
+  ],
+  [
+    "Fournisseur",
+    "Celui que le chiffreur avait prévu dans l'offre. Les noms sont harmonisés (« VALMONT », « Valmont » → Valmont). Ce ne sont pas encore les achats réels de l'ERP.",
+  ],
+];
+
+function AideLecture({
+  postes,
+  nbSources,
+  nbRefs,
+}: {
+  postes: PrixPoste[];
+  nbSources: number;
+  nbRefs: number;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const pct = (n: number) => (postes.length ? Math.round((n / postes.length) * 100) : 0);
+  const nbRattaches = postes.filter((p) => p.article_id).length;
+  const nbAchat = postes.filter((p) => p.fourniture_ht != null).length;
+  const nbMarge = postes.filter((p) => p.marge_nette_ht != null).length;
+  const nbFourn = postes.filter((p) => p.fournisseur_id).length;
+  const couverture: Array<[string, number]> = [
+    ["rangés dans un article type", nbRattaches],
+    ["avec prix d'achat", nbAchat],
+    ["avec marge", nbMarge],
+    ["avec fournisseur", nbFourn],
+  ];
+  return (
+    <div className="rounded-xl border border-border/70 bg-muted/20">
+      <button
+        type="button"
+        onClick={() => setOuvert((o) => !o)}
+        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-sm"
+      >
+        <HelpCircle className="h-4 w-4 shrink-0 text-primary" />
+        <span className="font-medium">Comment lire cette page</span>
+        <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+          Les prix de vente de nos offres déposées, rangés par article pour comparer et chiffrer
+          plus vite.
+        </span>
+        <ChevronDown
+          className={cn("ml-auto h-4 w-4 shrink-0 transition-transform", ouvert && "rotate-180")}
+        />
+      </button>
+      {ouvert ? (
+        <div className="grid gap-5 border-t border-border/60 px-3.5 py-4 lg:grid-cols-[1fr_1.4fr]">
+          <div className="space-y-3 text-sm">
+            <div>
+              <p className="font-semibold">D'où viennent les prix</p>
+              <p className="mt-1 text-muted-foreground">
+                {postes.length.toLocaleString("fr-FR")} prix unitaires repris des bordereaux (BPU,
+                DPGF, DQE) de {nbSources} AO déposés, classés en {nbRefs} articles types. Ce sont
+                nos prix de vente HT, tels que remis à l'acheteur.
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold">Pour s'en servir</p>
+              <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted-foreground">
+                <li>
+                  Chiffrer un prix : cherche l'article (« massif », « 4x16 »…), ouvre sa fiche et
+                  regarde le prix médian de la bonne variante.
+                </li>
+                <li>
+                  Contrôler une offre : un prix hors de la fourchette « moitié des prix » est à
+                  justifier.
+                </li>
+                <li>
+                  Négocier : l'onglet Fournisseurs montre, par fournisseur, le prix d'achat et le
+                  coefficient appliqué.
+                </li>
+                <li>Exporter la sélection en CSV pour Excel avec le bouton en haut à droite.</li>
+              </ol>
+            </div>
+            <div>
+              <p className="font-semibold">Ce que la base contient vraiment</p>
+              <div className="mt-2 space-y-1.5">
+                {couverture.map(([label, n]) => (
+                  <div key={label} className="flex items-center gap-2 text-xs">
+                    <div className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full bg-primary/70" style={{ width: `${pct(n)}%` }} />
+                    </div>
+                    <span className="w-10 shrink-0 text-right font-medium tabular-nums">
+                      {pct(n)} %
+                    </span>
+                    <span className="text-muted-foreground">{label}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Le prix d'achat, la marge et le fournisseur ne sont connus que lorsque le chiffreur
+                a détaillé son prix : ces indicateurs portent sur peu de lignes.
+              </p>
+            </div>
+          </div>
+          <dl className="grid gap-x-5 gap-y-2.5 text-sm sm:grid-cols-2">
+            {GLOSSAIRE.map(([terme, def]) => (
+              <div key={terme}>
+                <dt className="font-semibold">{terme}</dt>
+                <dd className="text-xs leading-relaxed text-muted-foreground">{def}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
+    </div>
   );
 }

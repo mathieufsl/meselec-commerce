@@ -36,6 +36,8 @@ function poste(p: Partial<PrixPoste>): PrixPoste {
     feuille: null,
     article_id: null,
     article_variante: null,
+    fournisseur_id: null,
+    fournisseur_nom: null,
     ...p,
   };
 }
@@ -139,5 +141,39 @@ describe("référentiel", () => {
     expect(s[0]?.stats?.n).toBe(3);
     expect(s[0]?.variantes.map((v) => v.variante)).toEqual(["4x6 mm²", "4x16 mm²"]);
     expect(s[0]?.variantes[1]?.stats?.mediane).toBe(15);
+  });
+});
+
+describe("fournisseurs", () => {
+  it("coefficient de vente et synthèse par fournisseur", async () => {
+    const { coefVente, syntheseFournisseurs } = await import("@/lib/basePrix");
+    expect(coefVente(poste({ pu_ht: 140, fourniture_ht: 100 }))).toBeCloseTo(1.4);
+    expect(coefVente(poste({ pu_ht: 140 }))).toBeNull();
+    const f = { id: "f1", nom: "Valmont", type_fournisseur: "fabricant", specialites: [] };
+    const s = syntheseFournisseurs(
+      [
+        poste({
+          id: "1",
+          fournisseur_id: "f1",
+          designation: "Mât 6 m",
+          pu_ht: 600,
+          fourniture_ht: 400,
+        }),
+        poste({
+          id: "2",
+          fournisseur_id: "f1",
+          designation: "mât 6 m",
+          pu_ht: 700,
+          fourniture_ht: 500,
+        }),
+        poste({ id: "3", designation: "autre", pu_ht: 1 }),
+      ],
+      [f],
+      new Map(),
+    );
+    expect(s).toHaveLength(1);
+    expect(s[0]?.articles).toHaveLength(1);
+    expect(s[0]?.articles[0]?.achat?.mediane).toBe(450);
+    expect(s[0]?.coef?.n).toBe(2);
   });
 });
