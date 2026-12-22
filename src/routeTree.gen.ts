@@ -19,6 +19,7 @@ import { Route as StrategieRouteImport } from './routes/strategie'
 import { Route as CommerceIndexRouteImport } from './routes/commerce/index'
 import { Route as CommerceAdminRouteImport } from './routes/commerce/admin'
 import { Route as CommerceFournisseursRouteImport } from './routes/commerce/fournisseurs'
+import { Route as CommercePrixRouteImport } from './routes/commerce/prix'
 import { Route as CommerceProspectionRouteImport } from './routes/commerce/prospection'
 import { Route as CommerceVeilleRouteImport } from './routes/commerce/veille'
 import { Route as FinanceIndexRouteImport } from './routes/finance/index'
@@ -100,6 +101,11 @@ const CommerceAdminRoute = CommerceAdminRouteImport.update({
 const CommerceFournisseursRoute = CommerceFournisseursRouteImport.update({
   id: '/fournisseurs',
   path: '/fournisseurs',
+  getParentRoute: () => CommerceRouteRoute,
+} as any)
+const CommercePrixRoute = CommercePrixRouteImport.update({
+  id: '/prix',
+  path: '/prix',
   getParentRoute: () => CommerceRouteRoute,
 } as any)
 const CommerceProspectionRoute = CommerceProspectionRouteImport.update({
@@ -286,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/finance/postes': typeof FinancePostesRouteRouteWithChildren
   '/commerce/admin': typeof CommerceAdminRoute
   '/commerce/fournisseurs': typeof CommerceFournisseursRoute
+  '/commerce/prix': typeof CommercePrixRoute
   '/commerce/prospection': typeof CommerceProspectionRouteWithChildren
   '/commerce/veille': typeof CommerceVeilleRoute
   '/finance/briefing': typeof FinanceBriefingRoute
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/finance/postes': typeof FinancePostesRouteRouteWithChildren
   '/commerce/admin': typeof CommerceAdminRoute
   '/commerce/fournisseurs': typeof CommerceFournisseursRoute
+  '/commerce/prix': typeof CommercePrixRoute
   '/commerce/veille': typeof CommerceVeilleRoute
   '/finance/briefing': typeof FinanceBriefingRoute
   '/finance/chantiers': typeof FinanceChantiersRoute
@@ -372,6 +380,7 @@ export interface FileRoutesById {
   '/finance/postes': typeof FinancePostesRouteRouteWithChildren
   '/commerce/admin': typeof CommerceAdminRoute
   '/commerce/fournisseurs': typeof CommerceFournisseursRoute
+  '/commerce/prix': typeof CommercePrixRoute
   '/commerce/prospection': typeof CommerceProspectionRouteWithChildren
   '/commerce/veille': typeof CommerceVeilleRoute
   '/finance/briefing': typeof FinanceBriefingRoute
@@ -418,6 +427,7 @@ export interface FileRouteTypes {
     | '/finance/postes'
     | '/commerce/admin'
     | '/commerce/fournisseurs'
+    | '/commerce/prix'
     | '/commerce/prospection'
     | '/commerce/veille'
     | '/finance/briefing'
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/finance/postes'
     | '/commerce/admin'
     | '/commerce/fournisseurs'
+    | '/commerce/prix'
     | '/commerce/veille'
     | '/finance/briefing'
     | '/finance/chantiers'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/finance/postes'
     | '/commerce/admin'
     | '/commerce/fournisseurs'
+    | '/commerce/prix'
     | '/commerce/prospection'
     | '/commerce/veille'
     | '/finance/briefing'
@@ -618,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/fournisseurs'
       fullPath: '/commerce/fournisseurs'
       preLoaderRoute: typeof CommerceFournisseursRouteImport
+      parentRoute: typeof CommerceRouteRoute
+    }
+    '/commerce/prix': {
+      id: '/commerce/prix'
+      path: '/prix'
+      fullPath: '/commerce/prix'
+      preLoaderRoute: typeof CommercePrixRouteImport
       parentRoute: typeof CommerceRouteRoute
     }
     '/commerce/prospection': {
@@ -863,6 +882,7 @@ const CommerceProspectionRouteWithChildren =
 interface CommerceRouteRouteChildren {
   CommerceAdminRoute: typeof CommerceAdminRoute
   CommerceFournisseursRoute: typeof CommerceFournisseursRoute
+  CommercePrixRoute: typeof CommercePrixRoute
   CommerceProspectionRoute: typeof CommerceProspectionRouteWithChildren
   CommerceVeilleRoute: typeof CommerceVeilleRoute
   CommerceIndexRoute: typeof CommerceIndexRoute
@@ -877,6 +897,7 @@ interface CommerceRouteRouteChildren {
 const CommerceRouteRouteChildren: CommerceRouteRouteChildren = {
   CommerceAdminRoute: CommerceAdminRoute,
   CommerceFournisseursRoute: CommerceFournisseursRoute,
+  CommercePrixRoute: CommercePrixRoute,
   CommerceProspectionRoute: CommerceProspectionRouteWithChildren,
   CommerceVeilleRoute: CommerceVeilleRoute,
   CommerceIndexRoute: CommerceIndexRoute,

@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Briefcase,
+  Coins,
   LayoutDashboard,
   MapPin,
   Settings,
@@ -33,6 +34,7 @@ export const COMMERCE_NAV: CommerceNavItem[] = [
     icon: Briefcase,
     module: "appels_offres",
   },
+  { to: "/commerce/prix", label: "Base de prix", icon: Coins, module: "appels_offres" },
   { to: "/commerce/ce", label: "Croissance externe", icon: TrendingUp, module: "ce" },
   { to: "/commerce/catalogues", label: "Catalogues BPU", icon: BookOpen, module: "catalogues" },
   { to: "/commerce/fournisseurs", label: "Fournisseurs", icon: Users, module: "fournisseurs" },

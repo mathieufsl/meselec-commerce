@@ -39,6 +39,7 @@ export const COMMERCE_MODULE_BY_PATH: Record<string, CommerceModule> = {
   "/commerce": "dashboard",
   "/commerce/appels-offres": "appels_offres",
   "/commerce/veille": "appels_offres",
+  "/commerce/prix": "appels_offres",
   "/commerce/ce": "ce",
   "/commerce/catalogues": "catalogues",
   "/commerce/fournisseurs": "fournisseurs",
