@@ -1,5 +1,6 @@
 // Lance le robot DCE (workflow GitHub Actions « veille-dce.yml ») tout de suite, au lieu
-// d'attendre le passage planifié de 7h17. Appelée par les fonctions serveur de l'app quand
+// d'attendre le passage planifié de 7h17, et donne l'état de ses dernières exécutions
+// (body { action: "etat" }) pour le suivi dans la page Veille. Appelée par les fonctions serveur de l'app quand
 // elles n'ont pas elles-mêmes le jeton : celui-ci est un secret Supabase des Edge Functions.
 // Secret : GITHUB_DISPATCH_TOKEN (jeton GitHub, droit « Actions : lecture et écriture »
 // sur mathieufsl/rms-commerce).
@@ -39,16 +40,48 @@ Deno.serve(async (req) => {
 
   let collecte = false;
   let parametres: unknown = undefined;
+  let action = "lancer";
   try {
     const body = await req.json();
     collecte = body?.collecte === true;
     parametres = body?.parametres;
+    if (body?.action === "etat") action = "etat";
   } catch {
     /* corps vide : simple relance */
   }
 
   const jeton = Deno.env.get("GITHUB_DISPATCH_TOKEN");
   if (!jeton) return json({ lance: false, code: "non_configure" });
+
+  // Suivi : dernières exécutions du robot (en file, en cours, terminées).
+  if (action === "etat") {
+    const r = await fetch(
+      `https://api.github.com/repos/${GITHUB_DEPOT}/actions/workflows/${GITHUB_WORKFLOW}/runs?per_page=6`,
+      {
+        headers: {
+          Authorization: `Bearer ${jeton}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "rms-commerce-veille",
+        },
+      },
+    );
+    if (!r.ok) {
+      console.error(`[veille-lancer-robot] GitHub ${r.status} : ${await r.text()}`);
+      return json({ executions: null, error: `GitHub ${r.status}` });
+    }
+    const runs = ((await r.json()) as { workflow_runs?: Record<string, unknown>[] }).workflow_runs ?? [];
+    return json({
+      executions: runs.map((x) => ({
+        id: x.id,
+        status: x.status,
+        conclusion: x.conclusion,
+        created_at: x.created_at,
+        html_url: x.html_url,
+        event: x.event,
+      })),
+    });
+  }
 
   const res = await fetch(
     `https://api.github.com/repos/${GITHUB_DEPOT}/actions/workflows/${GITHUB_WORKFLOW}/dispatches`,

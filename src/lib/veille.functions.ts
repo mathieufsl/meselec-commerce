@@ -173,9 +173,9 @@ export const demanderAnalyseDce = createServerFn({ method: "POST" })
 /** Dernières exécutions du robot DCE sur GitHub (file d'attente, échec au démarrage). */
 export const etatRobotDceFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
     const { executionsRobotDce } = await import("@/lib/veilleDce.server");
-    return { executions: await executionsRobotDce() };
+    return { executions: await executionsRobotDce(context.supabase) };
   });
 
 /** Résumé IA de l'avis BOAMP d'une annonce (mis en cache dans `avis_resume`). */
