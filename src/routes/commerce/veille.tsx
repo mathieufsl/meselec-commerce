@@ -66,7 +66,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { AO_SECTEUR_LABELS, type AoSecteurCode } from "@/lib/commerceTypes";
+import { AO_SECTEURS, AO_SECTEUR_LABELS, type AoSecteurCode } from "@/lib/commerceTypes";
 import {
   analyseEnAttenteApresEchec,
   analyseEnAttenteDuRobot,
@@ -1265,6 +1265,7 @@ function VeillePage() {
   const [voirHorsSujet, setVoirHorsSujet] = useEtatMemorise("horsSujet", false);
   const [filtreEntite, setFiltreEntite] = useEtatMemorise<string>("entite", "toutes");
   const [filtreSource, setFiltreSource] = useEtatMemorise<string>("source", "toutes");
+  const [filtreSecteur, setFiltreSecteur] = useEtatMemorise<string>("secteur", "toutes");
   const [suiviCollecteJusqua, setSuiviCollecteJusqua] = useState(0);
   const [filtreDecision, setFiltreDecision] = useEtatMemorise<string>("decision", "toutes");
   const [selectionId, setSelectionId, selectionChargee] = useEtatMemorise<string | null>(
@@ -1332,6 +1333,13 @@ function VeillePage() {
       .filter((a) => filtreEntite === "toutes" || a.entite === filtreEntite)
       .filter((a) => filtreSource === "toutes" || a.source === filtreSource)
       .filter((a) =>
+        filtreSecteur === "toutes"
+          ? true
+          : filtreSecteur === "aucun"
+            ? (a.secteurs ?? []).length === 0
+            : ((a.secteurs ?? []) as string[]).includes(filtreSecteur),
+      )
+      .filter((a) =>
         filtreDecision === "toutes"
           ? true
           : filtreDecision === "a_qualifier"
@@ -1359,6 +1367,7 @@ function VeillePage() {
     voirHorsSujet,
     filtreEntite,
     filtreSource,
+    filtreSecteur,
     filtreDecision,
     periode,
     periodeDu,
@@ -1459,6 +1468,7 @@ function VeillePage() {
     filtreDecision,
     filtreEntite,
     filtreSource,
+    filtreSecteur,
     search,
     periode,
     periodeDu,
@@ -1717,7 +1727,7 @@ function VeillePage() {
           toast.success(
             res.lance
               ? "Analyse du DCE lancée : résultat dans quelques minutes"
-              : "Analyse demandée : elle sera faite au prochain passage du robot",
+              : "Robot non lancé (jeton GitHub manquant ou expiré) : l'analyse partira au passage de 8 h",
           ),
         onError: (e: unknown) =>
           toast.error(e instanceof Error ? e.message : "Impossible de lancer l'analyse"),
@@ -1993,6 +2003,25 @@ function VeillePage() {
               ))}
             </SelectContent>
           </Select>
+          <Select value={filtreSecteur} onValueChange={setFiltreSecteur}>
+            <SelectTrigger
+              className={cn(
+                "h-8 w-36 text-xs",
+                filtreSecteur !== "toutes" && "border-primary text-primary",
+              )}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="toutes">Tous secteurs</SelectItem>
+              {AO_SECTEURS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {AO_SECTEUR_LABELS[s]}
+                </SelectItem>
+              ))}
+              <SelectItem value="aucun">Sans secteur</SelectItem>
+            </SelectContent>
+          </Select>
           <Popover open={periodeOuverte} onOpenChange={setPeriodeOuverte}>
             <PopoverTrigger asChild>
               <Button
@@ -2079,6 +2108,7 @@ function VeillePage() {
           {filtreDecision !== "toutes" ||
           filtreEntite !== "toutes" ||
           filtreSource !== "toutes" ||
+          filtreSecteur !== "toutes" ||
           periode !== "toutes" ||
           voirHorsSujet ||
           search.trim() ||
@@ -2089,6 +2119,7 @@ function VeillePage() {
                 setFiltreDecision("toutes");
                 setFiltreEntite("toutes");
                 setFiltreSource("toutes");
+                setFiltreSecteur("toutes");
                 setPeriode("toutes");
                 setPeriodeDu("");
                 setPeriodeAu("");

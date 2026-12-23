@@ -38,6 +38,7 @@ const NAV = COMMERCE_NAV;
 const MOBILE_LABELS: Record<string, string> = {
   "/commerce": "Accueil",
   "/commerce/appels-offres": "AO",
+  "/commerce/prix": "Prix",
   "/commerce/ce": "CE",
   "/commerce/catalogues": "BPU",
   "/commerce/fournisseurs": "Fourn.",
