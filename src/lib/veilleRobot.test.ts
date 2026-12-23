@@ -110,3 +110,20 @@ describe("avancementRobot", () => {
     ).toMatchObject({ index: 0, bloque: true });
   });
 });
+
+describe("erreurs du robot", () => {
+  it("place une erreur Claude sur l'étape de lecture et l'explique", async () => {
+    const { avancementRobot, expliquerErreurRobot } = await import("@/lib/veilleRobot");
+    const e =
+      'Erreur : 401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}';
+    expect(avancementRobot({ statut: "a_faire", etape: e, runUrl: "u" })).toMatchObject({
+      index: 3,
+      bloque: true,
+    });
+    expect(expliquerErreurRobot(e)).toMatch(/ANTHROPIC_API_KEY/);
+    expect(
+      avancementRobot({ statut: "a_faire", etape: "Erreur : timeout PLACE", runUrl: "u" }).index,
+    ).toBe(2);
+    expect(expliquerErreurRobot("Robot démarré")).toBeNull();
+  });
+});

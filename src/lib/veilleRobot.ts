@@ -153,7 +153,13 @@ export function avancementRobot(a: {
     index = n - 1;
   } else if (/lecture (par claude|de l'avis)/i.test(e)) {
     index = 3;
-  } else if (/^erreur/i.test(e) || /nouvel essai/i.test(e)) {
+  } else if (/^erreur/i.test(e)) {
+    // L'erreur est placée là où elle s'est produite : chez Claude (clé, quota) ou avant.
+    index = /x-api-key|anthropic|authentication_error|overloaded|rate_limit|claude/i.test(e)
+      ? 3
+      : 2;
+    bloque = true;
+  } else if (/nouvel essai/i.test(e)) {
     index = 2;
     bloque = true;
   } else if (
@@ -188,4 +194,21 @@ export function avancementRobot(a: {
             : "a_venir",
     })),
   };
+}
+
+/**
+ * Traduit une erreur brute du robot (souvent du JSON d'API) en message compréhensible.
+ * Renvoie null si l'erreur n'est pas reconnue.
+ */
+export function expliquerErreurRobot(texte: string | null | undefined): string | null {
+  const t = texte ?? "";
+  if (!/^erreur/i.test(t.trim())) return null;
+  if (/invalid x-api-key|authentication_error/i.test(t))
+    return "Clé Claude du robot refusée : le secret ANTHROPIC_API_KEY de GitHub Actions est invalide ou expiré.";
+  if (/credit balance|billing/i.test(t))
+    return "Crédit Claude épuisé : recharger le compte sur console.anthropic.com.";
+  if (/overloaded|529/i.test(t)) return "Claude est surchargé : relancer dans quelques minutes.";
+  if (/rate_limit|429/i.test(t))
+    return "Trop de demandes à Claude : relancer dans quelques minutes.";
+  return null;
 }

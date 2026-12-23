@@ -23,7 +23,7 @@ import {
   analyseEnAttenteDuRobot,
   type VeilleAnnonceRow,
 } from "@/lib/veille";
-import { avancementRobot, diagnostiquerAttente } from "@/lib/veilleRobot";
+import { avancementRobot, diagnostiquerAttente, expliquerErreurRobot } from "@/lib/veilleRobot";
 import {
   EXIGENCE_LABELS,
   VEILLE_ANALYSE_STATUT_LABELS,
@@ -208,8 +208,10 @@ function SuiviRobot({ annonce, canEdit }: { annonce: VeilleAnnonceRow; canEdit: 
           relancer: true,
         }
       : null);
+  const erreurLisible = expliquerErreurRobot(annonce.analyse_etape);
   const etape =
     diag?.texte ??
+    erreurLisible ??
     (annonce.analyse_etape ?? VEILLE_ANALYSE_STATUT_LABELS.a_faire) +
       (annonce.analyse_erreur ? ` (dernière erreur : ${annonce.analyse_erreur})` : "");
   const lien = annonce.analyse_run_url ?? diag?.url ?? null;
