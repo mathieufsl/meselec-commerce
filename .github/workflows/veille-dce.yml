@@ -60,8 +60,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full poppler-utils unzip
 
       # --force : le package-lock contient des binaires macOS (poste de dev).
+      # Lovable met à jour package.json et bun.lock sans toucher à package-lock.json :
+      # si npm ci refuse un lockfile décalé, on installe quand même plutôt que d'échouer.
       - name: Dépendances
-        run: npm ci --force --no-audit --no-fund
+        run: npm ci --force --no-audit --no-fund || npm install --force --no-audit --no-fund
 
       - name: Navigateur
         run: npx playwright install --with-deps chromium
