@@ -71,3 +71,42 @@ describe("diagnostiquerAttente", () => {
     expect(diagnostiquerAttente(iso(0), null, T0 + 12 * 60_000)?.relancer).toBe(true);
   });
 });
+
+describe("avancementRobot", () => {
+  it("situe chaque étape écrite par le robot", async () => {
+    const { avancementRobot } = await import("@/lib/veilleRobot");
+    const av = (etape: string | null, statut = "a_faire", runUrl: string | null = null) =>
+      avancementRobot({ statut, etape, runUrl });
+    expect(av("En attente du passage automatique (7h17)")).toMatchObject({
+      index: 0,
+      bloque: true,
+    });
+    expect(av("Robot démarré", "a_faire", "https://x")).toMatchObject({ index: 1, bloque: false });
+    expect(av("Téléchargement du DCE sur achatpublic").index).toBe(2);
+    expect(av("achatpublic : connexion").index).toBe(2);
+    expect(av("Lecture par Claude : RC.pdf, CCTP.pdf").index).toBe(3);
+    expect(av("DCE non récupéré : lecture de l'avis par Claude").index).toBe(3);
+    expect(av("DCE non récupéré : nouvel essai au prochain passage (7h17)")).toMatchObject({
+      index: 2,
+      bloque: true,
+    });
+    expect(av(null, "termine")).toMatchObject({ index: 4, pourcent: 100 });
+    expect(av(null, "termine").etapes.every((x) => x.etat === "fait")).toBe(true);
+  });
+
+  it("utilise l'état GitHub avant le démarrage", async () => {
+    const { avancementRobot } = await import("@/lib/veilleRobot");
+    const attente = { texte: "En file", url: null, relancer: false, alerte: false };
+    expect(avancementRobot({ statut: "a_faire", etape: null, runUrl: null, attente }).index).toBe(
+      1,
+    );
+    expect(
+      avancementRobot({
+        statut: "a_faire",
+        etape: null,
+        runUrl: null,
+        attente: { ...attente, alerte: true },
+      }),
+    ).toMatchObject({ index: 0, bloque: true });
+  });
+});

@@ -109,3 +109,83 @@ export function diagnostiquerAttente(
       }
     : null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Avancement d'une analyse (barre de progression)                     */
+/* ------------------------------------------------------------------ */
+
+export const ETAPES_ROBOT = [
+  "Demandée",
+  "Robot lancé",
+  "Téléchargement du DCE",
+  "Lecture par Claude",
+  "Terminé",
+] as const;
+
+export type EtatEtape = "fait" | "en_cours" | "bloque" | "a_venir";
+
+export type AvancementRobot = {
+  /** Étape atteinte (index dans ETAPES_ROBOT). */
+  index: number;
+  /** 0 à 100. */
+  pourcent: number;
+  bloque: boolean;
+  etapes: Array<{ label: string; etat: EtatEtape }>;
+};
+
+/**
+ * Situe une analyse dans le parcours du robot, à partir de l'étape qu'il a écrite
+ * (`analyse_etape`) et, avant son démarrage, de l'état GitHub (`attente`).
+ */
+export function avancementRobot(a: {
+  statut: string | null;
+  etape: string | null;
+  runUrl: string | null;
+  /** Diagnostic avant démarrage (file GitHub, échec au lancement), s'il y en a un. */
+  attente?: DiagnosticAttente | null;
+}): AvancementRobot {
+  const n = ETAPES_ROBOT.length;
+  const e = (a.etape ?? "").trim();
+  let index = 0;
+  let bloque = false;
+
+  if (a.statut && a.statut !== "a_faire" && a.statut !== "non_demande") {
+    index = n - 1;
+  } else if (/lecture (par claude|de l'avis)/i.test(e)) {
+    index = 3;
+  } else if (/^erreur/i.test(e) || /nouvel essai/i.test(e)) {
+    index = 2;
+    bloque = true;
+  } else if (
+    /^t[ée]l[ée]chargement du dce/i.test(e) ||
+    (/^[^:]{2,40} : /.test(e) && !/^(en file|dce non|rc\/cctp|adresse|plateforme non)/i.test(e))
+  ) {
+    index = 2;
+  } else if (/^(robot d[ée]marr[ée]|en file)/i.test(e) || a.runUrl) {
+    index = 1;
+  } else if (a.attente) {
+    index = a.attente.alerte ? 0 : 1;
+    bloque = a.attente.alerte;
+  } else if (/7h17/.test(e)) {
+    bloque = true;
+  }
+
+  const fini = index === n - 1;
+  const pourcent = fini ? 100 : Math.round(((index + (bloque ? 0 : 0.5)) / (n - 1)) * 100);
+  return {
+    index,
+    pourcent,
+    bloque,
+    etapes: ETAPES_ROBOT.map((label, i) => ({
+      label,
+      etat:
+        i < index || (fini && i === index)
+          ? "fait"
+          : i === index
+            ? bloque
+              ? "bloque"
+              : "en_cours"
+            : "a_venir",
+    })),
+  };
+}
