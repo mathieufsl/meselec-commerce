@@ -1717,7 +1717,7 @@ function VeillePage() {
           toast.success(
             res.lance
               ? "Analyse du DCE lancée : résultat dans quelques minutes"
-              : "Analyse demandée : elle sera faite au prochain passage du robot",
+              : "Robot non lancé (jeton GitHub manquant ou expiré) : l'analyse partira au passage de 8 h",
           ),
         onError: (e: unknown) =>
           toast.error(e instanceof Error ? e.message : "Impossible de lancer l'analyse"),
